@@ -27,7 +27,7 @@ async function overflowers(page) {
 {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 780 } });
   const page = await ctx.newPage();
-  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await page.goto(BASE + "/", { waitUntil: "load" }).then(() => page.waitForTimeout(1500));
   const sw = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   log("360 horizontal overflow:", sw, (await overflowers(page)).join("\n  "));
   await shot(page, "qa-360-top.png");
@@ -47,7 +47,7 @@ async function overflowers(page) {
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
-  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await page.goto(BASE + "/", { waitUntil: "load" }).then(() => page.waitForTimeout(1500));
   await page.getByRole("button", { name: "Categories" }).hover();
   await page.waitForTimeout(400);
   await shot(page, "qa-1440-megamenu.png");
@@ -69,7 +69,7 @@ async function overflowers(page) {
   const bar = await page.locator("header").first().evaluate(() => document.querySelector(".bg-ink")?.textContent);
   log("announcement:", bar?.slice(0, 80));
   await page.keyboard.press("Escape");
-  await page.reload({ waitUntil: "networkidle" });
+  await page.reload({ waitUntil: "load" }).then(() => page.waitForTimeout(1500));
   await page.waitForTimeout(300);
   log("after reload persisted:", JSON.stringify(await page.locator("main .nums").first().innerText()));
   await shot(page, "qa-1440-usd.png");

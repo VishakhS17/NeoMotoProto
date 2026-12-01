@@ -22,3 +22,7 @@ Items that need a person (the client or the Neomoto team). Placeholders are in u
   would lift the design. Product cut-outs are used for now.
 - [ ] **Home hero and #OurProjects copy.** Build captions on the home page (bike + work done)
   are invented placeholders. Confirm real projects and the hero claim for the 650 suspension.
+- [ ] **Tron Play World screenshots (optional).** Not captured: running it needs its database
+  and env (off-limits by rule 1) and would show real customer data. If you want visual
+  references, run it yourself against a demo database and drop screenshots into
+  reference/tron/. Its front-end code was read instead.

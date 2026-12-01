@@ -75,3 +75,35 @@ Done
 Known gaps
 - Links to /products, /collections, /brands, /track, /account, /cart, /checkout, /contact,
   /wholesale, /policies and /demo/outbox show the branded 404 until their phases.
+
+## Phase d2b: inspiration pass on shell and home (2026-12-02)
+
+Done
+- Studied all three sources read-only. Xpedition: code plus live screenshots at 1440 and 390
+  (reference/xpedition/). Tron Play World: front-end code only. Not run, because it needs its
+  DB and env (rule 1) and would render real customer data (rule 2); see HUMAN_TASKS.md.
+  slickshop: existing captures. Notes in reference/inspiration-notes.md (gitignored).
+- DESIGN.md §10 "Inspiration map": 12 decisions (Xpedition 5, Tron 4, slickshop 2, original 1),
+  with rejected ideas and reasons.
+- Applied (separate commit, revertable): hero tag and two-tone headline; header shadow on
+  scroll; hairline-divided trust strip; circular collection bubbles; 4px card lift; Best
+  Sellers collection tabs (keyboard arrows); review summary with star distribution; proof
+  numbers in the NeoMoto World band; scroll reveal (rAF check, reduced-motion and print safe).
+  The announcement bar now also pauses on keyboard focus.
+- QA: before and after shots in screenshots/d2b/ at 360, 768 and 1440; qa-shell rerun into
+  screenshots/d2b/qa/. 0 px horizontal overflow at 360. tsc, eslint and next build clean.
+  Fixed during QA: placeholder art clipped in bubbles, truncated taglines, first bubble against
+  the edge at 360, and sections left hidden after fast scroll jumps.
+
+Honest verdict per change
+- Better: trust strip (about 40% shorter on mobile, calmer on desktop); collection bubbles
+  (section about 75% shorter at 360 and more distinctive, but lose the taglines and the three
+  placeholder collections look empty until real photos arrive); Best Sellers tabs (real
+  interaction); review summary (stronger social proof); proof numbers (fills the band well).
+- Small but positive: hero two-tone headline and tag; card lift; header shadow.
+- Neutral: scroll reveal. It adds polish but no information, and it costs a little JS.
+
+Known gaps
+- On `next start`, prefetches of routes not built yet (/products, /collections/*,
+  /policies/*) never finish, so "networkidle" waits hang. qa-shell now waits for load. This
+  goes away when D3 adds those routes.
