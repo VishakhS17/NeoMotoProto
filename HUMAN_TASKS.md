@@ -20,3 +20,5 @@ Items that need a person (the client or the Neomoto team). Placeholders are in u
 - [ ] **Vercel deploy** needs your Vercel login (see DEPLOY.md). Not done by the agent.
 - [ ] **Hero photography.** Lifestyle or workshop shots for the home and collection heroes
   would lift the design. Product cut-outs are used for now.
+- [ ] **Home hero and #OurProjects copy.** Build captions on the home page (bike + work done)
+  are invented placeholders. Confirm real projects and the hero claim for the 650 suspension.

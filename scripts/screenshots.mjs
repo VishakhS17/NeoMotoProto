@@ -20,7 +20,9 @@ for (const width of [360, 768, 1440]) {
   for (const route of routes) {
     await page.goto(BASE + route, { waitUntil: "load", timeout: 90000 });
     await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
-    await page.waitForTimeout(500);
+    // Scroll through the page so lazy images load before the full-page capture.
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } window.scrollTo(0, 0); });
+    await page.waitForTimeout(700);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     const name = (route === "/" ? "home" : route.replace(/^\//, "").replace(/[/?=&]/g, "_")) + `-${width}.png`;
     await page.screenshot({ path: path.join(out, name), fullPage: true });

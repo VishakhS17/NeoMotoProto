@@ -7,8 +7,8 @@ export function TrustChip({ icon, title, sub }: { icon: React.ReactNode; title: 
     <div className="flex min-w-0 items-center gap-3 rounded-lg border border-line bg-surface px-3.5 py-3">
       <span className="grid size-9 shrink-0 place-items-center rounded-md bg-brand-tint text-brand [&_svg]:size-[18px]">{icon}</span>
       <span className="min-w-0">
-        <span className="block truncate text-sm font-semibold text-ink">{title}</span>
-        {sub && <span className="block truncate text-xs text-ink-3">{sub}</span>}
+        <span className="block text-sm font-semibold leading-snug text-ink">{title}</span>
+        {sub && <span className="mt-0.5 block text-xs leading-snug text-ink-3">{sub}</span>}
       </span>
     </div>
   );

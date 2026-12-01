@@ -43,3 +43,35 @@ Next
 Known gaps
 - `/products`, `/collections/*` and `/brands/*` links on the showcase return 404 until
   phase 2.
+
+## Phase d2: site shell and home (2026-12-01)
+
+Done
+- Shell (`components/layout/`, used by `app/(store)/layout.tsx` and `app/not-found.tsx`):
+  rotating announcement bar (free-shipping threshold in the chosen currency, tracked delivery,
+  EMI, trade accounts; sales line, Track order, Wholesale on desktop); sticky header with logo,
+  search with live suggestions (products with converted prices, collection chips, popular
+  searches, keyboard navigation), country and currency selector (I1), Track order, wishlist and
+  cart counts, account; desktop mega-menu over the 8 collections with counts, brands and a
+  featured launch; "Motorcycle" dropdown (plain search links, no fitment engine); mobile
+  drawer; footer with policy links, contact details, payment chips and "© 2026 Neomoto";
+  floating WhatsApp button (wa.me with the page prefilled); prototype notice; branded 404.
+- Browser state: `lib/local-store.ts` (useSyncExternalStore over localStorage);
+  `ShopProvider` (cart and wishlist); `CurrencyProvider` now also holds the ship-to country
+  (choosing a country switches its default currency). Minimal cart drawer with quantity cap,
+  stock warning and free-shipping progress bar (full cart page comes with C1).
+- Home: hero with two calls to action and two promo tiles; six trust chips; collection tiles
+  with counts; New Launches carousel; "The NeoMoto World" brand band; Best Sellers grid;
+  featured reviews; #OurProjects (placeholder tiles); "Join the Neomoto crew" signup that
+  writes a demo email to `nm_outbox` for the U2 outbox page.
+- Currency: every price, the announcement and the trust chips convert; the choice persists.
+- QA: `scripts/qa-shell.mjs` (drawer, search, mega-menu, region, USD switch, WhatsApp href,
+  add to cart). Screenshots in `screenshots/d2/`. 0px horizontal overflow at 360. eslint,
+  tsc and `next build` clean. Access gate (307 to /access, cookie on ?code=) and noindex
+  header plus meta checked on the production build. Fixed: drawer trapped inside the header
+  (backdrop-filter), review grid overflow at 360, flag emoji not rendering on Windows,
+  decorative slashes covering text on mobile.
+
+Known gaps
+- Links to /products, /collections, /brands, /track, /account, /cart, /checkout, /contact,
+  /wholesale, /policies and /demo/outbox show the branded 404 until their phases.
