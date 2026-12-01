@@ -68,6 +68,14 @@ export function Header({ data }: { data: ShellData }) {
   const [navOpen, setNavOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
+  // Scroll state (inspiration map #2): the sticky header lifts with a shadow once the page moves.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
     setLastPath(pathname);
@@ -82,7 +90,7 @@ export function Header({ data }: { data: ShellData }) {
 
   return (
     <>
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/90">
+    <header className={cn("sticky top-0 z-40 border-b bg-surface/95 backdrop-blur transition-[box-shadow,border-color] duration-200 supports-[backdrop-filter]:bg-surface/90", scrolled ? "border-transparent shadow-pop" : "border-line")}>
       <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-2 px-2 sm:px-4 md:gap-4 md:px-6 lg:h-[72px] lg:px-8">
         <IconLink label="Open menu" onClick={() => setNavOpen(true)} className="lg:hidden">
           <Menu className="size-[22px]" />

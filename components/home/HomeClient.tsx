@@ -1,16 +1,19 @@
 "use client";
 // Small client islands for the home page: currency-aware trust chips, hero price line and the crew signup.
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BadgeIndianRupee, CheckCircle2, CreditCard, Globe2, ShieldCheck, Truck } from "lucide-react";
-import { TrustChip } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { WhatsAppIcon } from "@/components/layout/WhatsAppFloat";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { useToast } from "@/components/ui/Toast";
 import { createLocalStore } from "@/lib/local-store";
+import { cn } from "@/lib/format";
+import { ShopProductCard } from "@/components/shop/ShopProductCard";
+import type { ShopCard } from "@/components/shop/ShopProductCard";
 
+// Inspiration map #3: one hairline-divided trust strip instead of six separate cards.
 export function HomeTrustChips({ freeShippingInr, emiMinInr, countryCount }: { freeShippingInr: number; emiMinInr: number; countryCount: number }) {
   const { format } = useCurrency();
   const chips = [
@@ -22,14 +25,96 @@ export function HomeTrustChips({ freeShippingInr, emiMinInr, countryCount }: { f
     { icon: <Globe2 />, title: "Worldwide shipping", sub: `Zone rates to ${countryCount - 1} countries` },
   ];
   return (
-    <ul className="nums grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3 xl:grid-cols-6">
+    <ul aria-label="Why ride with Neomoto" className="nums grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-3 xl:grid-cols-6">
       {chips.map((c) => (
-        <li key={c.title} className="min-w-0 [&>div]:h-full [&>div]:items-start max-sm:[&>div]:flex-col max-sm:[&>div]:gap-2 xl:[&>div]:flex-col xl:[&>div]:gap-2.5">
-          <TrustChip icon={c.icon} title={c.title} sub={c.sub} />
+        <li key={c.title} className="flex min-w-0 items-center gap-2.5 bg-surface px-3 py-3 sm:items-start sm:gap-3 sm:px-4 sm:py-3.5">
+          <span className="grid size-8 shrink-0 place-items-center rounded-md bg-brand-tint text-brand sm:size-9 [&_svg]:size-4 sm:[&_svg]:size-[18px]">{c.icon}</span>
+          <span className="min-w-0">
+            <span className="block text-[0.8125rem] font-semibold leading-snug text-ink sm:text-sm">{c.title}</span>
+            <span className="mt-0.5 hidden text-xs leading-snug text-ink-3 sm:block">{c.sub}</span>
+          </span>
         </li>
       ))}
     </ul>
   );
+}
+
+// Inspiration map #6: Best Sellers with collection tabs.
+export function BestSellerTabs({ tabs, items }: { tabs: { slug: string; name: string }[]; items: { collection: string; card: ShopCard }[] }) {
+  const all = [{ slug: "all", name: "All" }, ...tabs];
+  const [active, setActive] = useState("all");
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const shown = items.filter((i) => active === "all" || i.collection === active).slice(0, 10);
+  const onKey = (e: React.KeyboardEvent, i: number) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const n = (i + d + all.length) % all.length;
+    setActive(all[n].slug);
+    refs.current[n]?.focus();
+  };
+  return (
+    <div>
+      <div role="tablist" aria-label="Best sellers by collection" className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 md:mx-0 md:mb-6 md:flex-wrap md:px-0">
+        {all.map((t, i) => {
+          const on = t.slug === active;
+          return (
+            <button
+              key={t.slug}
+              ref={(el) => { refs.current[i] = el; }}
+              type="button"
+              role="tab"
+              id={`bs-tab-${t.slug}`}
+              aria-selected={on}
+              aria-controls="bs-panel"
+              tabIndex={on ? 0 : -1}
+              onClick={() => setActive(t.slug)}
+              onKeyDown={(e) => onKey(e, i)}
+              className={cn(
+                "h-9 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors",
+                on ? "border-ink bg-ink text-white" : "border-line-strong bg-surface text-ink hover:border-ink",
+              )}
+            >
+              {t.name}
+            </button>
+          );
+        })}
+      </div>
+      <ul id="bs-panel" role="tabpanel" aria-labelledby={`bs-tab-${active}`} className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-5">
+        {shown.map(({ card }, i) => (
+          <li key={card.slug} className={cn("flex [&>*]:w-full", i === 9 && "md:max-lg:hidden")}>
+            <ShopProductCard product={card} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// Inspiration map #9: below-the-fold sections marked data-reveal rise and fade in once.
+export function RevealOnScroll() {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let pending = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]")).filter((el) => el.getBoundingClientRect().top > window.innerHeight);
+    pending.forEach((el) => el.classList.add("reveal-armed"));
+    // A scroll check rather than IntersectionObserver: a fast jump (End key, anchor, scroll
+    // restore) can skip a section entirely, and anything at or above the fold line must show.
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.92;
+      pending = pending.filter((el) => {
+        if (el.getBoundingClientRect().top > line) return true;
+        el.classList.add("reveal-in");
+        return false;
+      });
+      if (!pending.length) window.removeEventListener("scroll", onScroll);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+  }, []);
+  return null;
 }
 
 export function FromPrice({ inr, suffix }: { inr: number; suffix?: string }) {

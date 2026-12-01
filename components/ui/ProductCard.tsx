@@ -35,7 +35,7 @@ export function ProductCard({
   const low = !out && p.stock <= 3;
   const ribbon = out ? null : p.ribbon;
   return (
-    <article className={cn("group relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface transition-[box-shadow,border-color] duration-150 hover:border-line-strong hover:shadow-pop", className)}>
+    <article className={cn("group relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface transition-[box-shadow,border-color,translate] duration-150 ease-brand hover:-translate-y-1 hover:border-line-strong hover:shadow-pop", className)}>
       <div className="relative aspect-square overflow-hidden border-b border-line bg-surface">
         <Link href={href} aria-label={p.name} className="absolute inset-0">
           <Image

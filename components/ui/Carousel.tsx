@@ -23,7 +23,7 @@ export function Carousel({
   };
   return (
     <div className="relative" role="region" aria-roledescription="carousel" aria-label={label}>
-      <div ref={track} className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 md:mx-0 md:gap-5 md:scroll-px-0 md:px-0">
+      <div ref={track} className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-3 pt-1 -mt-1 -mb-2 md:mx-0 md:gap-5 md:scroll-px-0 md:px-0">
         {children.map((child, i) => (
           <div key={i} className={cn("flex shrink-0 snap-start [&>*]:w-full", itemClassName)}>{child}</div>
         ))}

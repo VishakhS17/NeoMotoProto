@@ -23,7 +23,7 @@ export function AnnouncementBar({ data }: { data: ShellData }) {
   const cur = items[i];
 
   return (
-    <div className="bg-ink text-white" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <div className="bg-ink text-white" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
       <div className="mx-auto flex h-9 max-w-[1320px] items-center gap-1 px-1 text-xs sm:text-[0.8125rem] md:px-8">
         <button type="button" aria-label="Previous announcement" onClick={() => step(-1)} className="grid size-7 shrink-0 place-items-center rounded text-white/70 hover:text-white md:hidden">
           <ChevronLeft className="size-4" />

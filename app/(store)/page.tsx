@@ -9,7 +9,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Carousel } from "@/components/ui/Carousel";
 import { Badge } from "@/components/ui/Badge";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
-import { CrewSignup, FromPrice, HomeTrustChips } from "@/components/home/HomeClient";
+import { BestSellerTabs, CrewSignup, FromPrice, HomeTrustChips, RevealOnScroll } from "@/components/home/HomeClient";
 
 const wrap = "mx-auto w-full max-w-[1320px] px-4 md:px-6 lg:px-8";
 const section = "py-12 md:py-20";
@@ -31,7 +31,7 @@ export default async function Home() {
     getCollections(),
     getBrands(),
     getNewLaunches(10),
-    getBestSellers(10),
+    getBestSellers(40),
     getSettings(),
     getCountries(),
   ]);
@@ -51,6 +51,16 @@ export default async function Home() {
     .slice(0, 3);
   const allReviews = products.flatMap((p) => p.reviews);
   const avgRating = allReviews.reduce((n, r) => n + r.rating, 0) / allReviews.length;
+  const starDist = [5, 4, 3, 2, 1].map((s) => ({ s, n: allReviews.filter((r) => r.rating === s).length }));
+  // Best Sellers tabs: collections with at least 3 ranked parts.
+  const bestTabs = collections.filter((c) => bestSellers.filter((p) => p.collection === c.slug).length >= 3).map((c) => ({ slug: c.slug, name: c.name }));
+  const bestItems = bestSellers.map((p) => ({ collection: p.collection, card: toCard(p, brands) }));
+  const stats = [
+    { value: String(products.length), label: "Parts and accessories" },
+    { value: String(brands.length), label: "Brands we stand behind" },
+    { value: avgRating.toFixed(1), label: `Average rating, ${allReviews.length} reviews` },
+    { value: String(countries.length - 1), label: "Countries we ship to" },
+  ];
 
   return (
     <>
@@ -62,9 +72,12 @@ export default async function Home() {
             <div aria-hidden className="absolute right-[38%] top-0 hidden h-full w-3 -skew-x-[12deg] bg-brand-signal md:block" />
             <div className="relative grid md:grid-cols-[1.1fr_1fr]">
               <div className="flex flex-col justify-center p-6 pb-2 sm:p-8 md:py-12 lg:p-12">
-                <p className="eyebrow">New launch · Neo Performance suspension</p>
-                <h1 className="mt-3 font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight text-ink sm:text-[2.75rem] lg:text-[3.5rem]">
-                  Tuned for<br />Indian roads.
+                <p className="inline-flex items-center gap-2 self-start rounded-sm border border-brand/25 bg-brand-tint px-2.5 py-1 eyebrow !text-brand-strong">
+                  <span aria-hidden className="inline-block h-3 w-1 -skew-x-[12deg] bg-brand-signal" />
+                  New launch · Neo Performance suspension
+                </p>
+                <h1 className="mt-4 font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight text-ink sm:text-[2.75rem] lg:text-[3.5rem]">
+                  Tuned for<br /><span className="text-brand">Indian roads.</span>
                 </h1>
                 <p className="mt-4 max-w-md text-[1.0625rem] text-ink-2">
                   Fully adjustable rear suspension for the Super Meteor 650 and Shotgun 650. Sharper cornering, a calmer highway ride, engineered in Bengaluru.
@@ -116,26 +129,22 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ---------- Collections ---------- */}
-      <section className={cn(wrap, section)}>
+      {/* ---------- Collections (inspiration map #4: circular bubbles) ---------- */}
+      <section data-reveal className={cn(wrap, section)}>
         <SectionHeader eyebrow="Shop by collection" title="Built for every part of the ride" href="/products" count={products.length} />
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:gap-5">
+        <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 pt-1 md:mx-0 md:grid md:grid-cols-4 md:gap-x-5 md:gap-y-8 md:overflow-visible md:px-0 lg:grid-cols-8 lg:gap-x-4">
           {collections.map((c) => {
             const n = count((p) => p.collection === c.slug);
             return (
-              <li key={c.slug}>
-                <Link href={`/collections/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-[box-shadow,border-color] hover:border-line-strong hover:shadow-pop">
-                  <div className="relative aspect-[4/3] overflow-hidden border-b border-line bg-surface">
-                    <Image src={c.heroImage} unoptimized={c.heroImage.endsWith(".svg")} alt="" fill sizes="(min-width:640px) 25vw, 50vw" className="object-contain p-4 mix-blend-multiply transition-transform duration-300 group-hover:scale-105" />
-                    <span className="nums absolute right-2 top-2 rounded-full bg-ink px-2 py-0.5 text-[0.6875rem] font-bold text-white">{n}</span>
-                  </div>
-                  <div className="flex flex-1 flex-col p-3 md:p-4">
-                    <span className="flex items-center justify-between gap-2 font-display text-[0.9375rem] font-semibold text-ink group-hover:text-brand md:text-base">
-                      {c.name} <ArrowRight className="size-4 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
+              <li key={c.slug} className="w-[6.75rem] shrink-0 snap-start md:w-auto">
+                <Link href={`/collections/${c.slug}`} className="group flex flex-col items-center text-center">
+                  <span className="relative block size-24 rounded-full border-2 border-line bg-surface transition-[border-color,translate,box-shadow] duration-150 ease-brand group-hover:-translate-y-1 group-hover:border-brand-signal group-hover:shadow-pop md:size-32 lg:size-[7.5rem] xl:size-36">
+                    <span className="absolute inset-0 overflow-hidden rounded-full">
+                      <Image src={c.heroImage} unoptimized={c.heroImage.endsWith(".svg")} alt="" fill sizes="144px" className={cn("transition-transform duration-300 group-hover:scale-105", c.heroImage.endsWith(".svg") ? "object-cover" : "object-contain p-4 mix-blend-multiply md:p-5")} />
                     </span>
-                    <span className="mt-0.5 text-xs text-ink-3 md:text-sm">{c.tagline}</span>
-                    <span className="nums mt-auto pt-2 text-xs font-semibold text-ink-2">{n} {n === 1 ? "product" : "products"}</span>
-                  </div>
+                  </span>
+                  <span className="mt-2.5 font-display text-sm font-semibold leading-tight text-ink group-hover:text-brand md:mt-3 md:text-base">{c.name}</span>
+                  <span className="nums mt-0.5 text-xs font-semibold text-ink-3 md:text-sm">{n} {n === 1 ? "part" : "parts"}</span>
                 </Link>
               </li>
             );
@@ -144,7 +153,7 @@ export default async function Home() {
       </section>
 
       {/* ---------- New launches ---------- */}
-      <section className={cn(wrap, "pb-12 md:pb-20")}>
+      <section data-reveal className={cn(wrap, "pb-12 md:pb-20")}>
         <SectionHeader eyebrow="Fresh from the workshop" title="New Launches" href="/products?sort=new" count={newCount} />
         <Carousel label="New launches" seeAll={{ href: "/products?sort=new", count: newCount, label: "New Launches" }}>
           {newLaunches.map((p, i) => <ShopProductCard key={p.slug} product={toCard(p, brands)} priority={i < 2} />)}
@@ -190,30 +199,47 @@ export default async function Home() {
               );
             })}
           </ul>
+          <dl className="nums grid grid-cols-2 gap-x-4 gap-y-6 border-t border-white/10 pt-8 md:grid-cols-4 lg:col-span-2 lg:pl-40">
+            {stats.map((st) => (
+              <div key={st.label} className="min-w-0">
+                <dt className="sr-only">{st.label}</dt>
+                <dd className="font-display text-[2rem] font-bold leading-none text-white md:text-[2.5rem]">{st.value}</dd>
+                <dd className="mt-2 text-sm text-white/65">{st.label}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
       {/* ---------- Best sellers ---------- */}
-      <section className={cn(wrap, section)}>
+      <section data-reveal className={cn(wrap, section)}>
         <SectionHeader eyebrow="Most loved" title="Best Sellers" description="What riders fit first: ranked by orders and reviews." href="/products?sort=popular" linkLabel="Shop all" />
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-5">
-          {bestSellers.map((p, i) => (
-            <li key={p.slug} className={cn("flex [&>*]:w-full", i === 9 && "md:max-lg:hidden")}>
-              <ShopProductCard product={toCard(p, brands)} />
-            </li>
-          ))}
-        </ul>
+        <BestSellerTabs tabs={bestTabs} items={bestItems} />
       </section>
 
       {/* ---------- Featured reviews ---------- */}
-      <section className="border-y border-line bg-sunken">
+      <section data-reveal className="border-y border-line bg-sunken">
         <div className={cn(wrap, section)}>
-          <div className="mb-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <SectionHeader eyebrow="Rider reviews" title="Riders who fitted it" className="!mb-0" />
-            <p className="nums flex items-center gap-2 text-sm text-ink-2">
-              <span className="flex" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-4 fill-brand-signal text-brand-signal" />)}</span>
-              <span className="font-semibold text-ink">{avgRating.toFixed(1)} / 5</span> from {allReviews.length} reviews
+          <SectionHeader eyebrow="Rider reviews" title="Riders who fitted it" />
+          <div className="grid gap-3 md:gap-5 lg:grid-cols-[17rem_1fr]">
+          <div className="nums rounded-lg border border-line bg-surface p-5 md:p-6">
+            <p className="flex items-end gap-2">
+              <span className="font-display text-[3.25rem] font-bold leading-none text-ink">{avgRating.toFixed(1)}</span>
+              <span className="pb-1.5 text-sm text-ink-3">out of 5</span>
             </p>
+            <span className="mt-2 flex" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-4 fill-brand-signal text-brand-signal" />)}</span>
+            <p className="mt-1.5 text-sm text-ink-2">From {allReviews.length} rider reviews</p>
+            <ul className="mt-4 space-y-1.5" aria-label="Rating distribution">
+              {starDist.map(({ s: st, n }) => (
+                <li key={st} className="flex items-center gap-2.5 text-xs text-ink-2">
+                  <span className="w-6 shrink-0">{st}★</span>
+                  <span className="relative h-2 flex-1 overflow-hidden rounded-sm bg-sunken">
+                    <span className="absolute inset-y-0 left-0 -skew-x-[12deg] bg-brand-signal" style={{ width: `${Math.max(n ? 4 : 0, (n / allReviews.length) * 100)}%` }} />
+                  </span>
+                  <span className="w-6 shrink-0 text-right">{n}</span>
+                </li>
+              ))}
+            </ul>
           </div>
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-5">
             {featuredReviews.map(({ r, p }) => (
@@ -235,12 +261,13 @@ export default async function Home() {
               </li>
             ))}
           </ul>
+          </div>
           <p className="mt-4 text-xs text-ink-3">Demo reviews for the prototype. Real reviews will replace them.</p>
         </div>
       </section>
 
       {/* ---------- #OurProjects ---------- */}
-      <section id="our-projects" className={cn(wrap, section, "scroll-mt-32")}>
+      <section data-reveal id="our-projects" className={cn(wrap, section, "scroll-mt-32")}>
         <SectionHeader eyebrow="Follow the builds" title="#OurProjects" description="Bikes that left our Bengaluru workshop better than they came in." href="/contact" linkLabel="Book a fitment" />
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-6">
           {projects.map((pr, i) => (
@@ -262,7 +289,7 @@ export default async function Home() {
       </section>
 
       {/* ---------- Join the crew ---------- */}
-      <section className={cn(wrap, "pb-16 md:pb-24")}>
+      <section data-reveal className={cn(wrap, "pb-16 md:pb-24")}>
         <div className="clip-slash relative overflow-hidden rounded-xl bg-ink px-5 py-10 text-white sm:px-8 md:px-12 md:py-14">
           <div aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-brand-signal lg:hidden" />
           <div aria-hidden className="absolute right-10 top-0 hidden h-full w-32 -skew-x-[12deg] bg-brand-signal lg:block" />
@@ -279,6 +306,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      <RevealOnScroll />
     </>
   );
 }

@@ -116,3 +116,18 @@ h1, h2, h3, h4 {
     scroll-behavior: auto !important;
   }
 }
+
+/* Scroll reveal (inspiration map #9). Classes are added by RevealOnScroll only for sections
+   below the fold, so content is never hidden without JS or above the fold. */
+.reveal-armed {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 500ms var(--ease-brand), transform 500ms var(--ease-brand);
+}
+.reveal-armed.reveal-in {
+  opacity: 1;
+  transform: none;
+}
+@media print {
+  .reveal-armed { opacity: 1; transform: none; }
+}
