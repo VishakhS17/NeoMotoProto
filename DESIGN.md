@@ -126,3 +126,38 @@ say "No-cost EMI", "COD" and "PIN code".
 
 Every page shows the footer notice "Design prototype · mock data · not a live store". Simulated
 flows (gateway, OTP, courier quotes, emails) carry an `info` "Demo" badge.
+
+## 10. Inspiration map (phase d2b)
+
+Three sources, blended into one Neomoto look. We take patterns only: no text, names, images,
+addresses, testimonials or credits. Study notes: `reference/inspiration-notes.md` (gitignored).
+"Applied" means the decision is in the shell or home page now. "Reuse" means D3 or D4 picks
+it up.
+
+| # | Element | Source | What we take | How it is adapted to Neomoto | Status |
+|---|---|---|---|---|---|
+| 1 | Hero tag and headline | Xpedition | Bordered tag above the H1; two-tone headline with the second line in the accent | Tag is a square-cornered `brand-tint` label with the 12° slash, Archivo condensed, `brand-strong` text for AA. Headline stays Sora in sentence case, with "Indian roads." in `brand`. No caps, no wide tracking, no video. | Applied |
+| 2 | Header on scroll | Xpedition | The bar changes state after the page scrolls | Always solid white (light theme, no transparent overlay). After 8px of scroll the hairline gives way to the `pop` shadow, so the sticky header reads as floating. | Applied |
+| 3 | Trust strip | Tron | One hairline-divided bar instead of six separate cards | A single `surface` panel split by 1px `line` dividers; `brand-tint` icon squares stay. Mobile shows a compact 2-column version (no sub-line), not a marquee. | Applied |
+| 4 | Collection navigation | Xpedition | Circular category bubbles whose ring turns accent on hover | Product photos on white inside a `line` ring that turns `brand-signal` on hover, with the Sora name and a part count beneath (placeholder art fills the circle). One row of 8 on desktop, 4 per row on tablet, a swipe row on mobile. | Applied |
+| 5 | Card hover | Tron | Card lifts on hover | 4px lift with the existing `pop` shadow and `line-strong` border. Cards rest flat with a border (no resting shadow, unlike Tron). | Applied |
+| 6 | Best Sellers tabs | slickshop | "Top in every category": tabs switch the product grid | Underline-free pill tabs (selected = ink, others = outlined) for All plus collections with 3 or more parts; keyboard arrows move between tabs. Grid stays 2/3/5 columns. | Applied |
+| 7 | Review summary | slickshop | Reviews led by a large aggregate rating | Left column: Sora numeral rating, stars, count and a 5-to-1 star distribution with slanted `brand-signal` bars. Review cards sit on the right. | Applied |
+| 8 | Proof numbers | Tron | A stats band with big numbers | Folded into "The NeoMoto World" ink band as a 4-up row (parts, brands, rating, countries) in Sora tabular numerals, all computed from the catalogue. No icons, no separate dark card. | Applied |
+| 9 | Scroll reveal | Xpedition | In-view fade-up of sections | CSS plus one rAF-throttled scroll check (so fast jumps never leave a section hidden): below-the-fold sections rise 16px and fade in over 500ms on `ease-brand`. Content above the fold never hides; disabled under `prefers-reduced-motion`; no framer-motion. | Applied |
+| 10 | Section header and slash | Original (slickshop structure) | Left-aligned title with right-aligned "See all N →" | Our 12° slash from the N-mark marks every section title. It is kept as Neomoto's own signature. | Kept |
+| 11 | Spec rows | Xpedition | Label-left, value-right spec rows | Archivo condensed keys in `ink-3`, values in `ink` with tabular numerals, `line` dividers. Used for product specs, the order summary and the invoice. | Reuse (D4) |
+| 12 | Two-column pages with sticky summary | Tron | Fluid main column plus a 360px summary column; 260px admin sidebar | Summary card is `surface` with a `line` border and sticks under the header; free-shipping slash bar on top. Used by the product page buy box, cart, checkout and account; the admin shell uses the sidebar. | Reuse (D3, D4) |
+
+Rejected, and why
+- Xpedition's dark video hero, Orbitron caps, red glow shadows, animated grid and blob
+  backgrounds, and preloader: dark-theme energy that breaks the light-only rule, and they slow
+  LCP. Its full-screen black mobile menu: our drawer already works and stays light.
+- Tron's Clash Display, crimson palette and heavy resting shadows on every card: they fight
+  Sora and Archivo and the orange accent. Its auto-scrolling marquees (announcement and trust
+  bar): moving text without a pause control fails WCAG 2.2.2, so we use a rotating bar with
+  pause and a static strip.
+- slickshop's black hero, its very dense mobile stacks, its loyalty-credit band and its
+  "find parts for your bike" selector: the first would make it read as slickshop, the
+  selector is a fitment engine (excluded by the SOW), and the rest add length without helping
+  a small catalogue.
