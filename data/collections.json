@@ -1,0 +1,10 @@
+[
+  { "slug": "headlight", "name": "Headlight", "tagline": "See further. Be seen first.", "description": "Projector and LED headlight upgrades built for Indian night riding, from Duke-specific units to retro-fit Royal Enfield lamps.", "heroImage": "/products/neomoto-1390-headlight-duke-1.jpg", "order": 1 },
+  { "slug": "suspension", "name": "Suspension", "tagline": "Tuned for Indian roads.", "description": "Neo Performance fully adjustable rear suspension for the Royal Enfield 650 platform. Sharper handling, calmer highways.", "heroImage": "/products/neo-performance-suspension-bear-650-1.jpg", "order": 2 },
+  { "slug": "exhaust", "name": "Exhaust", "tagline": "Lighter. Louder. Legal-ready.", "description": "Made-in-India aluminium and stainless exhausts with dB killers, so you choose the tone.", "heroImage": "/products/neo-mx-exhaust-1.jpg", "order": 3 },
+  { "slug": "fork-cartridge", "name": "Fork Cartridge", "tagline": "Front-end control, dialled in.", "description": "Fork cartridges, springs and protection for a planted front end.", "heroImage": "/products/ktm-fork-cover-1.jpg", "order": 4 },
+  { "slug": "disk-rotors", "name": "Disc Rotors", "tagline": "Stop like you mean it.", "description": "Floating and wave rotors for sharper bite and better heat management.", "heroImage": "/products/placeholder-disk-rotors.svg", "order": 5 },
+  { "slug": "aux-lamps", "name": "Aux Lamps", "tagline": "Light up the trail.", "description": "Auxiliary lamps, mounts and wiring kits for touring and off-road.", "heroImage": "/products/placeholder-aux-lamps.svg", "order": 6 },
+  { "slug": "rims", "name": "Rims", "tagline": "Roll on something better.", "description": "Tubeless spoke and alloy rim upgrades.", "heroImage": "/products/placeholder-rims.svg", "order": 7 },
+  { "slug": "other-accessories", "name": "Other Accessories", "tagline": "The details that make the build.", "description": "Mirrors, levers, handguards, intercoms, phone mounts and KTM detailing parts.", "heroImage": "/products/ryan-handguard-1.jpg", "order": 8 }
+]

@@ -1,0 +1,52 @@
+import Link from "next/link";
+import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/format";
+
+type Variant = "primary" | "secondary" | "ghost" | "whatsapp" | "link" | "danger";
+type Size = "sm" | "md" | "lg" | "icon";
+
+const base =
+  "inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors duration-150 ease-[var(--ease-brand)] disabled:pointer-events-none disabled:opacity-50 select-none whitespace-nowrap";
+const variants: Record<Variant, string> = {
+  primary: "bg-brand text-white hover:bg-brand-strong active:bg-brand-strong",
+  secondary: "border border-ink/80 bg-surface text-ink hover:bg-ink hover:text-white",
+  ghost: "text-ink hover:bg-sunken",
+  whatsapp: "bg-whatsapp text-white hover:brightness-95",
+  link: "text-brand underline-offset-4 hover:underline px-0",
+  danger: "bg-danger text-white hover:brightness-95",
+};
+const sizes: Record<Size, string> = {
+  sm: "h-9 px-3 text-sm",
+  md: "h-11 px-5 text-[0.9375rem]",
+  lg: "h-13 px-7 text-base",
+  icon: "size-10",
+};
+
+export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: Variant;
+  size?: Size;
+  loading?: boolean;
+  href?: string;
+  external?: boolean;
+};
+
+export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
+  return cn(base, variants[variant], variant === "link" ? "h-auto" : sizes[size], className);
+}
+
+export function Button({ variant = "primary", size = "md", loading, href, external, className, children, ...rest }: ButtonProps) {
+  const cls = buttonClass(variant, size, className);
+  if (href) {
+    return external ? (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{children}</a>
+    ) : (
+      <Link href={href} className={cls}>{children}</Link>
+    );
+  }
+  return (
+    <button className={cls} disabled={loading || rest.disabled} aria-busy={loading || undefined} {...rest}>
+      {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
+      {children}
+    </button>
+  );
+}

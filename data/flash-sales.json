@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fs-weekend-01",
+    "title": "Weekend Ride Flash Sale",
+    "productSlug": "mobile-phone-holder-navigator",
+    "flashPrice": 799,
+    "perCustomerCap": 2,
+    "totalUnits": 40,
+    "unitsSold": 31,
+    "startsAt": "2026-11-28T09:00:00+05:30",
+    "endsAt": "2026-12-14T23:59:00+05:30",
+    "active": true
+  }
+]

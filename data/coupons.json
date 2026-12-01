@@ -1,0 +1,6 @@
+[
+  { "code": "RIDE10", "type": "percent", "value": 10, "minCart": 2999, "maxDiscount": 2500, "active": true, "description": "10% off orders above ₹2,999 (up to ₹2,500)", "expires": "2026-12-31" },
+  { "code": "NEO500", "type": "flat", "value": 500, "minCart": 4999, "maxDiscount": null, "active": true, "description": "₹500 off orders above ₹4,999", "expires": "2026-12-31" },
+  { "code": "SUSPENSION5", "type": "percent", "value": 5, "minCart": 0, "maxDiscount": 3000, "active": true, "collections": ["suspension"], "description": "Extra 5% off suspension", "expires": "2027-01-31" },
+  { "code": "MONSOON15", "type": "percent", "value": 15, "minCart": 1999, "maxDiscount": 1500, "active": false, "description": "Expired monsoon offer (shows the 'expired' state)", "expires": "2026-09-30" }
+]

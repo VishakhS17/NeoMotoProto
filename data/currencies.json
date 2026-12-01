@@ -1,0 +1,6 @@
+[
+  { "code": "INR", "symbol": "₹", "name": "Indian Rupee", "ratePerInr": 1, "locale": "en-IN", "decimals": 0 },
+  { "code": "USD", "symbol": "$", "name": "US Dollar", "ratePerInr": 0.012, "locale": "en-US", "decimals": 2 },
+  { "code": "EUR", "symbol": "€", "name": "Euro", "ratePerInr": 0.011, "locale": "en-IE", "decimals": 2 },
+  { "code": "GBP", "symbol": "£", "name": "British Pound", "ratePerInr": 0.0094, "locale": "en-GB", "decimals": 2 }
+]

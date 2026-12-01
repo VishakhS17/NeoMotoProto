@@ -1,0 +1,6 @@
+[
+  { "id": "domestic", "name": "India (domestic)", "type": "domestic", "countries": ["IN"], "rateInr": null, "freeAboveInr": 2999, "etaDays": "2–6", "note": "Live courier comparison at checkout (mock)." },
+  { "id": "zone-a", "name": "Zone A · Gulf & South Asia", "type": "international", "countries": ["AE", "SG"], "rateInr": 2499, "perKgInr": 650, "freeAboveInr": null, "etaDays": "5–8" },
+  { "id": "zone-b", "name": "Zone B · Europe & UK", "type": "international", "countries": ["GB", "DE", "FR", "NL"], "rateInr": 3499, "perKgInr": 900, "freeAboveInr": null, "etaDays": "7–12" },
+  { "id": "zone-c", "name": "Zone C · Americas & Oceania", "type": "international", "countries": ["US", "CA", "AU"], "rateInr": 3999, "perKgInr": 1050, "freeAboveInr": null, "etaDays": "8–14" }
+]

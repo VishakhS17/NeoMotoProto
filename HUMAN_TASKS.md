@@ -1,0 +1,22 @@
+# Human tasks
+
+Items that need a person (the client or the Neomoto team). Placeholders are in use until then.
+
+- [ ] **Vector logo.** Only a white-and-orange raster for dark backgrounds was available
+  (reference/neomoto/neomoto-logo.png). `components/brand/Logo.tsx` is a light-background
+  redraw placeholder. Please supply an SVG master, ideally with a dark-on-light variant.
+- [ ] **Missing products.** neomoto.in has no products yet in Disc Rotors, Aux Lamps, Rims or
+  a real Fork Cartridge. 11 clearly named "Placeholder ·" products (with placeholder images)
+  stand in. Please send names, photos, prices and specs.
+- [ ] **Product data to confirm.** Weights, HSN codes (8714, 8512, 8517, 8414), GST at 18%,
+  stock levels, variants (colours and finishes) and wholesale tiers are prototype assumptions.
+- [ ] **Reviews are mock.** Reviewer names and text are invented demo content. Replace them
+  with real reviews or remove them.
+- [ ] **Legal entity and GSTIN** for invoices. `data/settings.json` uses placeholder values.
+- [ ] **WhatsApp number.** The demo uses the public sales line +91 7996366686. Confirm which
+  number should receive product enquiries.
+- [ ] **Instagram (#OurProjects).** Instagram cannot be read; no files are in
+  reference/neomoto/ yet. Provide 6–9 project photos to replace the placeholders.
+- [ ] **Vercel deploy** needs your Vercel login (see DEPLOY.md). Not done by the agent.
+- [ ] **Hero photography.** Lifestyle or workshop shots for the home and collection heroes
+  would lift the design. Product cut-outs are used for now.

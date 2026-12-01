@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/* Neomoto design tokens (see DESIGN.md). Light theme only — intentionally no dark variant. */
+@theme {
+  --color-brand: #c8460b;
+  --color-brand-signal: #e2510e;
+  --color-brand-strong: #a33a08;
+  --color-brand-tint: #fcebe1;
+
+  --color-paper: #faf8f5;
+  --color-surface: #ffffff;
+  --color-sunken: #f3f1ec;
+  --color-line: #e6e1d8;
+  --color-line-strong: #cfc8bb;
+
+  --color-ink: #1a1814;
+  --color-ink-2: #48433b;
+  --color-ink-3: #6b655b;
+
+  --color-success: #1e7a4c;
+  --color-success-tint: #e7f4ec;
+  --color-warning: #9a5800;
+  --color-warning-tint: #fbf0dc;
+  --color-danger: #b42318;
+  --color-danger-tint: #fbe9e7;
+  --color-info: #1d5fa8;
+  --color-info-tint: #e5eef8;
+  --color-whatsapp: #128c4a;
+
+  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
+  --shadow-pop: 0 12px 32px -12px rgb(26 24 20 / 0.18);
+  --shadow-sheet: 0 24px 64px -16px rgb(26 24 20 / 0.28);
+
+  --ease-brand: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-toast-in: toast-in 220ms var(--ease-brand);
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-signal);
+  outline-offset: 2px;
+}
+
+@utility nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-stretch: 80%;
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+}
+
+@utility condensed {
+  font-stretch: 80%;
+}
+
+/* The one graphic motif: the 12° slash from the N-mark */
+@utility clip-slash {
+  clip-path: polygon(0 0, calc(100% - 56px) 0, 100% 56px, 100% 100%, 0 100%);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

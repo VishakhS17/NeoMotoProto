@@ -1,0 +1,6 @@
+[
+  { "slug": "neomoto", "name": "NeoMoto", "tagline": "Performance motorcycle accessories and parts, engineered in Bengaluru.", "description": "Neomoto's own line: Neo Performance suspension, Neo MX exhausts, headlights, controls and protection, designed and tested on Indian roads.", "heroImage": "/products/neo-performance-suspension-super-meteor-shotgun-650-1.jpg", "featured": true },
+  { "slug": "asmax", "name": "Asmax", "tagline": "Rider communication and gadgets.", "description": "Bluetooth helmet intercoms and on-road utilities, sold and supported by Neomoto.", "heroImage": "/products/asmax-f1-pro-intercom-1.jpg", "featured": true },
+  { "slug": "ktm", "name": "KTM", "tagline": "Ready to race, ready to customise.", "description": "Bolt-on detailing and protection parts for KTM Duke, RC and Adventure models.", "heroImage": "/products/ktm-clear-clutch-cover-kit-1.jpg", "featured": true },
+  { "slug": "hogo", "name": "Hogo Racing", "tagline": "Racing sound, street manners.", "description": "Universal racing mufflers.", "heroImage": "/products/hogo-racing-muffler-1.jpg", "featured": false }
+]

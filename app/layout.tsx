@@ -1,0 +1,30 @@
+import type { Metadata, Viewport } from "next";
+import { Sora, Archivo } from "next/font/google";
+import "./globals.css";
+import { getCurrencies } from "@/lib/data";
+import { CurrencyProvider } from "@/components/providers/CurrencyProvider";
+import { ToastProvider } from "@/components/ui/Toast";
+
+const sora = Sora({ subsets: ["latin"], variable: "--font-sora", weight: ["400", "600", "700", "800"], display: "swap" });
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", axes: ["wdth"], display: "swap" });
+
+export const metadata: Metadata = {
+  title: { default: "Neomoto · Performance motorcycle accessories and parts", template: "%s · Neomoto" },
+  description: "Design prototype of the new Neomoto store. Mock data, not a live store.",
+  robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
+};
+
+export const viewport: Viewport = { themeColor: "#faf8f5", colorScheme: "light" };
+
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const currencies = await getCurrencies();
+  return (
+    <html lang="en-IN" className={`${sora.variable} ${archivo.variable}`}>
+      <body className="min-h-dvh">
+        <CurrencyProvider currencies={currencies}>
+          <ToastProvider>{children}</ToastProvider>
+        </CurrencyProvider>
+      </body>
+    </html>
+  );
+}

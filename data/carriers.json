@@ -1,0 +1,5 @@
+[
+  { "id": "swiftship", "name": "SwiftShip Express", "note": "Mock carrier", "baseInr": 89, "perHalfKgInr": 38, "codFeeInr": 45, "codPercent": 1.5, "etaDays": [2, 3], "metroBonusDays": -1, "reliability": 4.6, "supportsCod": true },
+  { "id": "roadrunner", "name": "RoadRunner Surface", "note": "Mock carrier", "baseInr": 59, "perHalfKgInr": 24, "codFeeInr": 35, "codPercent": 1.75, "etaDays": [4, 6], "metroBonusDays": 0, "reliability": 4.2, "supportsCod": true },
+  { "id": "primeair", "name": "PrimeAir Priority", "note": "Mock carrier", "baseInr": 149, "perHalfKgInr": 55, "codFeeInr": 0, "codPercent": 0, "etaDays": [1, 2], "metroBonusDays": 0, "reliability": 4.8, "supportsCod": false }
+]

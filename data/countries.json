@@ -1,0 +1,12 @@
+[
+  { "code": "IN", "name": "India", "currency": "INR", "zone": "domestic", "postalLabel": "PIN code", "postalPattern": "^[1-9][0-9]{5}$", "regionLabel": "State", "phoneCode": "+91", "taxIdLabel": "GSTIN (optional)" },
+  { "code": "AE", "name": "United Arab Emirates", "currency": "USD", "zone": "zone-a", "postalLabel": "P.O. Box (optional)", "postalPattern": "^[0-9]{0,6}$", "regionLabel": "Emirate", "phoneCode": "+971", "taxIdLabel": null },
+  { "code": "SG", "name": "Singapore", "currency": "USD", "zone": "zone-a", "postalLabel": "Postal code", "postalPattern": "^[0-9]{6}$", "regionLabel": null, "phoneCode": "+65", "taxIdLabel": null },
+  { "code": "GB", "name": "United Kingdom", "currency": "GBP", "zone": "zone-b", "postalLabel": "Postcode", "postalPattern": "^[A-Za-z]{1,2}[0-9][A-Za-z0-9]? ?[0-9][A-Za-z]{2}$", "regionLabel": "County (optional)", "phoneCode": "+44", "taxIdLabel": null },
+  { "code": "DE", "name": "Germany", "currency": "EUR", "zone": "zone-b", "postalLabel": "Postleitzahl", "postalPattern": "^[0-9]{5}$", "regionLabel": null, "phoneCode": "+49", "taxIdLabel": "VAT ID (optional)" },
+  { "code": "FR", "name": "France", "currency": "EUR", "zone": "zone-b", "postalLabel": "Code postal", "postalPattern": "^[0-9]{5}$", "regionLabel": null, "phoneCode": "+33", "taxIdLabel": "VAT ID (optional)" },
+  { "code": "NL", "name": "Netherlands", "currency": "EUR", "zone": "zone-b", "postalLabel": "Postcode", "postalPattern": "^[0-9]{4} ?[A-Za-z]{2}$", "regionLabel": null, "phoneCode": "+31", "taxIdLabel": "VAT ID (optional)" },
+  { "code": "US", "name": "United States", "currency": "USD", "zone": "zone-c", "postalLabel": "ZIP code", "postalPattern": "^[0-9]{5}(-[0-9]{4})?$", "regionLabel": "State", "phoneCode": "+1", "taxIdLabel": null },
+  { "code": "CA", "name": "Canada", "currency": "USD", "zone": "zone-c", "postalLabel": "Postal code", "postalPattern": "^[A-Za-z][0-9][A-Za-z] ?[0-9][A-Za-z][0-9]$", "regionLabel": "Province", "phoneCode": "+1", "taxIdLabel": null },
+  { "code": "AU", "name": "Australia", "currency": "USD", "zone": "zone-c", "postalLabel": "Postcode", "postalPattern": "^[0-9]{4}$", "regionLabel": "State", "phoneCode": "+61", "taxIdLabel": null }
+]

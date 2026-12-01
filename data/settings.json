@@ -1,0 +1,42 @@
+{
+  "store": {
+    "name": "Neomoto",
+    "tagline": "Performance motorcycle accessories and parts",
+    "legalName": "Neomoto (placeholder legal entity)",
+    "gstin": "29XXXXX0000X1Z0",
+    "address": "Bengaluru, Karnataka, India",
+    "stateCode": "29",
+    "email": "info@neomoto.in",
+    "salesPhone": "+91 7996366686",
+    "supportPhone": "+91 8112 122 828",
+    "hours": "Mon–Sat 9:00am – 7:00pm IST",
+    "copyright": "© 2026 Neomoto"
+  },
+  "announcements": [
+    "Free shipping across India on orders above ₹2,999",
+    "No-cost EMI on Neo Performance suspension",
+    "Workshop or dealer? Open a trade account for tier pricing"
+  ],
+  "shipping": { "freeAboveInr": 2999, "flatBelowInr": 149, "originPin": "560058", "volumetricDivisor": 5000 },
+  "cod": { "enabled": true, "minInr": 499, "maxInr": 15000, "feeInr": 49, "blockedCollections": ["suspension", "rims"], "blockedPinPrefixes": ["79", "19"] },
+  "emi": {
+    "minInr": 3000,
+    "annualRatePercent": 15,
+    "tenures": [3, 6, 9, 12],
+    "noCostOffer": { "label": "No-cost EMI · 3 or 6 months", "tenures": [3, 6], "collections": ["suspension"], "minInr": 10000 },
+    "payLater": [{ "id": "paylater-a", "name": "Pay Later (mock provider A)", "maxInr": 20000 }, { "id": "paylater-b", "name": "Pay in 3 (mock provider B)", "maxInr": 30000 }]
+  },
+  "whatsapp": {
+    "number": "917996366686",
+    "productTemplate": "Hi Neomoto, I'm interested in {product}{variant} at {price}. {url}",
+    "contactTopics": [
+      { "id": "fitment", "label": "Fitment question", "message": "Hi Neomoto, I have a fitment question about my bike:" },
+      { "id": "order", "label": "Order status", "message": "Hi Neomoto, I'd like an update on my order #" },
+      { "id": "wholesale", "label": "Wholesale / dealer", "message": "Hi Neomoto, I'm interested in a trade account for my workshop." },
+      { "id": "install", "label": "Installation booking", "message": "Hi Neomoto, I'd like to book an installation at your Bengaluru workshop." },
+      { "id": "other", "label": "Something else", "message": "Hi Neomoto," }
+    ]
+  },
+  "wholesale": { "minOrderInr": 15000, "approvalNote": "Trade accounts are reviewed within 1 business day (instant in this demo)." },
+  "international": { "dutiesNotice": "International orders ship DDU: the buyer pays any import duties and taxes on delivery. Neomoto does not calculate or collect duties." }
+}

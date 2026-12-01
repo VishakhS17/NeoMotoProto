@@ -1,0 +1,42 @@
+[
+  {
+    "id": "u-demo-rider",
+    "role": "customer",
+    "name": "Demo Rider",
+    "email": "rider@example.com",
+    "phone": "+91 90000 00001",
+    "demoPassword": "demo1234",
+    "tradeAccount": null,
+    "addresses": [
+      { "id": "a1", "label": "Home", "name": "Demo Rider", "line1": "12, 4th Cross, Indiranagar", "line2": "HAL 2nd Stage", "city": "Bengaluru", "state": "Karnataka", "pin": "560038", "country": "IN", "phone": "+91 90000 00001", "default": true },
+      { "id": "a2", "label": "Work", "name": "Demo Rider", "line1": "Unit 7, Example Tech Park", "line2": "Outer Ring Road", "city": "Bengaluru", "state": "Karnataka", "pin": "560103", "country": "IN", "phone": "+91 90000 00001", "default": false }
+    ]
+  },
+  {
+    "id": "u-demo-trade",
+    "role": "customer",
+    "name": "Demo Garage Pvt Ltd",
+    "email": "trade@example.com",
+    "phone": "+91 90000 00002",
+    "demoPassword": "demo1234",
+    "tradeAccount": { "status": "approved", "businessName": "Demo Garage Pvt Ltd", "gstin": "29ABCDE1234F1Z5", "tier": "Workshop" },
+    "addresses": [
+      { "id": "a3", "label": "Workshop", "name": "Demo Garage Pvt Ltd", "line1": "Plot 3, Example Industrial Area", "line2": "Peenya 2nd Stage", "city": "Bengaluru", "state": "Karnataka", "pin": "560058", "country": "IN", "phone": "+91 90000 00002", "default": true }
+    ]
+  },
+  {
+    "id": "u-demo-intl",
+    "role": "customer",
+    "name": "Demo Overseas Rider",
+    "email": "overseas@example.com",
+    "phone": "+44 7700 900000",
+    "demoPassword": "demo1234",
+    "tradeAccount": null,
+    "addresses": [
+      { "id": "a4", "label": "Home", "name": "Demo Overseas Rider", "line1": "1 Example Street", "line2": "", "city": "London", "state": "", "pin": "SW1A 1AA", "country": "GB", "phone": "+44 7700 900000", "default": true }
+    ]
+  },
+  { "id": "u-admin-owner", "role": "owner", "name": "Store Owner (demo)", "email": "owner@example.com", "phone": "", "demoPassword": "demo1234", "tradeAccount": null, "addresses": [] },
+  { "id": "u-admin-ops", "role": "operations", "name": "Ops Manager (demo)", "email": "ops@example.com", "phone": "", "demoPassword": "demo1234", "tradeAccount": null, "addresses": [] },
+  { "id": "u-admin-support", "role": "support", "name": "Support Agent (demo)", "email": "support@example.com", "phone": "", "demoPassword": "demo1234", "tradeAccount": null, "addresses": [] }
+]
