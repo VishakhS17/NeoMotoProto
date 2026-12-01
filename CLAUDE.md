@@ -19,9 +19,13 @@ NEXT_PUBLIC_WHATSAPP_NUMBER, and a DEPLOY.md (see rules).
 SOURCES
 - Visual inspiration: https://slickshop.in. Patterns only. Never copy its code,
   text, images, logo or trade dress.
-- Flow and feature inspiration: the Tron Play World project (see rule 1). Use it
-  to see how checkout, accounts, orders and admin screens work, then design them
-  fresh for Neomoto.
+- Tron Play World (see rule 1): inspiration for how features and flows work,
+  and also for visual ideas such as layout, component styling and interaction
+  details. Adapt them freely. Do not carry over its branding or content.
+- Xpedition, the author's own project at D:\Vishakh\Projects\3. Xpedition and
+  https://xpedition-nu.vercel.app. Read only. Its design ideas, layout and
+  interaction details may be adapted freely. Never copy its content (text,
+  brand names, address, testimonials, images, credits).
 - Brand and catalogue: https://www.neomoto.in (a Wix site). Early hints, to be
   re-verified: tagline "Performance motorcycle accessories and parts";
   collections Headlight, Suspension, Exhaust, Fork Cartridge, Disk Rotors, Aux
@@ -38,11 +42,12 @@ SOURCES
 DESIGN BALANCE
 This is Neomoto's own website, a full redesign of https://www.neomoto.in. Keep
 Neomoto's brand name, logo, collections, products, tone and contact details.
-Take only light inspiration from slickshop.in: structure and UX patterns such
-as the announcement bar, mega-menu, trust chips and product-card layout. Tron
-Play World informs how features and flows work, not how the site looks. It must
-feel like Neomoto's brand, not a slickshop or Tron clone. If a choice is between
-looking like another site and looking like Neomoto, choose Neomoto.
+Three sources inspire the design: slickshop.in (store structure and UX
+patterns, nothing copied), Tron Play World (features, flows and visual ideas),
+and Xpedition (the author's own design language). Take the best ideas from each
+and blend them into one coherent Neomoto look: light theme, orange accent,
+Sora and Archivo type. It must not read as a copy of any of them. If a choice is
+between looking like another site and looking like Neomoto, choose Neomoto.
 
 SCREENS AND FEATURES TO SHOW (traceability codes)
 Storefront
@@ -112,8 +117,9 @@ RULES
    D:\Vishakh\Projects\9. Tron Play World for inspiration only: its screens,
    layouts, user flows and feature behaviour. Do not copy its code, components,
    data, images, text or branding. Never read .env files, databases or uploads
-   in it, and never modify it. Nothing from Tron or i-Robox (names, logos,
-   products, customers) may appear in the prototype.
+   in it or in the Xpedition folder, and never modify either. Nothing from
+   Tron, i-Robox or Xpedition (names, logos, products, customers, address) may
+   appear in the prototype.
 2. No secrets, no real customer data, no real payment or courier calls.
 3. Light theme only.
 4. Label it: a small footer notice "Design prototype · mock data · not a live
