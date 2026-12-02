@@ -4,6 +4,8 @@ import "./globals.css";
 import { getCountries, getCurrencies } from "@/lib/data";
 import { CurrencyProvider } from "@/components/providers/CurrencyProvider";
 import { ShopProvider } from "@/components/providers/ShopProvider";
+import { CommerceProvider } from "@/components/providers/CommerceProvider";
+import { getCommerceConfig } from "@/lib/commerce";
 import { ToastProvider } from "@/components/ui/Toast";
 
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", weight: ["400", "600", "700", "800"], display: "swap" });
@@ -18,14 +20,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#faf8f5", colorScheme: "light" };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [currencies, countries] = await Promise.all([getCurrencies(), getCountries()]);
+  const [currencies, countries, commerce] = await Promise.all([getCurrencies(), getCountries(), getCommerceConfig()]);
   return (
     <html lang="en-IN" className={`${sora.variable} ${archivo.variable}`}>
       <body className="min-h-dvh">
         <CurrencyProvider currencies={currencies} countries={countries}>
-          <ShopProvider>
-            <ToastProvider>{children}</ToastProvider>
-          </ShopProvider>
+          <CommerceProvider config={commerce}>
+            <ShopProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </ShopProvider>
+          </CommerceProvider>
         </CurrencyProvider>
       </body>
     </html>

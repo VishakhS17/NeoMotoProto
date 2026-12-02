@@ -31,3 +31,7 @@ Items that need a person (the client or the Neomoto team). Placeholders are in u
   adviser) should confirm the real terms: the 7-day replacement window, COD limits and dispatch times.
 - [ ] **EMI banks and rates.** The bank list and rates in `data/settings.json` are illustrative.
   Replace them with the payment gateway's real EMI offers.
+- [ ] **Export GST treatment.** International invoices assume export under LUT (zero-rated, prices
+  unchanged). Confirm with Neomoto's accountant, and the SAC code 996812 used for shipping fees.
+- [ ] **COD, hold and courier rules.** The 15-minute stock hold, COD confirmation call above ₹5,000,
+  ₹99 gift wrap and the courier fallback order are prototype assumptions.

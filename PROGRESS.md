@@ -145,3 +145,60 @@ Done
 Known gaps
 - Buy now goes to /checkout, and /cart, /checkout, /track, /wholesale, /account and /demo/outbox
   are still the 404 until D4+. Product pages are static, so the flash sale is evaluated at build.
+
+## Phase d4: cart, checkout, orders, demo pages, accounts (2026-12-03)
+
+Scope: steps 1–3 of the D4 prompt only (C1, C2, C3, C4, U1, U2). Wholesale (A1 cart tiers, B2B),
+admin, polish/Lighthouse and the README come in later prompts.
+
+Done
+- Plumbing: `lib/commerce.ts` (server, via lib/data.ts) builds a serialisable commerce config
+  (catalogue meta, coupons, couriers, zones, COD/EMI rules, store info) passed through
+  `CommerceProvider` in the root layout. Pure maths in `lib/pricing.ts` (stock checks, coupons,
+  totals, GST rows, EMI plans); orders in `lib/orders.ts` (`nm_orders`); accounts in `lib/auth.ts`.
+- C1 `/cart` page and the drawer share `CartLineItem`: quantity capped by stock, per-order limit
+  and flash-sale cap (with the flash message), remove, low-stock and sold-out warnings that block
+  checkout, coupon box with reasons (expired, minimum, collection-only), free-shipping bar, EMI hint.
+- C2 `/checkout` (focused layout): guest or signed in (saved addresses, save new address);
+  contact → address (+ gift message, hide prices, gift wrap) → delivery → payment. Indian PIN
+  validation with PIN-to-state check; country-specific fields for 10 countries (I1). Domestic:
+  3 mock couriers with cheapest/fastest tags, pre-selected from the product page and shown in the
+  summary. Payment: UPI, card, netbanking, card EMI (bank + tenure, no-cost on suspension ≥ ₹10,000,
+  "EMI not available below ₹3,000"), Pay Later, COD with its reason when unavailable (value limits,
+  suspension/rims, remote PINs, courier without COD, abroad). International: zone rate, duties
+  notice and acknowledgement, charged in the display currency. GST breakdown (CGST+SGST in
+  Karnataka, IGST elsewhere, zero-rated export). Stock re-check on Pay with a "sold out" dialog.
+- Fake gateway `/pay/[id]` ("DemoPay", test mode) with Success, Fail, Pending and Closed tab;
+  15-minute stock hold with countdown; closed tab is confirmed by a simulated webhook ~8 s later.
+- C3 `/checkout/confirmation/[id]` (success plus failed/pending/confirming states, guest password
+  setup), `/orders/[id]` (tracking timeline with demo "Next step", Refresh with failure state,
+  retry payment, switch to COD, activity log, WhatsApp help), `/invoice/[id]` (print-to-PDF GST
+  invoice: HSN/SAC, CGST/SGST or IGST, amount in words, gift receipt, export note), `/track` lookup.
+- C4 `/demo/failure-scenarios`: 12 button-driven simulations, each creating real demo orders
+  you can open (payment fails, tab closed, duplicate/late webhook, amount mismatch, last item two
+  shoppers, sold out during checkout, unpaid stock released, COD cancelled, courier booking fails
+  with fallback, tracking refresh fails, email fails with retry, manual refund). "Run all".
+- U2 `/demo/outbox`: filters by type, rendered email preview, failed/retry state, buttons to
+  simulate abandoned-cart and review-request emails. Order, payment, shipping, refund, OTP,
+  welcome and quote emails all land here.
+- U1: `/account/login` (email OTP shown on screen, email/phone + password, mock Google chooser,
+  demo account fill), `/account/signup` (email OTP, or phone + password with strength meter; no SMS),
+  `/account/forgot` (OTP → new password), guest password setup (confirmation, order page,
+  `/account/set-password`), `/account` overview, orders (tabs), wishlist, addresses (add/edit/
+  delete/default, country-aware), profile (details, change/set password, sign-in methods). OTP:
+  5-minute expiry, 30-second resend, 3 tries. Demo rider gets seeded addresses and 2 past orders.
+- QA: `scripts/qa-d4.mjs` 55/55 (guest online, COD and international orders end to end; all four
+  gateway outcomes; retry; invoice GST; all 12 scenarios; outbox; every sign-up/sign-in variant).
+  `scripts/screenshots.mjs` accepts `STATE=.qa-state.json` for stateful pages. Screenshots in
+  `screenshots/d4/` (360, 768, 1440) and `screenshots/d4/qa/`. tsc, eslint, next build clean.
+  Fixed during QA: guest-setup card vanishing after sign-up on the order page, order page width
+  not matching the header, "1 items", wrapping outbox pill on mobile.
+
+Traceability (this phase): C1 /cart + drawer · C2 /checkout, /pay/[id] · C3 /checkout/confirmation/[id],
+/orders/[id], /invoice/[id], /track · C4 /demo/failure-scenarios · U1 /account/* · U2 /demo/outbox ·
+A3 checkout EMI · A4 courier choice to summary · I1 international checkout.
+
+Known gaps
+- Demo orders and accounts live in one browser's localStorage; another browser can't see them.
+- Trade-account tier pricing in the cart and B2B invoice (A1) come with the wholesale step.
+- Catalogue stock is static; "sold out" states use demo overrides (`nm_stock_override`).

@@ -21,7 +21,7 @@ export type CartLine = {
 
 export type CartProductInput = Omit<CartLine, "key" | "qty">;
 
-const cartStore = createLocalStore<CartLine[]>("nm_cart", []);
+export const cartStore = createLocalStore<CartLine[]>("nm_cart", []);
 const wishStore = createLocalStore<string[]>("nm_wishlist", []);
 
 type Ctx = {
@@ -31,6 +31,7 @@ type Ctx = {
   addToCart: (p: CartProductInput, qty?: number) => { added: number; capped: boolean };
   setQty: (key: string, qty: number) => void;
   removeLine: (key: string) => void;
+  clearCart: () => void;
   wishlist: string[];
   isWishlisted: (slug: string) => boolean;
   toggleWishlist: (slug: string) => boolean;
@@ -71,6 +72,8 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
 
   const removeLine = useCallback((key: string) => cartStore.set((prev) => prev.filter((l) => l.key !== key)), []);
 
+  const clearCart = useCallback(() => cartStore.set([]), []);
+
   const toggleWishlist = useCallback((slug: string) => {
     let now = false;
     wishStore.set((prev) => {
@@ -88,13 +91,14 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       addToCart,
       setQty,
       removeLine,
+      clearCart,
       wishlist,
       isWishlisted: (s) => wishlist.includes(s),
       toggleWishlist,
       cartOpen,
       setCartOpen,
     }),
-    [cart, wishlist, addToCart, setQty, removeLine, toggleWishlist, cartOpen],
+    [cart, wishlist, addToCart, setQty, removeLine, clearCart, toggleWishlist, cartOpen],
   );
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;

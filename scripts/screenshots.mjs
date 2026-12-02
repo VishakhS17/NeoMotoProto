@@ -1,5 +1,6 @@
 // Visual QA (CLAUDE.md rule 7): full-page screenshots at 360, 768 and 1440 px.
 // Usage: node scripts/screenshots.mjs <phase> [/path ...]   (server must be running; BASE defaults to http://localhost:3000)
+// STATE=.qa-state.json loads saved localStorage (demo orders, sign-in) so order and account pages render.
 import { chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
@@ -12,7 +13,7 @@ fs.mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch();
 for (const width of [360, 768, 1440]) {
-  const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 780 : 900 }, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 780 : 900 }, deviceScaleFactor: 1, ...(process.env.STATE ? { storageState: process.env.STATE } : {}) });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

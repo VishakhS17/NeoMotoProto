@@ -46,3 +46,7 @@ next-env.d.ts
 /scripts/.cache/
 /test-results/
 /playwright-report/
+
+# QA browser state (demo localStorage)
+.qa-state.json
+.qa-orders.json
