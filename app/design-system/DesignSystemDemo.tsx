@@ -22,7 +22,7 @@ import { PrototypeNotice } from "@/components/layout/PrototypeNotice";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 
 const swatches = [
-  ["brand", "#C8460B"], ["brand-signal", "#E2510E"], ["brand-strong", "#A33A08"], ["brand-tint", "#FCEBE1"],
+  ["brand", "#B9420A"], ["brand-signal", "#E2510E"], ["brand-strong", "#A33A08"], ["brand-tint", "#FCEBE1"],
   ["paper", "#FAF8F5"], ["surface", "#FFFFFF"], ["sunken", "#F3F1EC"], ["line", "#E6E1D8"],
   ["ink", "#1A1814"], ["ink-2", "#48433B"], ["ink-3", "#6B655B"], ["success", "#1E7A4C"],
   ["warning", "#9A5800"], ["danger", "#B42318"], ["info", "#1D5FA8"], ["whatsapp", "#128C4A"],

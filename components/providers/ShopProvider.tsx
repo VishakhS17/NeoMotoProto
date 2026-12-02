@@ -3,6 +3,7 @@
 // display conversion happens in <Price>/useCurrency.
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { createLocalStore } from "@/lib/local-store";
+import { tradeStore } from "@/lib/demo-stores";
 
 export type CartLine = {
   key: string; // slug + variant id
@@ -66,7 +67,8 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
 
   const setQty = useCallback((key: string, qty: number) => {
     cartStore.set((prev) =>
-      prev.flatMap((l) => (l.key !== key ? [l] : qty <= 0 ? [] : [{ ...l, qty: Math.min(qty, Math.min(l.maxPerOrder || 99, l.stock)) }])),
+      // Approved trade accounts may exceed the retail per-order limit (the cart UI still caps parts outside the trade programme).
+      prev.flatMap((l) => (l.key !== key ? [l] : qty <= 0 ? [] : [{ ...l, qty: Math.min(qty, tradeStore.read()?.status === "approved" ? l.stock : Math.min(l.maxPerOrder || 99, l.stock)) }])),
     );
   }, []);
 

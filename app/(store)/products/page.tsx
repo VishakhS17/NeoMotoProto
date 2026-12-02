@@ -9,7 +9,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { q } = parseFilters(await searchParams);
-  return { title: q ? `Search: ${q} · Neomoto` : "All parts and accessories · Neomoto" };
+  return { title: q ? `Search: ${q}` : "All parts and accessories" };
 }
 
 export default async function ProductsPage({ searchParams }: Props) {

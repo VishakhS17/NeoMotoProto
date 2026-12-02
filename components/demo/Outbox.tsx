@@ -21,7 +21,7 @@ const TYPES: { id: string; label: string; match: (t: string) => boolean }[] = [
   { id: "otp", label: "OTP", match: (t) => t === "otp" },
   { id: "cart", label: "Abandoned cart", match: (t) => t === "abandoned-cart" },
   { id: "review", label: "Review requests", match: (t) => t === "review" },
-  { id: "quote", label: "Quotes", match: (t) => t === "quote" },
+  { id: "quote", label: "Quotes & trade", match: (t) => ["quote", "trade"].includes(t) },
   { id: "account", label: "Account", match: (t) => ["account", "crew-welcome"].includes(t) },
 ];
 
@@ -34,6 +34,7 @@ const TYPE_LABEL: Record<string, string> = {
   "abandoned-cart": "Abandoned cart",
   review: "Review request",
   quote: "Bulk quote",
+  trade: "Trade account",
   account: "Account",
   "crew-welcome": "Newsletter",
 };

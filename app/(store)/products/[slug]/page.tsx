@@ -30,7 +30,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProductBySlug((await params).slug);
-  return { title: p ? `${p.name} · Neomoto` : "Product not found · Neomoto", description: p?.description.slice(0, 155) };
+  return { title: p ? `${p.name}` : "Product not found", description: p?.description.slice(0, 155) };
 }
 
 export default async function ProductPage({ params }: Props) {

@@ -55,7 +55,9 @@ All data access goes through **one file, `lib/data.ts`**. Nothing else imports `
 3. Install the driver: `npm i @neondatabase/serverless`
 4. Create tables that mirror `lib/types.ts`: `products` (variants, wholesale and reviews can be
    JSONB at first, or child tables), `collections`, `brands`, `coupons`, `flash_sales`,
-   `currencies`, `zones`, `countries`, `carriers`, `users` and `settings` (a single JSONB row).
+   `currencies`, `zones`, `countries`, `carriers`, `users`, `settings` (a single JSONB row) and,
+   for the admin screens, `admin` data (`getAdminData()`: KPI history, customers, review queue,
+   redirects, roles, staff, trade accounts and quotes).
    Seed them from the JSON files in `/data`.
 5. Edit **`lib/data.ts` only**. Replace the JSON imports with a client and re-implement each
    exported function with the same name and return type. For example:
@@ -76,3 +78,35 @@ All data access goes through **one file, `lib/data.ts`**. Nothing else imports `
 6. Cart, wishlist, trade-account and demo-login state stay in the browser (localStorage) in
    this prototype. Moving them server-side is a separate build task, not part of the swap.
 7. Run `npm run build` locally, then `vercel --prod`.
+
+## (d) Before you share the link
+
+Run these from the project folder (PowerShell):
+
+```powershell
+npx tsc --noEmit
+npm run build
+npm run start
+```
+
+Then, with the server on http://localhost:3000, optionally run the click-through checks
+(Playwright; `npx playwright install chromium` once):
+
+```powershell
+node scripts/qa-d4.mjs
+node scripts/qa-d5.mjs
+```
+
+Checklist:
+- `PROTOTYPE_ACCESS_CODE` is set on Vercel (production and preview) and the share link carries
+  `?code=…`. The gate covers the store, `/admin` and `/demo/*`.
+- `NEXT_PUBLIC_WHATSAPP_NUMBER` is the number Neomoto wants enquiries on (see HUMAN_TASKS.md).
+- Open the link in a private window: you should land on `/access` without the code.
+- Demo state (cart, orders, trade account, admin edits) lives in each visitor's browser. To reset a
+  demo, clear the site's local storage (DevTools → Application → Local storage → Clear) or use a
+  fresh private window.
+
+## (e) Redeploying after changes
+
+`git push` (if the project is linked to GitHub) or `vercel --prod` from the folder. Environment
+variable changes need a redeploy to take effect.

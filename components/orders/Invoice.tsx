@@ -8,7 +8,8 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Field";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { amountInWords, stateCode } from "@/lib/india";
-import { METHOD_LABEL, money, ordersStore } from "@/lib/orders";
+import { METHOD_LABEL, money, ordersStore, type Order } from "@/lib/orders";
+import type { StoreInfo } from "@/lib/commerce-types";
 import { cn } from "@/lib/format";
 import { OrderNotFound } from "./OrderDetail";
 
@@ -19,10 +20,15 @@ export function Invoice({ id }: { id: string }) {
   const hydrated = useHydrated();
   const orders = ordersStore.useValue();
   const { store } = useCommerce();
-  const [giftReceipt, setGiftReceipt] = useState(false);
   const o = orders.find((x) => x.id === id);
   if (!hydrated) return <div className="mx-auto max-w-[210mm] p-6"><Skeleton className="h-[60vh]" /></div>;
   if (!o) return <OrderNotFound />;
+  return <InvoiceView o={o} store={store} back={{ href: `/orders/${o.id}`, label: "Back to order" }} />;
+}
+
+/** The invoice document itself. Also used by the A1 B2B invoice preview with an unsaved sample order. */
+export function InvoiceView({ o, store, back, banner }: { o: Order; store: StoreInfo; back: { href: string; label: string }; banner?: React.ReactNode }) {
+  const [giftReceipt, setGiftReceipt] = useState(false);
 
   const t = o.totals;
   const intra = t.supply === "intra";
@@ -35,13 +41,14 @@ export function Invoice({ id }: { id: string }) {
   return (
     <div className="min-h-dvh bg-sunken py-6 print:bg-white print:py-0">
       <div className="mx-auto mb-4 flex max-w-[210mm] flex-wrap items-center justify-between gap-3 px-4 print:hidden">
-        <Link href={`/orders/${o.id}`} className={buttonClass("ghost", "sm")}><ArrowLeft className="size-4" /> Back to order</Link>
+        <Link href={back.href} className={buttonClass("ghost", "sm")}><ArrowLeft className="size-4" /> {back.label}</Link>
         <div className="flex flex-wrap items-center gap-4">
           {o.gift && <Checkbox id="inv-gift" checked={giftReceipt} onChange={setGiftReceipt}>Gift receipt (no prices)</Checkbox>}
           <Button size="sm" onClick={() => window.print()}><Printer className="size-4" /> Print or save as PDF</Button>
         </div>
       </div>
 
+      {banner && <div className="mx-auto mb-4 max-w-[210mm] px-4 print:hidden">{banner}</div>}
       <article className="mx-auto max-w-[210mm] bg-white p-6 text-[12px] leading-snug text-ink shadow-pop print:max-w-none print:p-0 print:shadow-none md:p-10" data-testid="invoice">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-ink pb-4">
           <div>
@@ -52,8 +59,8 @@ export function Invoice({ id }: { id: string }) {
             <p className="text-ink-2">{store.email} · {store.supportPhone}</p>
           </div>
           <div className="text-right">
-            <p className="font-display text-xl font-bold">{hide ? "Gift receipt" : exp ? "Export invoice" : "Tax invoice"}</p>
-            <p className="text-ink-3">Original for recipient</p>
+            <p className="font-display text-xl font-bold">{hide ? "Gift receipt" : exp ? "Export invoice" : o.trade ? "Tax invoice · B2B" : "Tax invoice"}</p>
+            <p className="text-ink-3">Original for recipient{o.trade && !hide ? " · Reverse charge: No" : ""}</p>
             <dl className="nums mt-2 grid grid-cols-[auto_auto] justify-end gap-x-3 gap-y-0.5 text-left">
               <dt className="text-ink-3">Invoice no.</dt><dd className="font-semibold">{invNo}</dd>
               <dt className="text-ink-3">Invoice date</dt><dd>{new Date(o.payment.paidAt ?? o.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</dd>
@@ -117,6 +124,9 @@ export function Invoice({ id }: { id: string }) {
                     <td className="border border-line px-1.5 py-1.5 align-top">
                       {row.label}
                       {line?.variantLabel && <span className="block text-ink-3">{line.variantLabel}</span>}
+                      {line && o.trade?.tierKeys.includes(line.key) && !hide && (
+                        <span className="block text-ink-3" data-testid="inv-tier">Trade tier price ₹{r(line.unitInr)}/unit (MRP ₹{r(line.mrpInr)})</span>
+                      )}
                     </td>
                     <td className="border border-line px-1.5 py-1.5 align-top">{row.hsn}</td>
                     <td className="border border-line px-1.5 py-1.5 text-right align-top">{row.qty}</td>
@@ -172,6 +182,7 @@ export function Invoice({ id }: { id: string }) {
           <section className="mt-4 grid gap-4 sm:grid-cols-[1fr_auto]">
             <div className="text-ink-2">
               <p><b className="text-ink">Amount in words:</b> Rupees {amountInWords(Math.round(t.total))} only</p>
+              {o.trade && <p className="nums mt-1">B2B supply to {o.trade.businessName}, GSTIN {o.trade.gstin}. The recipient may claim input tax credit on the GST shown.{o.trade.savingsInr > 0 ? ` Trade tier pricing saved ₹${r(o.trade.savingsInr)} against retail.` : ""}</p>}
               {t.discount > 0 && <p className="nums mt-1">Coupon {o.coupon?.code} of ₹{r(t.discount)} is applied to the item values above.</p>}
               {o.currency.code !== "INR" && <p className="nums mt-1">Charged as {money(o, t.total)} at the fixed demo rate ₹1 = {o.currency.symbol}{o.currency.ratePerInr}.</p>}
               {exp && <p className="mt-1">Supply meant for export under LUT without payment of IGST (prototype assumption; see HUMAN_TASKS.md).</p>}

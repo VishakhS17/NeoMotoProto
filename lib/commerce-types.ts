@@ -51,4 +51,6 @@ export type CommerceConfig = {
   store: StoreInfo;
   dutiesNotice: string;
   whatsappNumber: string;
+  /** A1: trade (tier) prices apply only when the trade lines reach this value. */
+  tradeMinOrderInr: number;
 };

@@ -91,6 +91,8 @@ export type Order = {
     emi?: { bank: string; tenure: number; monthly: number; noCost: boolean; interest: number };
   };
   coupon: { code: string; discountInr: number } | null;
+  /** A1: placed by an approved trade account. tierKeys lists the lines billed at trade tier prices. */
+  trade?: { businessName: string; gstin: string; savingsInr: number; tierKeys: string[] };
   totals: Totals;
   currency: { code: Currency["code"]; ratePerInr: number; symbol: string; locale: string; decimals: number };
   status: OrderStatus;

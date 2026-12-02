@@ -1,4 +1,4 @@
-# Progress
+﻿# Progress
 
 ## Phase 1: foundation (2026-12-01)
 
@@ -202,3 +202,71 @@ Known gaps
 - Demo orders and accounts live in one browser's localStorage; another browser can't see them.
 - Trade-account tier pricing in the cart and B2B invoice (A1) come with the wholesale step.
 - Catalogue stock is static; "sold out" states use demo overrides (`nm_stock_override`).
+
+## Phase d5: wholesale, admin, polish, README and deploy notes (2026-12-03)
+
+Scope: steps 4–7 of the D4 prompt (A1 completion, M1, M2, polish and checks, docs).
+
+Done
+- A1 wholesale: `/wholesale` landing (programme tier table, with cards on phones; how it works;
+  trade FAQ), trade application with validation and "Fill demo details", mock approval after 6 s
+  (`lib/trade.ts`), status card, quote list. Cart: `priceLines(..., tradeApproved)` applies tier
+  prices from each part's MOQ, lifts the retail per-order cap (stock only), shows MOQ and
+  next-tier nudges, and holds tier prices back below the ₹15,000 trade minimum with a reason.
+  Summary shows the trade account, GSTIN and savings. Checkout prefills company and GSTIN; orders
+  carry `trade`; the invoice becomes "Tax invoice · B2B" with tier notes and an ITC line.
+  `/wholesale/invoice-preview` renders a B2B invoice from the trade cart or a sample order.
+  The seeded trade@example.com sign-in arrives with an approved trade account.
+- M1 admin (`/admin`, desktop only; below 1024 px a notice): dashboard (paid-order KPIs, 30-day
+  chart, needs-attention, latest orders, top sellers), orders list with filters, order detail with
+  push-to-courier (and simulated API failure) and manual tracking that update the customer's
+  order page, manual order wizard with price override (reason required, logged), products,
+  inventory (reorder view), coupons, flash-sale cap, review moderation (includes reviews written
+  in this browser), homepage marketing, customers, staff and roles matrix ("Viewing as" role
+  switcher locks screens), 2FA setup. Mock data in `data/admin.json` via `getAdminData()`.
+- M2 "New in this build": wholesale tiers, approvals (approving this browser's application
+  updates the storefront) and quotes (send quote → outbox); zones, countries and currencies;
+  courier settings with fallback order, COD rules and a rate tester; EMI and Pay Later with a
+  shopper preview; WhatsApp number, template preview and topics; SEO redirect manager (CSV upload,
+  sample CSV, loop, chain, duplicate and self checks, flatten chains); catalogue import wizard
+  (upload, column mapping, row validation, simulated import).
+- Polish: page titles no longer repeat "· Neomoto"; footer notice links to Admin, Outbox and
+  Failure scenarios; accessibility fixes (closed drawer is `inert`, star ratings and logo get
+  `role="img"`, tab panel no longer on a list); contrast fixes (brand `#b9420a`, WhatsApp
+  `#0f7c41`, sale badge, dark-band text); `/wholesale` overflow at 360 fixed.
+- Docs: `PROTOTYPE_README.md` (run, demo accounts, 10-minute demo script, real vs simulated);
+  `DEPLOY.md` sections (d) pre-share checklist and (e) redeploy.
+- QA: `scripts/qa-d5.mjs` 47/47, `scripts/qa-d4.mjs` 55/55 rerun, tsc, eslint and `next build`
+  clean. Screenshots at 360, 768 and 1440 in `screenshots/d5/` (0 px overflow) and
+  `screenshots/d5/qa/`.
+- Lighthouse mobile (production build, local, simulated slow 4G):
+  home: performance 86, accessibility 100, best practices 100, SEO 63 (FCP 1.5 s, LCP 4.1 s, TBT 110 ms, CLS 0);
+  product (Bear 650): performance 86, accessibility 100, best practices 100, SEO 63 (FCP 1.7 s, LCP 4.1 s, TBT 90 ms, CLS 0).
+
+Traceability (every code, where to see it)
+| Code | Where |
+|---|---|
+| S1 | `/` home, announcement bar, mega-menu (Categories), header search suggestions |
+| S2 | `/products` filters, sort, load more, mobile filter drawer |
+| S3 | `/collections/[slug]`, `/brands/[slug]`, `/brands` |
+| S4 | `/products/[slug]` gallery zoom, variants, qty cap, wishlist, reviews, trust notes; quick view on cards |
+| S5 | `/policies/*`, `/faq`, `/about`, `/contact` (WhatsApp topics) |
+| A1 | `/wholesale`, product trade panel, cart tiers and MOQ, quote modal, `/wholesale/invoice-preview`, B2B `/invoice/[id]`, `/admin/wholesale` |
+| A2 | Product "Ask about this product on WhatsApp", floating button, `/admin/whatsapp` |
+| A3 | Product EMI widget, checkout EMI/Pay Later/no-cost, below-minimum state, `/admin/emi` |
+| A4 | Product delivery estimator, checkout courier choice to summary, `/admin/couriers` |
+| I1 | Header region selector, international checkout, `/admin/zones` |
+| C1 | Cart drawer and `/cart` |
+| C2 | `/checkout`, `/pay/[id]` (Success, Fail, Pending, Closed tab) |
+| C3 | `/checkout/confirmation/[id]`, `/orders/[id]`, `/invoice/[id]`, `/track` |
+| C4 | `/demo/failure-scenarios` |
+| U1 | `/account/login`, `/account/signup`, `/account/forgot`, `/account/*` |
+| U2 | `/demo/outbox` |
+| M1 | `/admin`, `/admin/orders`, `/admin/orders/[id]`, `/admin/orders/new`, `/admin/products`, `/admin/inventory`, `/admin/coupons`, `/admin/flash-sales`, `/admin/reviews`, `/admin/marketing`, `/admin/customers`, `/admin/roles`, `/admin/security` |
+| M2 | `/admin/wholesale`, `/admin/zones`, `/admin/couriers`, `/admin/emi`, `/admin/whatsapp`, `/admin/redirects`, `/admin/import` |
+
+Known gaps
+- Admin edits (other than order actions and trade approvals) are visual only and reset on reload.
+- SEO is 63 in Lighthouse by design: the prototype is noindex.
+- LCP is about 4 s on simulated slow 4G (large product photos through the image optimiser);
+  real photography at web sizes and a CDN would bring it down.

@@ -19,6 +19,7 @@ import carriersJson from "@/data/carriers.json";
 import usersJson from "@/data/users.json";
 import settingsJson from "@/data/settings.json";
 import pagesJson from "@/data/pages.json";
+import adminJson from "@/data/admin.json";
 import type {
   Brand,
   Carrier,
@@ -161,4 +162,11 @@ export async function getAbout() {
 // ---------- Demo accounts (mock only; never real customers) ----------
 export async function getDemoUsers(): Promise<DemoUser[]> {
   return usersJson as DemoUser[];
+}
+
+// ---------- Admin (M1, M2): mock back-office data, visual only ----------
+export type AdminData = typeof adminJson;
+
+export async function getAdminData(): Promise<AdminData> {
+  return adminJson;
 }

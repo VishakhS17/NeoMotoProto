@@ -80,13 +80,15 @@ export function BestSellerTabs({ tabs, items }: { tabs: { slug: string; name: st
           );
         })}
       </div>
-      <ul id="bs-panel" role="tabpanel" aria-labelledby={`bs-tab-${active}`} className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-5">
+      <div id="bs-panel" role="tabpanel" aria-labelledby={`bs-tab-${active}`}>
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-5">
         {shown.map(({ card }, i) => (
           <li key={card.slug} className={cn("flex [&>*]:w-full", i === 9 && "md:max-lg:hidden")}>
             <ShopProductCard product={card} />
           </li>
         ))}
       </ul>
+      </div>
     </div>
   );
 }

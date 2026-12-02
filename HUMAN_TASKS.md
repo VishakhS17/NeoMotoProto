@@ -35,3 +35,12 @@ Items that need a person (the client or the Neomoto team). Placeholders are in u
   unchanged). Confirm with Neomoto's accountant, and the SAC code 996812 used for shipping fees.
 - [ ] **COD, hold and courier rules.** The 15-minute stock hold, COD confirmation call above ₹5,000,
   ₹99 gift wrap and the courier fallback order are prototype assumptions.
+- [ ] **Trade programme terms.** MOQ 5, three tiers (5, 10, 25 units), the ₹15,000 trade minimum,
+  tier names (Workshop, Dealer, Builder) and credit terms are prototype assumptions. Confirm or
+  replace them, and which parts are in the programme.
+- [ ] **GSTIN verification.** The trade approval check is simulated. Decide whether approvals use a
+  GST registry API or a manual check by the trade desk.
+- [ ] **Admin sign-in.** The prototype admin has no authentication. The live build needs staff
+  accounts with 2FA (the setup screen shows the intended flow).
+- [ ] **Old Wix URLs.** Export the list of neomoto.in URLs (or Search Console top pages) so the
+  redirect manager can be loaded with real rules before launch.

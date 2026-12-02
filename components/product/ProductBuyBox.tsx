@@ -19,6 +19,7 @@ import { QtyStepper, VariantPicker } from "@/components/shop/BuyControls";
 import { EmiWidget, type EmiSettings } from "./EmiWidget";
 import { DeliveryEstimator } from "./DeliveryEstimator";
 import { WholesalePanel } from "./WholesalePanel";
+import { tradeStore } from "@/lib/demo-stores";
 
 export type BuyBoxProduct = Pick<
   Product,
@@ -63,7 +64,9 @@ export function ProductBuyBox({
   const flashLeft = flash ? flash.totalUnits - flash.unitsSold : 0;
   const salePrice = flash ? flash.flashPrice : r.salePrice;
   const unit = flash ? flash.flashPrice : r.unit;
-  const cap = flash ? Math.min(r.cap, flash.perCustomerCap, flashLeft) : r.cap;
+  // A1: approved trade accounts can buy trade-programme parts up to stock (to reach the higher tiers).
+  const tradeOn = tradeStore.useValue()?.status === "approved" && !!p.wholesale && !flash;
+  const cap = flash ? Math.min(r.cap, flash.perCustomerCap, flashLeft) : tradeOn ? r.stock : r.cap;
   const q = Math.min(qty, Math.max(1, cap));
   const out = r.stock <= 0;
   const wished = isWishlisted(p.slug);
@@ -84,7 +87,7 @@ export function ProductBuyBox({
     image: p.images[0],
     price: r.price,
     salePrice,
-    maxPerOrder: flash ? Math.min(p.maxPerOrder, flash.perCustomerCap) : p.maxPerOrder,
+    maxPerOrder: flash ? Math.min(p.maxPerOrder, flash.perCustomerCap) : tradeOn ? r.stock : p.maxPerOrder,
     stock: r.stock,
     variantId: r.variant?.id,
     variantLabel: r.label,
@@ -176,7 +179,7 @@ export function ProductBuyBox({
             <div className="flex flex-wrap items-center gap-3">
               <QtyStepper value={q} max={cap} onChange={setQty} />
               <p className="nums text-xs text-ink-3" data-testid="qty-cap">
-                {q >= cap ? <span className="font-semibold text-warning">Max {cap} per order{flash ? " in the flash sale" : ""}</span> : `Limit ${cap} per order`}
+                {q >= cap ? <span className="font-semibold text-warning">Max {cap} per order{flash ? " in the flash sale" : ""}</span> : tradeOn ? `Trade account · ${cap} in stock` : `Limit ${cap} per order`}
               </p>
             </div>
             <div className="flex gap-3">

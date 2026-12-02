@@ -10,14 +10,11 @@ import { useToast } from "@/components/ui/Toast";
 import { cn, percentOff } from "@/lib/format";
 import type { WholesaleTier } from "@/lib/types";
 import { quoteStore, sendDemoMail, tradeStore } from "@/lib/demo-stores";
+import { tierPrice } from "@/lib/pricing";
 
 const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
-/** The trade price per unit for a quantity, or null below the MOQ. */
-export function tierPrice(tiers: WholesaleTier[], qty: number): number | null {
-  const t = tiers.filter((x) => qty >= x.min).sort((a, b) => b.min - a.min)[0];
-  return t ? t.price : null;
-}
+export { tierPrice };
 
 /** A1 on the product page: MOQ and quantity-tier table, trade status, and the "Request bulk quote" flow. */
 export function WholesalePanel({
@@ -122,7 +119,7 @@ export function WholesalePanel({
   );
 }
 
-function QuoteModal({
+export function QuoteModal({
   open,
   onClose,
   product,

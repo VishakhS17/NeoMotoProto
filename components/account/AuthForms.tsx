@@ -124,14 +124,14 @@ export function GoogleMock({ users, onDone }: { users: DemoUserLite[]; onDone: (
 }
 
 function DemoAccounts({ users, onFill }: { users: DemoUserLite[]; onFill: (u: DemoUserLite) => void }) {
-  const list = users.filter((u) => !u.trade);
+  const list = users;
   return (
     <div className="mt-6 rounded-lg border border-dashed border-info/40 bg-info-tint/40 p-4 text-sm">
       <p className="flex items-center gap-1.5 font-semibold text-info"><Info className="size-4" /> Demo accounts</p>
       <ul className="mt-2 space-y-1.5">
         {list.map((u) => (
           <li key={u.id} className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-ink-2"><b className="text-ink">{u.email}</b> · password <span className="nums">{u.demoPassword}</span>{u.id === "u-demo-rider" ? " · has orders" : u.addresses[0]?.country !== "IN" ? " · UK address" : ""}</span>
+            <span className="text-ink-2"><b className="text-ink">{u.email}</b> · password <span className="nums">{u.demoPassword}</span>{u.id === "u-demo-rider" ? " · has orders" : u.trade ? " · trade account" : u.addresses[0]?.country !== "IN" ? " · UK address" : ""}</span>
             <button type="button" onClick={() => onFill(u)} className="text-xs font-semibold text-brand hover:underline">Fill</button>
           </li>
         ))}

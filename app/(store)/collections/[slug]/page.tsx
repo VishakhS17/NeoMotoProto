@@ -15,7 +15,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await getCollection((await params).slug);
-  return { title: c ? `${c.name} · Neomoto` : "Collection not found · Neomoto", description: c?.description };
+  return { title: c ? `${c.name}` : "Collection not found", description: c?.description };
 }
 
 export default async function CollectionPage({ params, searchParams }: Props) {

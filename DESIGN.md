@@ -29,7 +29,7 @@ energy into a light store without becoming a generic white template:
 
 | Token | Hex | Use | Contrast |
 |---|---|---|---|
-| `brand` | `#C8460B` | Primary buttons, links, active states (AA orange) | 4.8:1 with white text, AA |
+| `brand` | `#B9420A` | Primary buttons, links, active states (AA orange; darkened in d5 so links pass AA on the sunken background too) | about 5.4:1 with white text, AA |
 | `brand-signal` | `#E2510E` | Logo orange: badges ≥14px bold, progress fills, focus ring, decorative slash | 3.9:1 with white text, large or bold text only |
 | `brand-strong` | `#A33A08` | Hover and pressed states for `brand` | 6.6:1 with white text |
 | `brand-tint` | `#FCEBE1` | Selected chips, sale-badge background, highlighted rows | brand text on it: 4.2:1, bold only |

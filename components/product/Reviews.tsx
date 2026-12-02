@@ -14,7 +14,7 @@ const PAGE = 4;
 
 function Stars({ n, size = "size-4" }: { n: number; size?: string }) {
   return (
-    <span className="flex" aria-label={`${n} out of 5`}>
+    <span className="flex" role="img" aria-label={`${Math.round(n * 10) / 10} out of 5`}>
       {Array.from({ length: 5 }, (_, i) => <Star key={i} aria-hidden className={cn(size, i < Math.round(n) ? "fill-brand-signal text-brand-signal" : "text-line-strong")} />)}
     </span>
   );

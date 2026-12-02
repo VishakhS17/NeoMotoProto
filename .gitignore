@@ -48,5 +48,5 @@ next-env.d.ts
 /playwright-report/
 
 # QA browser state (demo localStorage)
-.qa-state.json
+.qa-state*.json
 .qa-orders.json

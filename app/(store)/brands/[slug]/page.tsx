@@ -15,7 +15,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const b = await getBrand((await params).slug);
-  return { title: b ? `${b.name} · Neomoto` : "Brand not found · Neomoto", description: b?.description };
+  return { title: b ? `${b.name}` : "Brand not found", description: b?.description };
 }
 
 export default async function BrandPage({ params, searchParams }: Props) {

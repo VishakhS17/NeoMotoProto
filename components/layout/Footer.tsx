@@ -16,7 +16,7 @@ const help = [
 const business = [
   { href: "/wholesale", label: "Wholesale & trade accounts" },
   { href: "/wholesale#apply", label: "Apply for a trade account" },
-  { href: "/wholesale#quote", label: "Request a bulk quote" },
+  { href: "/wholesale#programme", label: "Trade tier prices" },
   { href: "/brands/neomoto", label: "About Neomoto parts" },
   { href: "/#our-projects", label: "#OurProjects" },
 ];

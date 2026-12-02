@@ -2,7 +2,7 @@
 
 /* Neomoto design tokens (see DESIGN.md). Light theme only — intentionally no dark variant. */
 @theme {
-  --color-brand: #c8460b;
+  --color-brand: #b9420a;
   --color-brand-signal: #e2510e;
   --color-brand-strong: #a33a08;
   --color-brand-tint: #fcebe1;
@@ -25,7 +25,7 @@
   --color-danger-tint: #fbe9e7;
   --color-info: #1d5fa8;
   --color-info-tint: #e5eef8;
-  --color-whatsapp: #128c4a;
+  --color-whatsapp: #0f7c41;
 
   --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;

@@ -5,7 +5,7 @@ import { InfoLayout } from "@/components/info/InfoLayout";
 import { Accordion } from "@/components/ui/Accordion";
 import { buttonClass } from "@/components/ui/Button";
 
-export const metadata: Metadata = { title: "FAQ · Neomoto" };
+export const metadata: Metadata = { title: "FAQ" };
 
 export default async function FaqPage() {
   const faq = await getFaq();

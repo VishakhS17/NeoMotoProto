@@ -70,7 +70,12 @@ function CheckoutFlow({ account, saved, onPlaced }: { account: Account | null; s
   const [emailErr, setEmailErr] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(defaultSaved?.id ?? null);
   const [addr, setAddr] = useState<AddressDraft>(() =>
-    defaultSaved ? fromSaved(defaultSaved) : { ...emptyAddress, name: account?.name ?? "", phone: account?.phone ?? "", postal: !intl && pref?.pin ? pref.pin : "" },
+    {
+      const base = defaultSaved ? fromSaved(defaultSaved) : { ...emptyAddress, name: account?.name ?? "", phone: account?.phone ?? "", postal: !intl && pref?.pin ? pref.pin : "" };
+      // A1: an approved trade account bills to the business with its GSTIN (B2B invoice).
+      const t = cart.trade.approved && !intl ? cart.trade.account : null;
+      return t ? { ...base, company: base.company || t.businessName, taxId: base.taxId || t.gstin } : base;
+    },
   );
   const [errors, setErrors] = useState<Partial<Record<keyof AddressDraft, string>>>({});
   const [saveAddr, setSaveAddr] = useState(true);
@@ -147,7 +152,7 @@ function CheckoutFlow({ account, saved, onPlaced }: { account: Account | null; s
   // ---------- Place order ----------
   const place = () => {
     setPayErr(null);
-    const fresh = priceLines(cartStore.read(), config, stockOverrideStore.read());
+    const fresh = priceLines(cartStore.read(), config, stockOverrideStore.read(), cart.trade.approved);
     const bad = fresh.filter((l) => l.issue?.blocking);
     if (bad.length) return setSoldOut(bad);
     if (method === "cod" && codReason) return setPayErr(`COD isn't available: ${codReason}`);
@@ -187,6 +192,9 @@ function CheckoutFlow({ account, saved, onPlaced }: { account: Account | null; s
         emi: method === "emi" ? { bank: bank.name, tenure: plan.tenure, monthly: plan.monthly, noCost: plan.noCost, interest: plan.interest } : undefined,
       },
       coupon: cart.coupon?.ok ? { code: cart.coupon.coupon.code, discountInr: cart.coupon.discount } : null,
+      trade: cart.trade.approved && cart.trade.account
+        ? { businessName: cart.trade.account.businessName, gstin: cart.trade.account.gstin, savingsInr: cart.trade.savings, tierKeys: cart.lines.filter((l) => l.trade?.applied).map((l) => l.key) }
+        : undefined,
       totals,
       currency: { code: chargeCurrency.code, ratePerInr: chargeCurrency.ratePerInr, symbol: chargeCurrency.symbol, locale: chargeCurrency.locale, decimals: chargeCurrency.decimals },
       status: cod ? "cod_confirmed" : "awaiting_payment",
@@ -514,6 +522,7 @@ function Summary({
             <span className="min-w-0 flex-1 text-sm">
               <span className="line-clamp-2 font-semibold leading-snug">{l.name}</span>
               {l.variantLabel && <span className="block text-xs text-ink-3">{l.variantLabel}</span>}
+              {l.trade?.applied && <span className="mt-0.5 block text-xs font-semibold text-success" data-testid="summary-trade">Trade price · {fmt(l.unit)}/unit</span>}
               {l.issue?.blocking && <span className="mt-0.5 block text-xs font-semibold text-danger">{l.issue.kind === "soldout" ? "Sold out" : `Only ${l.issue.stock} left`}</span>}
             </span>
             <span className="nums shrink-0 text-sm font-semibold">{fmt(l.amount)}</span>

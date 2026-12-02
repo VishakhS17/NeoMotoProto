@@ -6,7 +6,7 @@ import { getBrands, getProducts } from "@/lib/data";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
-export const metadata: Metadata = { title: "Brands · Neomoto" };
+export const metadata: Metadata = { title: "Brands" };
 
 export default async function BrandsIndex() {
   const [brands, products] = await Promise.all([getBrands(), getProducts()]);

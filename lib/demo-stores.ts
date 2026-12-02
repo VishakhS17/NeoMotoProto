@@ -24,7 +24,22 @@ export function sendDemoMail(mail: Omit<OutboxMail, "id" | "createdAt">) {
 }
 
 /** A1: the visitor's trade account (demo). null = none. */
-export type TradeState = { status: "pending" | "approved"; businessName: string; gstin: string; email: string } | null;
+export type TradeState = {
+  status: "pending" | "approved";
+  businessName: string;
+  gstin: string;
+  email: string;
+  /** Set by the /wholesale application form. */
+  id?: string;
+  contact?: string;
+  phone?: string;
+  city?: string;
+  type?: string;
+  volume?: string;
+  tier?: string;
+  appliedAt?: string;
+  approvedAt?: string;
+} | null;
 export const tradeStore = createLocalStore<TradeState>("nm_trade", null);
 
 export type QuoteRequest = {

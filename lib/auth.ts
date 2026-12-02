@@ -3,7 +3,7 @@
 // on screen and copied to the demo outbox. Passwords are stored only in localStorage, obfuscated, and
 // are demo values; never use a real password here.
 import { createLocalStore } from "@/lib/local-store";
-import { sendDemoMail } from "@/lib/demo-stores";
+import { sendDemoMail, tradeStore } from "@/lib/demo-stores";
 import type { Address } from "@/lib/types";
 
 export type Account = {
@@ -81,6 +81,10 @@ export function signIn(a: Account, via: NonNullable<Session>["via"]) {
 }
 
 export function signOut() {
+  const s = sessionStore.read();
+  const acc = s ? accountsStore.read().find((a) => a.id === s.accountId) : null;
+  // The seeded trade user's trade account belongs to that sign-in; a trade account applied for on /wholesale stays.
+  if (acc?.demoUser === "u-demo-trade" && tradeStore.read()?.email === acc.email && !tradeStore.read()?.appliedAt) tradeStore.set(null);
   sessionStore.set(null);
 }
 

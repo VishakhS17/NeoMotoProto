@@ -7,7 +7,7 @@ import { cn } from "@/lib/format";
  */
 export function Logo({ className, showMark = true }: { className?: string; showMark?: boolean }) {
   return (
-    <span className={cn("inline-flex items-end gap-1.5 leading-none", className)} aria-label="Neomoto">
+    <span className={cn("inline-flex items-end gap-1.5 leading-none", className)} role="img" aria-label="Neomoto">
       {showMark && (
         <svg viewBox="0 0 56 44" className="h-[1.15em] w-auto shrink-0" aria-hidden>
           <path d="M1 44 L17 2 H30 L41 27 L35 41 L24 15 L14 44 Z" fill="currentColor" className="text-ink" />

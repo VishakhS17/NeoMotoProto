@@ -1,0 +1,897 @@
+{
+ "kpiHistory": [
+  {
+   "date": "2026-11-04",
+   "paidOrders": 11,
+   "revenueInr": 74987,
+   "codOrders": 4,
+   "failedPayments": 0,
+   "abandonedCarts": 7,
+   "visitors": 792
+  },
+  {
+   "date": "2026-11-05",
+   "paidOrders": 7,
+   "revenueInr": 53879,
+   "codOrders": 1,
+   "failedPayments": 1,
+   "abandonedCarts": 6,
+   "visitors": 399
+  },
+  {
+   "date": "2026-11-06",
+   "paidOrders": 12,
+   "revenueInr": 94944,
+   "codOrders": 1,
+   "failedPayments": 1,
+   "abandonedCarts": 7,
+   "visitors": 864
+  },
+  {
+   "date": "2026-11-07",
+   "paidOrders": 15,
+   "revenueInr": 96630,
+   "codOrders": 1,
+   "failedPayments": 1,
+   "abandonedCarts": 16,
+   "visitors": 1125
+  },
+  {
+   "date": "2026-11-08",
+   "paidOrders": 9,
+   "revenueInr": 77067,
+   "codOrders": 4,
+   "failedPayments": 0,
+   "abandonedCarts": 9,
+   "visitors": 504
+  },
+  {
+   "date": "2026-11-09",
+   "paidOrders": 8,
+   "revenueInr": 59088,
+   "codOrders": 4,
+   "failedPayments": 1,
+   "abandonedCarts": 14,
+   "visitors": 464
+  },
+  {
+   "date": "2026-11-10",
+   "paidOrders": 11,
+   "revenueInr": 93434,
+   "codOrders": 2,
+   "failedPayments": 0,
+   "abandonedCarts": 15,
+   "visitors": 803
+  },
+  {
+   "date": "2026-11-11",
+   "paidOrders": 10,
+   "revenueInr": 77250,
+   "codOrders": 1,
+   "failedPayments": 0,
+   "abandonedCarts": 15,
+   "visitors": 560
+  },
+  {
+   "date": "2026-11-12",
+   "paidOrders": 10,
+   "revenueInr": 82330,
+   "codOrders": 4,
+   "failedPayments": 2,
+   "abandonedCarts": 13,
+   "visitors": 730
+  },
+  {
+   "date": "2026-11-13",
+   "paidOrders": 14,
+   "revenueInr": 107534,
+   "codOrders": 3,
+   "failedPayments": 1,
+   "abandonedCarts": 18,
+   "visitors": 840
+  },
+  {
+   "date": "2026-11-14",
+   "paidOrders": 13,
+   "revenueInr": 84955,
+   "codOrders": 3,
+   "failedPayments": 3,
+   "abandonedCarts": 11,
+   "visitors": 1014
+  },
+  {
+   "date": "2026-11-15",
+   "paidOrders": 17,
+   "revenueInr": 125443,
+   "codOrders": 1,
+   "failedPayments": 0,
+   "abandonedCarts": 14,
+   "visitors": 1156
+  },
+  {
+   "date": "2026-11-16",
+   "paidOrders": 10,
+   "revenueInr": 93010,
+   "codOrders": 3,
+   "failedPayments": 1,
+   "abandonedCarts": 13,
+   "visitors": 680
+  },
+  {
+   "date": "2026-11-17",
+   "paidOrders": 8,
+   "revenueInr": 71496,
+   "codOrders": 1,
+   "failedPayments": 2,
+   "abandonedCarts": 11,
+   "visitors": 616
+  },
+  {
+   "date": "2026-11-18",
+   "paidOrders": 13,
+   "revenueInr": 112242,
+   "codOrders": 4,
+   "failedPayments": 3,
+   "abandonedCarts": 7,
+   "visitors": 741
+  },
+  {
+   "date": "2026-11-19",
+   "paidOrders": 12,
+   "revenueInr": 97692,
+   "codOrders": 1,
+   "failedPayments": 0,
+   "abandonedCarts": 17,
+   "visitors": 924
+  },
+  {
+   "date": "2026-11-20",
+   "paidOrders": 12,
+   "revenueInr": 106200,
+   "codOrders": 4,
+   "failedPayments": 2,
+   "abandonedCarts": 17,
+   "visitors": 804
+  },
+  {
+   "date": "2026-11-21",
+   "paidOrders": 16,
+   "revenueInr": 100672,
+   "codOrders": 4,
+   "failedPayments": 2,
+   "abandonedCarts": 8,
+   "visitors": 1184
+  },
+  {
+   "date": "2026-11-22",
+   "paidOrders": 13,
+   "revenueInr": 106886,
+   "codOrders": 1,
+   "failedPayments": 1,
+   "abandonedCarts": 18,
+   "visitors": 832
+  },
+  {
+   "date": "2026-11-23",
+   "paidOrders": 11,
+   "revenueInr": 101464,
+   "codOrders": 2,
+   "failedPayments": 3,
+   "abandonedCarts": 12,
+   "visitors": 770
+  },
+  {
+   "date": "2026-11-24",
+   "paidOrders": 10,
+   "revenueInr": 68810,
+   "codOrders": 4,
+   "failedPayments": 3,
+   "abandonedCarts": 14,
+   "visitors": 630
+  },
+  {
+   "date": "2026-11-25",
+   "paidOrders": 11,
+   "revenueInr": 105105,
+   "codOrders": 4,
+   "failedPayments": 2,
+   "abandonedCarts": 17,
+   "visitors": 748
+  },
+  {
+   "date": "2026-11-26",
+   "paidOrders": 14,
+   "revenueInr": 125944,
+   "codOrders": 4,
+   "failedPayments": 1,
+   "abandonedCarts": 8,
+   "visitors": 798
+  },
+  {
+   "date": "2026-11-27",
+   "paidOrders": 11,
+   "revenueInr": 75009,
+   "codOrders": 2,
+   "failedPayments": 1,
+   "abandonedCarts": 6,
+   "visitors": 770
+  },
+  {
+   "date": "2026-11-28",
+   "paidOrders": 15,
+   "revenueInr": 109140,
+   "codOrders": 3,
+   "failedPayments": 0,
+   "abandonedCarts": 8,
+   "visitors": 1020
+  },
+  {
+   "date": "2026-11-29",
+   "paidOrders": 18,
+   "revenueInr": 156546,
+   "codOrders": 3,
+   "failedPayments": 1,
+   "abandonedCarts": 17,
+   "visitors": 1278
+  },
+  {
+   "date": "2026-11-30",
+   "paidOrders": 10,
+   "revenueInr": 80700,
+   "codOrders": 4,
+   "failedPayments": 3,
+   "abandonedCarts": 12,
+   "visitors": 670
+  },
+  {
+   "date": "2026-12-01",
+   "paidOrders": 11,
+   "revenueInr": 89892,
+   "codOrders": 4,
+   "failedPayments": 0,
+   "abandonedCarts": 9,
+   "visitors": 627
+  },
+  {
+   "date": "2026-12-02",
+   "paidOrders": 13,
+   "revenueInr": 104052,
+   "codOrders": 2,
+   "failedPayments": 0,
+   "abandonedCarts": 11,
+   "visitors": 962
+  },
+  {
+   "date": "2026-12-03",
+   "paidOrders": 10,
+   "revenueInr": 66190,
+   "codOrders": 1,
+   "failedPayments": 1,
+   "abandonedCarts": 14,
+   "visitors": 580
+  }
+ ],
+ "customers": [
+  {
+   "id": "c001",
+   "name": "Arjun Rao",
+   "email": "arjun1@example.com",
+   "city": "Bengaluru",
+   "segment": "Retail",
+   "orders": 6,
+   "spentInr": 26502,
+   "since": "2025-05-12",
+   "marketing": true,
+   "lastOrder": "2026-09-16"
+  },
+  {
+   "id": "c002",
+   "name": "Meera Iyer",
+   "email": "meera2@example.com",
+   "city": "Chennai",
+   "segment": "Retail",
+   "orders": 7,
+   "spentInr": 45031,
+   "since": "2025-11-14",
+   "marketing": true,
+   "lastOrder": "2026-09-17"
+  },
+  {
+   "id": "c003",
+   "name": "Kabir Shah",
+   "email": "kabir3@example.com",
+   "city": "Mumbai",
+   "segment": "Retail",
+   "orders": 6,
+   "spentInr": 70608,
+   "since": "2025-07-04",
+   "marketing": false,
+   "lastOrder": "2026-10-02"
+  },
+  {
+   "id": "c004",
+   "name": "Ananya Das",
+   "email": "ananya4@example.com",
+   "city": "Kolkata",
+   "segment": "Retail",
+   "orders": 8,
+   "spentInr": 94960,
+   "since": "2026-07-09",
+   "marketing": false,
+   "lastOrder": "2026-11-15"
+  },
+  {
+   "id": "c005",
+   "name": "Rohit Menon",
+   "email": "rohit5@example.com",
+   "city": "Kochi",
+   "segment": "Retail",
+   "orders": 2,
+   "spentInr": 19226,
+   "since": "2025-11-27",
+   "marketing": true,
+   "lastOrder": "2026-09-06"
+  },
+  {
+   "id": "c006",
+   "name": "Demo Garage Pvt Ltd",
+   "email": "demo6@example.com",
+   "city": "Bengaluru",
+   "segment": "Trade",
+   "orders": 11,
+   "spentInr": 411147,
+   "since": "2025-03-24",
+   "marketing": false,
+   "lastOrder": "2026-09-27"
+  },
+  {
+   "id": "c007",
+   "name": "Torque Works (demo)",
+   "email": "torque7@example.com",
+   "city": "Pune",
+   "segment": "Trade",
+   "orders": 17,
+   "spentInr": 326451,
+   "since": "2026-09-08",
+   "marketing": true,
+   "lastOrder": "2026-09-27"
+  },
+  {
+   "id": "c008",
+   "name": "Sam Wilson",
+   "email": "sam8@example.com",
+   "city": "London",
+   "segment": "International",
+   "orders": 5,
+   "spentInr": 27455,
+   "since": "2025-11-23",
+   "marketing": true,
+   "lastOrder": "2026-11-12"
+  },
+  {
+   "id": "c009",
+   "name": "Priya Nair",
+   "email": "priya9@example.com",
+   "city": "Hyderabad",
+   "segment": "Retail",
+   "orders": 6,
+   "spentInr": 45900,
+   "since": "2026-08-28",
+   "marketing": true,
+   "lastOrder": "2026-09-30"
+  },
+  {
+   "id": "c010",
+   "name": "Vikram Singh",
+   "email": "vikram10@example.com",
+   "city": "Delhi",
+   "segment": "Retail",
+   "orders": 6,
+   "spentInr": 45924,
+   "since": "2025-09-16",
+   "marketing": true,
+   "lastOrder": "2026-10-13"
+  },
+  {
+   "id": "c011",
+   "name": "Lena Fischer",
+   "email": "lena11@example.com",
+   "city": "Berlin",
+   "segment": "International",
+   "orders": 12,
+   "spentInr": 92568,
+   "since": "2025-09-21",
+   "marketing": true,
+   "lastOrder": "2026-10-19"
+  },
+  {
+   "id": "c012",
+   "name": "Highway Customs (demo)",
+   "email": "highway12@example.com",
+   "city": "Goa",
+   "segment": "Trade",
+   "orders": 29,
+   "spentInr": 389238,
+   "since": "2025-03-29",
+   "marketing": true,
+   "lastOrder": "2026-10-04"
+  }
+ ],
+ "reviewQueue": [
+  {
+   "id": "rq1",
+   "productSlug": "neo-performance-suspension-bear-650",
+   "author": "Arjun R.",
+   "rating": 5,
+   "title": "Transformed the ride",
+   "body": "Rear end no longer kicks on broken roads. Preload took ten minutes with the supplied tool.",
+   "date": "2026-12-02",
+   "verified": true,
+   "flags": []
+  },
+  {
+   "id": "rq2",
+   "productSlug": "neo-mx-exhaust-ktm",
+   "author": "Kabir S.",
+   "rating": 4,
+   "title": "Great note, slight drone",
+   "body": "Sounds brilliant at 5,000 rpm. Some drone on the highway at 90.",
+   "date": "2026-12-01",
+   "verified": true,
+   "flags": []
+  },
+  {
+   "id": "rq3",
+   "productSlug": "mobile-phone-holder-rock-solid",
+   "author": "guest_8812",
+   "rating": 1,
+   "title": "BUY CHEAP PHONES HERE",
+   "body": "Visit my link for cheap phones!!!",
+   "date": "2026-12-01",
+   "verified": false,
+   "flags": [
+    "Contains a link",
+    "Possible spam"
+   ]
+  },
+  {
+   "id": "rq4",
+   "productSlug": "neomoto-1390-headlight-duke",
+   "author": "Meera I.",
+   "rating": 5,
+   "title": "Night and day",
+   "body": "Proper cut-off, no more flashing from oncoming traffic. Plug and play on my 390.",
+   "date": "2026-11-30",
+   "verified": true,
+   "flags": []
+  },
+  {
+   "id": "rq5",
+   "productSlug": "asmax-f1-pro-intercom",
+   "author": "Rohit M.",
+   "rating": 3,
+   "title": "Good audio, app is clunky",
+   "body": "Mesh works well in a group of four. Pairing through the app took a few tries.",
+   "date": "2026-11-29",
+   "verified": true,
+   "flags": []
+  },
+  {
+   "id": "rq6",
+   "productSlug": "ktm-cnc-tank-cap",
+   "author": "Vikram S.",
+   "rating": 2,
+   "title": "Delivery took long",
+   "body": "The part is fine but delivery took 9 days to Delhi.",
+   "date": "2026-11-28",
+   "verified": true,
+   "flags": [
+    "About delivery, not the product"
+   ]
+  }
+ ],
+ "redirects": [
+  {
+   "id": "r1",
+   "from": "/product-page/neo-performance-suspension-for-bear-650",
+   "to": "/products/neo-performance-suspension-bear-650",
+   "code": 301,
+   "hits": 412
+  },
+  {
+   "id": "r2",
+   "from": "/category/exhaust",
+   "to": "/collections/exhaust",
+   "code": 301,
+   "hits": 288
+  },
+  {
+   "id": "r3",
+   "from": "/category/headlight",
+   "to": "/collections/headlight",
+   "code": 301,
+   "hits": 176
+  },
+  {
+   "id": "r4",
+   "from": "/shop",
+   "to": "/products",
+   "code": 301,
+   "hits": 954
+  },
+  {
+   "id": "r5",
+   "from": "/old-offers",
+   "to": "/shop",
+   "code": 302,
+   "hits": 21
+  },
+  {
+   "id": "r6",
+   "from": "/blank",
+   "to": "/blank-2",
+   "code": 301,
+   "hits": 0
+  },
+  {
+   "id": "r7",
+   "from": "/blank-2",
+   "to": "/blank",
+   "code": 301,
+   "hits": 0
+  }
+ ],
+ "roles": [
+  {
+   "id": "owner",
+   "name": "Owner",
+   "description": "Everything, including payouts, roles and store settings.",
+   "members": 1,
+   "permissions": {
+    "orders": "full",
+    "products": "full",
+    "customers": "full",
+    "marketing": "full",
+    "wholesale": "full",
+    "settings": "full",
+    "reports": "full"
+   }
+  },
+  {
+   "id": "operations",
+   "name": "Operations",
+   "description": "Orders, inventory, courier bookings and wholesale.",
+   "members": 2,
+   "permissions": {
+    "orders": "full",
+    "products": "edit",
+    "customers": "view",
+    "marketing": "none",
+    "wholesale": "full",
+    "settings": "view",
+    "reports": "view"
+   }
+  },
+  {
+   "id": "marketing",
+   "name": "Marketing",
+   "description": "Homepage, coupons, flash sales, reviews and SEO.",
+   "members": 1,
+   "permissions": {
+    "orders": "view",
+    "products": "edit",
+    "customers": "view",
+    "marketing": "full",
+    "wholesale": "none",
+    "settings": "none",
+    "reports": "view"
+   }
+  },
+  {
+   "id": "support",
+   "name": "Support",
+   "description": "Look up orders and customers, add notes, retry emails.",
+   "members": 3,
+   "permissions": {
+    "orders": "edit",
+    "products": "view",
+    "customers": "edit",
+    "marketing": "none",
+    "wholesale": "view",
+    "settings": "none",
+    "reports": "none"
+   }
+  }
+ ],
+ "staff": [
+  {
+   "name": "Store Owner (demo)",
+   "email": "owner@example.com",
+   "role": "owner",
+   "twoFactor": true,
+   "lastActive": "2026-12-03T09:12:00+05:30"
+  },
+  {
+   "name": "Ops Manager (demo)",
+   "email": "ops@example.com",
+   "role": "operations",
+   "twoFactor": true,
+   "lastActive": "2026-12-03T08:40:00+05:30"
+  },
+  {
+   "name": "Warehouse Lead (demo)",
+   "email": "warehouse@example.com",
+   "role": "operations",
+   "twoFactor": false,
+   "lastActive": "2026-12-02T18:05:00+05:30"
+  },
+  {
+   "name": "Marketing Lead (demo)",
+   "email": "marketing@example.com",
+   "role": "marketing",
+   "twoFactor": true,
+   "lastActive": "2026-12-01T16:22:00+05:30"
+  },
+  {
+   "name": "Support Agent (demo)",
+   "email": "support@example.com",
+   "role": "support",
+   "twoFactor": false,
+   "lastActive": "2026-12-03T10:01:00+05:30"
+  }
+ ],
+ "trade": {
+  "accounts": [
+   {
+    "id": "TA-10021",
+    "businessName": "Demo Garage Pvt Ltd",
+    "gstin": "29ABCDE1234F1Z5",
+    "city": "Bengaluru",
+    "tier": "Workshop",
+    "since": "2026-06-01",
+    "ordersInr": 486000
+   },
+   {
+    "id": "TA-10034",
+    "businessName": "Torque Works (demo)",
+    "gstin": "27AAACT1234K1Z2",
+    "city": "Pune",
+    "tier": "Dealer",
+    "since": "2026-07-18",
+    "ordersInr": 1212000
+   },
+   {
+    "id": "TA-10040",
+    "businessName": "Highway Customs (demo)",
+    "gstin": "30AABCH5678L1Z9",
+    "city": "Goa",
+    "tier": "Builder",
+    "since": "2026-09-02",
+    "ordersInr": 318500
+   }
+  ],
+  "applications": [
+   {
+    "id": "TA-10051",
+    "businessName": "Ridge Riders Club (demo)",
+    "contact": "Club Secretary",
+    "email": "ridge@example.com",
+    "gstin": "32AAAAR1111M1Z4",
+    "city": "Kochi",
+    "type": "Riding club or fleet",
+    "volume": "Under ₹50,000 a month",
+    "appliedAt": "2026-12-02T15:30:00+05:30",
+    "check": "GSTIN format valid · name matches"
+   },
+   {
+    "id": "TA-10052",
+    "businessName": "Spanner Point (demo)",
+    "contact": "Workshop Owner",
+    "email": "spanner@example.com",
+    "gstin": "07AAAAS2222N1Z1",
+    "city": "Delhi",
+    "type": "Workshop or garage",
+    "volume": "₹50,000 – ₹2,00,000 a month",
+    "appliedAt": "2026-12-03T09:05:00+05:30",
+    "check": "GSTIN format valid · name differs on registry (mock)"
+   }
+  ],
+  "tiers": [
+   {
+    "id": "workshop",
+    "name": "Workshop",
+    "discountNote": "Standard tier ladder",
+    "minOrderInr": 15000,
+    "creditDays": 0
+   },
+   {
+    "id": "dealer",
+    "name": "Dealer",
+    "discountNote": "Standard ladder + 3% on 25+",
+    "minOrderInr": 50000,
+    "creditDays": 15
+   },
+   {
+    "id": "builder",
+    "name": "Builder",
+    "discountNote": "Standard ladder",
+    "minOrderInr": 15000,
+    "creditDays": 0
+   }
+  ],
+  "quotes": [
+   {
+    "id": "Q-118204",
+    "business": "Torque Works (demo)",
+    "product": "Neo MX Exhaust (KTM)",
+    "qty": 40,
+    "status": "Sent",
+    "valueInr": 584400,
+    "date": "2026-11-30"
+   },
+   {
+    "id": "Q-118311",
+    "business": "Highway Customs (demo)",
+    "product": "Neo Performance Suspension Bear 650",
+    "qty": 12,
+    "status": "Awaiting reply",
+    "valueInr": 0,
+    "date": "2026-12-02"
+   },
+   {
+    "id": "Q-118355",
+    "business": "Spanner Point (demo)",
+    "product": "Placeholder · Disc Rotor 320 mm",
+    "qty": 20,
+    "status": "New",
+    "valueInr": 0,
+    "date": "2026-12-03"
+   }
+  ]
+ },
+ "homepage": {
+  "announcements": [
+   "Free shipping across India over ₹2,999",
+   "Tracked delivery on every order",
+   "No-cost EMI on Neo Performance suspension",
+   "Trade accounts for workshops and dealers"
+  ],
+  "hero": {
+   "tag": "New · Neo Performance 650",
+   "title": "Ride harder. Ride further.",
+   "subtitle": "Suspension, exhausts and lighting engineered in Bengaluru for Indian roads.",
+   "cta": "Shop suspension",
+   "ctaHref": "/collections/suspension"
+  },
+  "sections": [
+   {
+    "id": "trust",
+    "name": "Trust strip",
+    "on": true
+   },
+   {
+    "id": "collections",
+    "name": "Collection bubbles",
+    "on": true
+   },
+   {
+    "id": "new",
+    "name": "New Launches",
+    "on": true
+   },
+   {
+    "id": "brands",
+    "name": "The NeoMoto World",
+    "on": true
+   },
+   {
+    "id": "best",
+    "name": "Best Sellers",
+    "on": true
+   },
+   {
+    "id": "reviews",
+    "name": "Rider reviews",
+    "on": true
+   },
+   {
+    "id": "projects",
+    "name": "#OurProjects",
+    "on": true
+   },
+   {
+    "id": "crew",
+    "name": "Join the crew signup",
+    "on": true
+   }
+  ]
+ },
+ "importSample": {
+  "columns": [
+   "sku",
+   "name",
+   "brand",
+   "collection",
+   "price",
+   "sale_price",
+   "stock",
+   "weight_g",
+   "hsn",
+   "gst"
+  ],
+  "rows": [
+   [
+    "NM-RTR-320",
+    "Disc Rotor 320 mm Floating",
+    "neomoto",
+    "disk-rotors",
+    "7999",
+    "7499",
+    "20",
+    "850",
+    "8714",
+    "18"
+   ],
+   [
+    "NM-AUX-40",
+    "Aux Lamp 40W Pair",
+    "neomoto",
+    "aux-lamps",
+    "6999",
+    "6499",
+    "35",
+    "1200",
+    "8512",
+    "18"
+   ],
+   [
+    "NM-FRK-41",
+    "Fork Cartridge Kit 41 mm",
+    "neomoto",
+    "fork-cartridge",
+    "16999",
+    "",
+    "9",
+    "2100",
+    "8714",
+    "18"
+   ],
+   [
+    "AS-F1P",
+    "Asmax F1 Pro Intercom",
+    "asmax",
+    "other-accessories",
+    "15999",
+    "14259",
+    "abc",
+    "400",
+    "8517",
+    "18"
+   ],
+   [
+    "NM-RIM-19",
+    "Tubeless Spoke Rim 19\"",
+    "neomoto",
+    "rims",
+    "22999",
+    "",
+    "4",
+    "5200",
+    "8714",
+    ""
+   ],
+   [
+    "NM-AUX-40",
+    "Aux Lamp 40W Pair (duplicate)",
+    "neomoto",
+    "aux-lamps",
+    "6999",
+    "",
+    "10",
+    "1200",
+    "8512",
+    "18"
+   ]
+  ]
+ }
+}

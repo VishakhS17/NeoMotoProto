@@ -7,8 +7,18 @@ import { accountsStore, addressStore, encodePw, newAccount, normEmail, normPhone
 import { ordersStore } from "@/lib/orders";
 import { createDemoOrder } from "@/lib/demo-orders";
 import { updateOrder } from "@/lib/orders";
+import { tradeStore } from "@/lib/demo-stores";
 
-export type DemoUserLite = { id: string; name: string; email: string; phone: string; demoPassword: string; addresses: Address[]; trade: boolean };
+export type DemoUserLite = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  demoPassword: string;
+  addresses: Address[];
+  trade: boolean;
+  tradeAccount?: { businessName: string; gstin: string; tier: string };
+};
 
 export function matchDemoUser(users: DemoUserLite[], idOrContact: string, password?: string): DemoUserLite | null {
   const v = idOrContact.trim();
@@ -37,5 +47,7 @@ export function ensureDemoAccount(u: DemoUserLite, config: CommerceConfig): Acco
 export function signInDemo(u: DemoUserLite, config: CommerceConfig, via: NonNullable<Session>["via"] = "password") {
   const a = ensureDemoAccount(u, config);
   signIn(a, via);
+  // A1: the seeded trade user arrives with an approved trade account.
+  if (u.tradeAccount) tradeStore.set({ status: "approved", businessName: u.tradeAccount.businessName, gstin: u.tradeAccount.gstin, email: u.email, tier: u.tradeAccount.tier, approvedAt: "2026-06-01T10:00:00+05:30" });
   return a;
 }

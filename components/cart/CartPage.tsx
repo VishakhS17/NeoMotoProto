@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, CreditCard, Lock, ShoppingBag, Truck } from "lucide-react";
+import { ArrowRight, Building2, CreditCard, FileText, Lock, ShoppingBag, Truck } from "lucide-react";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { useHydrated } from "@/components/providers/CommerceProvider";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -16,7 +16,7 @@ import { useCart } from "./useCart";
 /** C1 full cart page. */
 export function CartPage() {
   const hydrated = useHydrated();
-  const { lines, subtotal, discount, blocking, config, cartCount } = useCart();
+  const { lines, subtotal, discount, blocking, config, cartCount, trade } = useCart();
   const { format, currency } = useCurrency();
   const net = subtotal - discount;
   const free = net >= config.shipping.freeAboveInr;
@@ -56,9 +56,23 @@ export function CartPage() {
 
           <aside className="rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-24" aria-label="Order summary">
             <h2 className="text-lg font-semibold">Summary</h2>
+            {trade.approved && trade.account && (
+              <div className="mt-3 rounded-md border border-success/30 bg-success-tint/60 p-3 text-sm" data-testid="cart-trade">
+                <p className="flex items-center gap-1.5 font-semibold text-ink"><Building2 className="size-4 text-success" /> Trade account · {trade.account.businessName}</p>
+                <p className="nums mt-0.5 text-xs text-ink-2">GSTIN {trade.account.gstin} · B2B GST invoice</p>
+                {trade.savings > 0 && <p className="nums mt-1.5 font-semibold text-success">Tier pricing saves {format(trade.savings)}</p>}
+                {trade.blocked && (
+                  <p className="nums mt-1.5 text-xs font-semibold text-warning">
+                    Tier prices apply to trade orders from {format(config.tradeMinOrderInr)}. Add about {format(trade.shortBy)} of trade parts to unlock them.
+                  </p>
+                )}
+                {!trade.has && <p className="mt-1.5 text-xs text-ink-2">No parts in the trade programme yet. Look for the MOQ table on product pages.</p>}
+                <Link href="/wholesale/invoice-preview" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"><FileText className="size-3.5" /> Preview the B2B invoice</Link>
+              </div>
+            )}
             <div className="mt-4"><CouponBox /></div>
             <dl className="nums mt-5 space-y-2 border-t border-line pt-4 text-sm">
-              <div className="flex justify-between"><dt className="text-ink-2">Subtotal</dt><dd>{format(subtotal)}</dd></div>
+              <div className="flex justify-between"><dt className="text-ink-2">Subtotal{trade.savings > 0 ? " (trade prices)" : ""}</dt><dd>{format(subtotal)}</dd></div>
               {discount > 0 && <div className="flex justify-between text-success"><dt>Coupon discount</dt><dd>−{format(discount)}</dd></div>}
               <div className="flex justify-between">
                 <dt className="text-ink-2">Shipping</dt>

@@ -13,7 +13,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getPolicy((await params).slug);
-  return { title: p ? `${p.title} · Neomoto` : "Policy not found · Neomoto" };
+  return { title: p ? `${p.title}` : "Policy not found" };
 }
 
 export default async function PolicyPage({ params }: Props) {

@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { AlertTriangle, Minus, Plus, Timer, Trash2 } from "lucide-react";
+import { AlertTriangle, Building2, Minus, Plus, Timer, Trash2 } from "lucide-react";
 import { useShop } from "@/components/providers/ShopProvider";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { cn } from "@/lib/format";
@@ -26,7 +26,12 @@ export function CartLineItem({ line: l, onNavigate, size = "sm" }: { line: Price
             {l.variantLabel && <p className="text-xs text-ink-3">{l.variantLabel}</p>}
             {big && (
               <p className="nums mt-1 text-sm text-ink-2">
-                {format(l.unit)} each{l.salePrice && l.salePrice < l.price && <span className="ml-1.5 text-xs text-ink-3 line-through">{format(l.price)}</span>}
+                {format(l.unit)} each
+                {l.trade?.applied ? (
+                  <span className="ml-1.5 text-xs text-ink-3 line-through">{format(l.trade.retailUnit)}</span>
+                ) : (
+                  l.salePrice && l.salePrice < l.price && <span className="ml-1.5 text-xs text-ink-3 line-through">{format(l.price)}</span>
+                )}
               </p>
             )}
           </div>
@@ -38,6 +43,8 @@ export function CartLineItem({ line: l, onNavigate, size = "sm" }: { line: Price
             <Timer className="size-3.5" /> {l.flash.title}: limit {l.flash.cap} per customer
           </p>
         )}
+
+        {l.trade && <TradeNote line={l} format={format} onSet={(q) => setQty(l.key, q)} />}
 
         <div className="mt-2 flex items-center justify-between gap-2">
           <div className="flex h-9 items-center rounded-md border border-line-strong bg-surface">
@@ -73,5 +80,35 @@ export function CartLineItem({ line: l, onNavigate, size = "sm" }: { line: Price
         </div>
       </div>
     </li>
+  );
+}
+
+/** A1: tier status for an approved trade account (applied tier, next tier, MOQ or trade minimum). */
+function TradeNote({ line: l, format, onSet }: { line: PricedLine; format: (n: number) => string; onSet: (qty: number) => void }) {
+  const t = l.trade!;
+  const pill = "mt-1.5 inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded px-1.5 py-0.5 text-xs font-semibold";
+  const nudge = (min: number, price: number, label: string) =>
+    min <= l.stockNow ? (
+      <button type="button" onClick={() => onSet(min)} className="nums underline-offset-2 hover:underline">
+        {label} {min - l.qty} more → {format(price)}/unit
+      </button>
+    ) : null;
+  if (t.applied)
+    return (
+      <p className={`${pill} bg-success-tint text-success`} data-testid="trade-applied">
+        <Building2 className="size-3.5" /> Trade tier price · save {format((t.retailUnit - l.unit) * l.qty)}
+        {t.next && <span className="font-normal text-ink-2">· {nudge(t.next.min, t.next.price, "Add")}</span>}
+      </p>
+    );
+  if (t.blockedByMin)
+    return (
+      <p className={`${pill} bg-warning-tint text-warning`} data-testid="trade-min">
+        <Building2 className="size-3.5" /> Tier price {format(t.tierUnit ?? 0)} unlocks at the trade order minimum
+      </p>
+    );
+  return (
+    <p className={`${pill} bg-sunken text-ink-2`} data-testid="trade-moq">
+      <Building2 className="size-3.5 text-brand" /> MOQ {t.moq} for trade prices{t.next ? <> · {nudge(t.moq, t.next.price, "Add")}</> : null}
+    </p>
   );
 }

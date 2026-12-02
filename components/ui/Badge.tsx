@@ -3,7 +3,7 @@ import { cn } from "@/lib/format";
 export type BadgeTone = "sale" | "new" | "bestseller" | "stock-in" | "stock-low" | "stock-out" | "demo" | "neutral" | "success" | "warning" | "danger" | "info";
 
 const tones: Record<BadgeTone, string> = {
-  sale: "bg-brand-signal text-white",
+  sale: "bg-brand text-white",
   new: "bg-ink text-white",
   bestseller: "bg-brand-tint text-brand-strong",
   "stock-in": "bg-success-tint text-success",

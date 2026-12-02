@@ -57,5 +57,6 @@ export async function getCommerceConfig(at: Date = new Date()): Promise<Commerce
     store: settings.store,
     dutiesNotice: settings.international.dutiesNotice,
     whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || settings.whatsapp.number,
+    tradeMinOrderInr: settings.wholesale.minOrderInr,
   };
 }

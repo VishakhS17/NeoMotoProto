@@ -6,7 +6,7 @@ import { getAbout, getBrands, getProducts } from "@/lib/data";
 import { InfoLayout } from "@/components/info/InfoLayout";
 import { buttonClass } from "@/components/ui/Button";
 
-export const metadata: Metadata = { title: "About · Neomoto" };
+export const metadata: Metadata = { title: "About" };
 
 export default async function AboutPage() {
   const [about, brands, products] = await Promise.all([getAbout(), getBrands(), getProducts()]);

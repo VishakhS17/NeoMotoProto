@@ -54,7 +54,7 @@ export function Drawer({
   const panel = useRef<HTMLDivElement>(null);
   useDialogBehaviour(open, onClose, panel);
   return (
-    <div className={cn("fixed inset-0 z-[60]", !open && "pointer-events-none")} aria-hidden={!open}>
+    <div className={cn("fixed inset-0 z-[60]", !open && "pointer-events-none")} aria-hidden={!open} inert={!open}>
       <div className={cn("absolute inset-0 bg-ink/40 transition-opacity duration-200", open ? "opacity-100" : "opacity-0")} onClick={onClose} />
       <div
         ref={panel}

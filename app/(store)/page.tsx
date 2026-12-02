@@ -190,7 +190,7 @@ export default async function Home() {
                     <span className="min-w-0">
                       <span className="block font-display text-base font-bold md:text-xl">{b.name}</span>
                       <span className="mt-0.5 hidden text-xs text-white/60 sm:line-clamp-2 md:text-sm">{b.tagline}</span>
-                      <span className="nums mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand-signal">
+                      <span className="nums mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#f47a3f]">
                         {n} {n === 1 ? "product" : "products"} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                       </span>
                     </span>
@@ -244,7 +244,7 @@ export default async function Home() {
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-5">
             {featuredReviews.map(({ r, p }) => (
               <li key={r.id} className="flex min-w-0 flex-col rounded-lg border border-line bg-surface p-5 md:p-6">
-                <span className="flex" aria-label={`${r.rating} out of 5`}>
+                <span className="flex" role="img" aria-label={`${r.rating} out of 5`}>
                   {Array.from({ length: 5 }, (_, i) => <Star key={i} className={cn("size-4", i < r.rating ? "fill-brand-signal text-brand-signal" : "text-line-strong")} />)}
                 </span>
                 <h3 className="mt-3 text-lg font-semibold">“{r.title}”</h3>

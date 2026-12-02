@@ -5,7 +5,7 @@ import { getSettings } from "@/lib/data";
 import { InfoLayout } from "@/components/info/InfoLayout";
 import { ContactTopics } from "@/components/info/ContactTopics";
 
-export const metadata: Metadata = { title: "Contact · Neomoto" };
+export const metadata: Metadata = { title: "Contact" };
 
 export default async function ContactPage() {
   const settings = await getSettings();

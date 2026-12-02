@@ -15,7 +15,22 @@ export type PricedLine = CartLine & {
   cap: number;
   issue: LineIssue | null;
   flash: ProductMeta["flash"];
+  /** A1: trade pricing state for an approved trade account (null for retail shoppers or parts outside the programme). */
+  trade: {
+    moq: number;
+    retailUnit: number;
+    tierUnit: number | null; // tier price for this quantity (null below the MOQ)
+    applied: boolean; // tier price used for this line
+    next: { min: number; price: number } | null; // next tier up
+    blockedByMin: boolean; // tier reached, but the trade order minimum is not met
+  } | null;
 };
+
+/** The trade price per unit for a quantity, or null below the MOQ. */
+export function tierPrice(tiers: { min: number; price: number }[], qty: number): number | null {
+  const t = tiers.filter((x) => qty >= x.min).sort((a, b) => b.min - a.min)[0];
+  return t ? t.price : null;
+}
 
 export const lineUnit = (l: Pick<CartLine, "price" | "salePrice">) => (l.salePrice && l.salePrice < l.price ? l.salePrice : l.price);
 
@@ -26,20 +41,49 @@ export function stockFor(line: CartLine, meta: ProductMeta | null, overrides: Re
   return line.stock;
 }
 
-export function priceLines(cart: CartLine[], config: CommerceConfig, overrides: Record<string, number> = {}): PricedLine[] {
-  return cart.map((l) => {
+/**
+ * Prices the cart against the live catalogue. With `tradeApproved`, parts in the trade programme
+ * get no per-order cap (stock only) and tier prices once the line reaches the MOQ, provided the
+ * trade lines together reach the trade order minimum (config.tradeMinOrderInr).
+ */
+export function priceLines(cart: CartLine[], config: CommerceConfig, overrides: Record<string, number> = {}, tradeApproved = false): PricedLine[] {
+  const lines = cart.map((l): PricedLine => {
     const meta = config.products[l.slug] ?? null;
     const stockNow = stockFor(l, meta, overrides);
     const flash = meta?.flash ?? null;
-    const perOrder = flash ? Math.min(l.maxPerOrder || 99, flash.cap) : l.maxPerOrder || 99;
+    const ws = tradeApproved && meta?.wholesale && !flash ? meta.wholesale : null;
+    const perOrder = ws ? 999 : flash ? Math.min(l.maxPerOrder || 99, flash.cap) : l.maxPerOrder || 99;
     const cap = Math.max(0, Math.min(perOrder, stockNow));
     let issue: LineIssue | null = null;
     if (stockNow <= 0) issue = { kind: "soldout", stock: 0, blocking: true, message: "Sold out since you added it. Remove it to continue." };
     else if (l.qty > stockNow) issue = { kind: "short", stock: stockNow, blocking: true, message: `Only ${stockNow} left now. Reduce the quantity to continue.` };
     else if (stockNow <= 3) issue = { kind: "low", stock: stockNow, blocking: false, message: `Only ${stockNow} left in stock` };
-    const unit = lineUnit(l);
-    return { ...l, meta, unit, amount: unit * l.qty, stockNow, cap, issue, flash };
+    const retailUnit = lineUnit(l);
+    const tierUnit = ws ? tierPrice(ws.tiers, l.qty) : null;
+    const applied = tierUnit != null && tierUnit < retailUnit;
+    const unit = applied ? tierUnit! : retailUnit;
+    const trade = ws
+      ? { moq: ws.moq, retailUnit, tierUnit, applied, next: ws.tiers.filter((t) => t.min > l.qty).sort((a, b) => a.min - b.min)[0] ?? null, blockedByMin: false }
+      : null;
+    return { ...l, meta, unit, amount: unit * l.qty, stockNow, cap, issue, flash, trade };
   });
+  // Trade order minimum: if the tier-priced lines don't reach it, they fall back to retail prices.
+  const tierValue = lines.reduce((n, l) => n + (l.trade?.applied ? l.amount : 0), 0);
+  if (tierValue > 0 && tierValue < config.tradeMinOrderInr) {
+    return lines.map((l) =>
+      l.trade?.applied ? { ...l, unit: l.trade.retailUnit, amount: l.trade.retailUnit * l.qty, trade: { ...l.trade, applied: false, blockedByMin: true } } : l,
+    );
+  }
+  return lines;
+}
+
+/** A1 summary for the cart: how much the trade account saves and whether the minimum is met. */
+export function tradeSummary(lines: PricedLine[], minInr: number) {
+  const tradeLines = lines.filter((l) => l.trade);
+  const savings = lines.reduce((n, l) => n + (l.trade?.applied ? (l.trade.retailUnit - l.unit) * l.qty : 0), 0);
+  const blocked = lines.some((l) => l.trade?.blockedByMin);
+  const tierValue = lines.reduce((n, l) => n + (l.trade?.blockedByMin || l.trade?.applied ? (l.trade.tierUnit ?? 0) * l.qty : 0), 0);
+  return { has: tradeLines.length > 0, savings, blocked, shortBy: blocked ? Math.max(0, minInr - tierValue) : 0 };
 }
 
 // ---------- Coupons ----------
