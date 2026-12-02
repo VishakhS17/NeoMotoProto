@@ -52,17 +52,21 @@ confirms a different enquiry number, then redeploy.
 
 ## (b2) GitHub and automatic deploys
 
-The repo must be **private** (it is a client pitch prototype). Check before pushing:
-GitHub → the repo → Settings → General → Danger Zone → "Change repository visibility".
+The code is on GitHub at https://github.com/VishakhS17/NeoMotoProto (branch `main`). The repo is
+**public** by the owner's decision (2026-12-03); it holds no secrets, and the access code lives
+only in Vercel. To make it private: GitHub → the repo → Settings → General → Danger Zone →
+Change repository visibility.
+
+The Vercel project `neomoto-prototype` is connected to that repo, so **a push to `main` deploys
+production** and pushes to other branches make preview deploys. To reconnect on a new machine:
 
 ```powershell
 git remote add origin https://github.com/VishakhS17/NeoMotoProto.git
-git push -u origin main
 vercel git connect https://github.com/VishakhS17/NeoMotoProto.git
 ```
-`vercel git connect` may ask you to install the Vercel GitHub app for that repo in the browser
-(github.com → Settings → Applications → Vercel → Repository access). After that a push to `main`
-deploys production and other branches get preview deploys.
+`vercel git connect` needs GitHub added as a login connection in Vercel (Account → Settings →
+Authentication → GitHub → Connect). Do not use the dashboard's "Import" on this repo: that makes
+a second project without the access code. Use the existing project's "Connect Git Repository".
 
 ## (c) Swap in a Neon database later
 
@@ -137,5 +141,5 @@ Checklist:
 
 ## (e) Redeploying after changes
 
-`git push` (if the project is linked to GitHub) or `vercel --prod` from the folder. Environment
+`git push` to `main` (the project is connected to GitHub) or `vercel --prod` from the folder. Environment
 variable changes need a redeploy to take effect.

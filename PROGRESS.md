@@ -303,6 +303,8 @@ Done
 - DEPLOY.md: gate scope, where the code lives (Vercel only), how to change it, GitHub steps,
   WhatsApp number optional, qa-live usage. Example code removed from the docs.
 
-Blocked
-- GitHub push: `VishakhS17/NeoMotoProto` is **public** (GitHub API, 2026-12-03). Not pushed, no
-  remote added. Vercel-to-GitHub connection waits on the push.
+GitHub
+- `VishakhS17/NeoMotoProto` was found **public** (GitHub API); the push was held, then the owner
+  approved pushing to the public repo. `main` pushed (first push to an empty repo, no force).
+- Vercel project connected to the repo with `vercel git connect` after the owner added GitHub as a
+  Vercel login connection. A push to `main` now deploys production.
