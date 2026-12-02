@@ -1,0 +1,89 @@
+{
+  "policies": [
+    {
+      "slug": "shipping",
+      "title": "Shipping policy",
+      "summary": "How and when your parts leave Bengaluru, what delivery costs, and how international orders work.",
+      "updated": "2026-12-01",
+      "sections": [
+        { "heading": "Dispatch", "body": ["Orders placed before 2pm IST, Monday to Saturday, are packed the same or next business day at our Bengaluru workshop. Made-to-order and workshop-tuned parts (for example suspension set up for your weight) can take 3–5 business days; the product page says so when it applies.", "You get an email with the courier and tracking number as soon as the parcel is handed over."] },
+        { "heading": "Delivery within India", "body": ["Standard delivery is free on orders over ₹2,999. Below that, a flat ₹149 applies.", "At checkout we show up to three courier options for your PIN code with price and expected delivery date. Faster options cost the difference over standard.", "Most metro PIN codes receive orders in 2–4 business days, other areas in 4–7. Remote PIN codes and Army or Field Post addresses may take longer or need us to arrange delivery by message."] },
+        { "heading": "Cash on delivery", "body": ["COD is available on orders from ₹499 to ₹15,000 for most PIN codes, with a ₹49 handling fee.", "COD is not offered on suspension and rims, which are high-value and usually workshop-fitted, or in PIN areas where couriers do not collect cash. The checkout always explains why when COD is unavailable."] },
+        { "heading": "International shipping", "body": ["We ship to the countries listed in the country selector at a flat rate per zone, with tracking. Delivery usually takes 5–14 business days depending on the zone.", "International orders ship DDU (delivered duty unpaid): the buyer pays any import duties, taxes and handling charges on delivery. Neomoto does not calculate or collect these. Please check your local rules before ordering.", "Cash on delivery and courier comparison are available for Indian addresses only."] },
+        { "heading": "Damaged parcels", "body": ["If the outer box is crushed or opened, please record an unboxing video and contact us within 48 hours of delivery. See the refund policy for replacements."] }
+      ]
+    },
+    {
+      "slug": "refund",
+      "title": "Refund and replacement policy",
+      "summary": "What we replace or refund, how to ask, and how long it takes.",
+      "updated": "2026-12-01",
+      "sections": [
+        { "heading": "Replacement for damage or defects", "body": ["If a part arrives damaged, faulty or is not what you ordered, tell us within 7 days of delivery with your order number and an unboxing photo or video. We'll arrange a free pickup and send a replacement, or refund you if it is out of stock."] },
+        { "heading": "What we can't take back", "body": ["Parts that have been fitted, modified, ridden, or returned without their original packaging and accessories.", "Electrical parts whose seals or wiring have been cut, and custom or made-to-order items, unless they are faulty.", "Clearance and flash-sale items, unless they are faulty."] },
+        { "heading": "How to ask", "body": ["Email info@neomoto.in or message us on WhatsApp with your order number. Our support team replies within one business day, Monday to Saturday."] },
+        { "heading": "Refund timelines", "body": ["Approved refunds go back to the original payment method within 5–7 business days of the item reaching us. COD orders are refunded by bank transfer to an account you share with support.", "EMI orders are refunded to the card; your bank reverses the EMI plan. Any interest already charged by the bank is the bank's to reverse."] }
+      ]
+    },
+    {
+      "slug": "privacy",
+      "title": "Privacy policy",
+      "summary": "What we collect, why, and the choices you have.",
+      "updated": "2026-12-01",
+      "sections": [
+        { "heading": "What we collect", "body": ["Details you give us when you order, create an account, apply for a trade account or contact us: name, email, phone, delivery address and, for businesses, GSTIN.", "Order and payment status from our payment partner. We never see or store your full card number.", "Basic usage data such as pages viewed and device type, to keep the store fast and secure."] },
+        { "heading": "Why we use it", "body": ["To deliver orders, send order and tracking updates, issue GST invoices, provide support and prevent fraud.", "To send launch news only if you have opted in. Every marketing email has an unsubscribe link."] },
+        { "heading": "Who we share it with", "body": ["Couriers (address and phone for delivery), payment partners (to take payment), and our email and hosting providers. We do not sell your data."] },
+        { "heading": "Your choices", "body": ["You can view and update your details in your account, ask for a copy of your data, or ask us to delete your account by writing to info@neomoto.in. We keep invoices for as long as tax law requires."] }
+      ]
+    },
+    {
+      "slug": "terms",
+      "title": "Terms and conditions",
+      "summary": "The rules for buying from the Neomoto store.",
+      "updated": "2026-12-01",
+      "sections": [
+        { "heading": "About these terms", "body": ["These terms apply to orders placed on this website with Neomoto, Bengaluru, Karnataka. By placing an order you accept them."] },
+        { "heading": "Prices and payment", "body": ["Prices are in Indian rupees and include GST unless stated otherwise. Prices shown in other currencies are conversions for convenience; international orders are charged in the currency shown at checkout.", "We may cancel an order and refund in full if a price or stock level was shown in error."] },
+        { "heading": "Fitment", "body": ["Product pages list the models a part is designed for. Fitting performance parts such as suspension, exhausts and lighting can affect your bike's warranty and road-legal status. Please check with your dealer and local rules, or have the part fitted by a qualified workshop."] },
+        { "heading": "Trade accounts", "body": ["Trade pricing is available to approved workshops and dealers with a valid GSTIN. Trade prices and minimum order quantities are shown on product pages and may change. Quotes are valid for 7 days."] },
+        { "heading": "Liability and disputes", "body": ["Our liability for any order is limited to the amount paid for it. These terms are governed by the laws of India, and the courts of Bengaluru have jurisdiction."] }
+      ]
+    }
+  ],
+  "faq": [
+    { "topic": "Orders and delivery", "items": [
+      { "q": "How fast do you ship?", "a": "Most orders leave our Bengaluru workshop in 1–2 business days. Metro cities usually receive them in 2–4 business days, other areas in 4–7. The product page shows an estimate for your PIN code." },
+      { "q": "Is delivery free?", "a": "Standard delivery is free in India on orders over ₹2,999. Below that it is a flat ₹149. Faster couriers are optional at checkout." },
+      { "q": "Can I pay cash on delivery?", "a": "Yes, on orders from ₹499 to ₹15,000 for most PIN codes, with a ₹49 fee. COD isn't offered on suspension or rims, or in PIN areas where couriers don't collect cash." },
+      { "q": "How do I track my order?", "a": "Use the tracking link in your shipping email, or open Track order in the header with your order number and email." }
+    ]},
+    { "topic": "Fitment and installation", "items": [
+      { "q": "Will this part fit my bike?", "a": "Each product page lists the models it is made for. If your bike isn't listed or you have modifications, message us on WhatsApp with your model and year and we'll confirm before you order." },
+      { "q": "Can you fit it for me?", "a": "Yes. Book an installation slot at our Bengaluru workshop from the contact page. Suspension can be set up for your weight and riding style." },
+      { "q": "Does fitting accessories affect my warranty?", "a": "It can, depending on the part and your dealer. Bolt-on accessories usually don't; electrical and exhaust changes may. Check with your dealer before fitting." }
+    ]},
+    { "topic": "Payments and EMI", "items": [
+      { "q": "Which payment methods do you accept?", "a": "UPI, credit and debit cards, net banking, card EMI, Pay Later and cash on delivery for eligible orders. International cards are accepted for international orders." },
+      { "q": "Is there EMI?", "a": "Card EMI is available on orders over ₹3,000. Neo Performance suspension has a no-cost EMI offer on 3 and 6 months." },
+      { "q": "Do I get a GST invoice?", "a": "Yes, every order includes a GST invoice. Add your GSTIN at checkout to get a B2B invoice." }
+    ]},
+    { "topic": "Returns and warranty", "items": [
+      { "q": "What if my part arrives damaged?", "a": "Tell us within 7 days of delivery with your order number and an unboxing photo or video. We'll arrange a pickup and send a replacement." },
+      { "q": "Can I return a part I don't need?", "a": "Unused parts in original packaging can be discussed with support within 7 days. Fitted or modified parts can't be returned." }
+    ]},
+    { "topic": "Wholesale and international", "items": [
+      { "q": "Do you supply workshops and dealers?", "a": "Yes. Apply for a trade account on the wholesale page. Approved accounts see tier prices in the cart and can request bulk quotes." },
+      { "q": "Do you ship outside India?", "a": "Yes, to the countries in the country selector at a flat zone rate. Import duties and taxes are paid by the buyer on delivery." }
+    ]}
+  ],
+  "about": {
+    "title": "About Neomoto",
+    "intro": "Neomoto is a Bengaluru motorcycle parts and accessories brand. We design our own Neo Performance suspension and Neo MX exhausts, and we stock and support the brands we trust enough to fit on our own bikes.",
+    "points": [
+      { "title": "Engineered for Indian roads", "body": "Our suspension and exhaust lines are developed around the bikes riders here actually own, starting with the Royal Enfield 650 platform and KTM's Duke and RC." },
+      { "title": "A workshop, not just a warehouse", "body": "Parts ship from the same Bengaluru workshop where we fit and set them up. Ask us before you buy and we'll tell you honestly if a part suits your bike." },
+      { "title": "Support after the sale", "body": "Every order gets a GST invoice, tracked delivery and a real person on WhatsApp or phone, Monday to Saturday." }
+    ]
+  }
+}

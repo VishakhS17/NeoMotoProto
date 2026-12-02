@@ -20,7 +20,7 @@ export function WhatsAppFloat({ number }: { number: string }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with Neomoto on WhatsApp"
-      className="group fixed bottom-4 right-4 z-30 flex h-14 items-center gap-2 rounded-full bg-whatsapp pl-3.5 pr-3.5 text-white shadow-sheet transition-[padding] hover:pr-5 md:bottom-6 md:right-6"
+      className="wa-float group fixed bottom-4 right-4 z-30 flex h-14 items-center gap-2 rounded-full bg-whatsapp pl-3.5 pr-3.5 text-white shadow-sheet transition-[padding] hover:pr-5 md:bottom-6 md:right-6"
     >
       <WhatsAppIcon className="size-7" />
       <span className="hidden text-sm font-semibold md:inline">Chat with us</span>

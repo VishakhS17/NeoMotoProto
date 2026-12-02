@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { WhatsAppIcon } from "@/components/layout/WhatsAppFloat";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { useToast } from "@/components/ui/Toast";
-import { createLocalStore } from "@/lib/local-store";
+import { outboxStore as outbox } from "@/lib/demo-stores";
 import { cn } from "@/lib/format";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
 import type { ShopCard } from "@/components/shop/ShopProductCard";
@@ -127,8 +127,6 @@ export function FromPrice({ inr, suffix }: { inr: number; suffix?: string }) {
   );
 }
 
-type OutboxMail = { id: string; type: string; to: string; subject: string; createdAt: string; body: string };
-const outbox = createLocalStore<OutboxMail[]>("nm_outbox", []);
 
 export function CrewSignup() {
   const { toast } = useToast();

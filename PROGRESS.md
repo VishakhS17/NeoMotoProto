@@ -107,3 +107,41 @@ Known gaps
 - On `next start`, prefetches of routes not built yet (/products, /collections/*,
   /policies/*) never finish, so "networkidle" waits hang. qa-shell now waits for load. This
   goes away when D3 adds those routes.
+
+## Phase d3: listing, landing pages, product page, info pages (2026-12-03)
+
+Done
+- S2 listing `/products`: filters for price (buckets plus custom min/max in the chosen currency),
+  category, brand, collection (curated sets in `lib/curated.ts`: plain merchandising sets, not a
+  fitment engine), discount and in stock, with live facet counts. Seven sorts, load more (12 at a
+  time with progress), active-filter chips, a mobile filter drawer with "Show N results", and state
+  kept in the URL. Search is `/products?q=` (synonyms such as silencer→exhaust); `/search` redirects
+  there. Branded empty state with popular searches. Logic is in `lib/listing.ts`.
+- S3 `/collections/[slug]` and `/brands/[slug]`: hero banner (slash motif, stats, starting price,
+  sibling chips) above the listing with that facet locked. Plus a `/brands` index.
+- S4 `/products/[slug]`: gallery with hover-lens zoom, full-screen 2.5× viewer and mobile swipe;
+  variant chips (sold-out options struck through); quantity capped at min(limit, stock, flash cap);
+  Add to cart, Buy now, wishlist; quick view modal on every product card; tabs for description,
+  specs (HSN, GST, weight) and shipping; reviews with distribution filter, sort, load more and
+  write-a-review (saved locally, "Awaiting moderation"); trust notes; related carousel; mobile
+  sticky add-to-cart bar.
+- A2 WhatsApp ask: wa.me link with product, variant, converted price and page link.
+- A3 EMI widget: "from ₹x/month", no-cost offer on suspension, bank plan table (banks in
+  settings.json), Pay Later, the below-₹3,000 state and an India-only note for other currencies.
+- A1 trade panel: MOQ and tier table, trade status (none, pending, approved, with a demo toggle) and
+  a "Request bulk quote" form (GSTIN check) that saves to `nm_quotes` and the demo outbox. Parts
+  outside the trade programme show a bulk-quote-only state.
+- A4/I1 delivery estimator (`lib/shipping.ts`, reusable by checkout): India gives three mock
+  couriers by PIN, weight and prepaid/COD with cheapest and fastest tags, COD rules with reasons, a
+  non-serviceable PIN state, and the choice saved to `nm_ship_pref`. Abroad gives the zone rate,
+  ETA and duties notice.
+- S5: `/policies/{shipping,refund,privacy,terms}`, `/faq`, `/about` and `/contact` (WhatsApp topics
+  with preview), with content in `data/pages.json` read through lib/data.ts. New branded 404.
+- QA: `scripts/qa-d3.mjs` (63/63 checks) and `scripts/qa-d3-mobile.mjs`. Screenshots are in
+  `screenshots/d3/` at 360, 768 and 1440. tsc, eslint and next build are clean. Fixed during QA:
+  delivery header overflowing at 360, the sticky sidebar clipping the filters, the quote form not
+  prefilling trade details, and the mobile sticky bar not appearing.
+
+Known gaps
+- Buy now goes to /checkout, and /cart, /checkout, /track, /wholesale, /account and /demo/outbox
+  are still the 404 until D4+. Product pages are static, so the flash sale is evaluated at build.

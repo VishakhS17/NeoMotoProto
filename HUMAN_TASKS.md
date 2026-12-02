@@ -26,3 +26,8 @@ Items that need a person (the client or the Neomoto team). Placeholders are in u
   and env (off-limits by rule 1) and would show real customer data. If you want visual
   references, run it yourself against a demo database and drop screenshots into
   reference/tron/. Its front-end code was read instead.
+- [ ] **Policy, FAQ and About copy.** `data/pages.json` holds draft shipping, refund, privacy and
+  terms text, the FAQ and the About story, written for the prototype. Neomoto (and its legal
+  adviser) should confirm the real terms: the 7-day replacement window, COD limits and dispatch times.
+- [ ] **EMI banks and rates.** The bank list and rates in `data/settings.json` are illustrative.
+  Replace them with the payment gateway's real EMI offers.

@@ -18,6 +18,7 @@ import countriesJson from "@/data/countries.json";
 import carriersJson from "@/data/carriers.json";
 import usersJson from "@/data/users.json";
 import settingsJson from "@/data/settings.json";
+import pagesJson from "@/data/pages.json";
 import type {
   Brand,
   Carrier,
@@ -107,6 +108,16 @@ export async function getFlashSales(): Promise<FlashSale[]> {
   return flashSalesJson as FlashSale[];
 }
 
+/** The live flash sale for a product, if any (C1 flash-sale cap). */
+export async function getActiveFlashSale(productSlug: string, at: Date = new Date()): Promise<FlashSale | null> {
+  const t = at.getTime();
+  return (
+    (flashSalesJson as FlashSale[]).find(
+      (f) => f.active && f.productSlug === productSlug && Date.parse(f.startsAt) <= t && Date.parse(f.endsAt) >= t && f.unitsSold < f.totalUnits,
+    ) ?? null
+  );
+}
+
 export async function getCurrencies(): Promise<Currency[]> {
   return currenciesJson as Currency[];
 }
@@ -125,6 +136,26 @@ export async function getCarriers(): Promise<Carrier[]> {
 
 export async function getSettings(): Promise<Settings> {
   return settingsJson;
+}
+
+// ---------- Content pages (S5) ----------
+export type Policy = (typeof pagesJson.policies)[number];
+export type FaqTopic = (typeof pagesJson.faq)[number];
+
+export async function getPolicies(): Promise<Policy[]> {
+  return pagesJson.policies;
+}
+
+export async function getPolicy(slug: string): Promise<Policy | null> {
+  return pagesJson.policies.find((p) => p.slug === slug) ?? null;
+}
+
+export async function getFaq(): Promise<FaqTopic[]> {
+  return pagesJson.faq;
+}
+
+export async function getAbout() {
+  return pagesJson.about;
 }
 
 // ---------- Demo accounts (mock only; never real customers) ----------

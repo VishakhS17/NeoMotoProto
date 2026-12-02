@@ -81,7 +81,40 @@
         "name": "Pay in 3 (mock provider B)",
         "maxInr": 30000
       }
-    ]
+    ],
+    "banks": [
+      {
+        "id": "hdfc",
+        "name": "HDFC Bank credit card",
+        "annualRatePercent": 15
+      },
+      {
+        "id": "icici",
+        "name": "ICICI Bank credit card",
+        "annualRatePercent": 15
+      },
+      {
+        "id": "sbi",
+        "name": "SBI Card",
+        "annualRatePercent": 14
+      },
+      {
+        "id": "axis",
+        "name": "Axis Bank credit card",
+        "annualRatePercent": 15
+      },
+      {
+        "id": "kotak",
+        "name": "Kotak credit card",
+        "annualRatePercent": 16
+      },
+      {
+        "id": "debit",
+        "name": "Debit card EMI (select banks)",
+        "annualRatePercent": 16
+      }
+    ],
+    "note": "Illustrative rates for the prototype. Real rates come from the payment gateway."
   },
   "whatsapp": {
     "number": "917996366686",
