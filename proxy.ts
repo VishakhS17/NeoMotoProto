@@ -37,6 +37,12 @@ export function proxy(request: NextRequest) {
   return withNoindex(NextResponse.redirect(url));
 }
 
+// Only static assets bypass the gate: Next's own files, the favicon and robots.txt, and any
+// path ending in a static-file extension (product images live in /public/products/*.jpg).
+// Pages, including /products/<slug>, never match the extension rule, so they stay gated.
+// (Next.js needs the matcher as a static string literal.)
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|products/|brand/|robots.txt).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|.*\\.(?:avif|bmp|css|gif|ico|jpe?g|js|map|mp4|otf|png|svg|ttf|webm|webmanifest|webp|woff2?)$).*)",
+  ],
 };

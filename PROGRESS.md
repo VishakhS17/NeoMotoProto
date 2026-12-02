@@ -283,7 +283,26 @@ Done
   passed live. Screenshots in `screenshots/deploy/`.
 - Pre-share checklist: `tsc` clean, `npm run build` clean, qa-d4 55/55 and qa-d5 47/47 locally.
 
-Open
-- Gate gap: `/products/<slug>` pages load without the code. The proxy matcher excludes
-  `products/` (meant for the images in `public/products/`), which also skips product pages.
-- `NEXT_PUBLIC_WHATSAPP_NUMBER` not set on Vercel; the settings.json number is used.
+Open (resolved later the same day, see below)
+- Gate gap: `/products/<slug>` pages loaded without the code (matcher excluded `products/`).
+
+## Gate fix and GitHub prep (2026-12-03)
+
+Done
+- `proxy.ts` matcher now skips only static assets (`_next/static`, `_next/image`, favicon,
+  robots.txt, and paths ending in image, font, CSS or JS extensions). Product pages are gated;
+  product images still load. Deployed to production with the Vercel CLI.
+- `scripts/qa-live.mjs` extended: product pages redirect to `/access` without the code, product
+  images load after it (product page and listing), raw image file served, noindex header and meta
+  on product pages. 49/49 passed live.
+- Secret scan of the working tree and full git history: no `.env` file ever committed (only
+  `.env.example`, blank values), the access code appears in no file or commit, no tokens or keys.
+  Only documented demo values (`demo1234` mock passwords, the mock 2FA display key). No rotation
+  needed. `.gitignore` covers `.env*` (except `.env.example`), `/reference/` (captures of other
+  sites), `node_modules`, `.next` and `.vercel`; Vercel's duplicate lines removed.
+- DEPLOY.md: gate scope, where the code lives (Vercel only), how to change it, GitHub steps,
+  WhatsApp number optional, qa-live usage. Example code removed from the docs.
+
+Blocked
+- GitHub push: `VishakhS17/NeoMotoProto` is **public** (GitHub API, 2026-12-03). Not pushed, no
+  remote added. Vercel-to-GitHub connection waits on the push.

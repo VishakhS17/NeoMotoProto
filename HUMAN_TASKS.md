@@ -19,6 +19,9 @@ Items that need a person (the client or the Neomoto team). Placeholders are in u
   reference/neomoto/ yet. Provide 6–9 project photos to replace the placeholders.
 - [x] **Vercel deploy** done 2026-12-03 (https://neomoto-prototype.vercel.app). Recommended: turn on
   two-factor authentication for the Vercel account.
+- [ ] **Make the GitHub repo private.** github.com/VishakhS17/NeoMotoProto is public. Settings →
+  General → Danger Zone → Change repository visibility → Private. Then the agent pushes `main`
+  and runs `vercel git connect` (you may need to approve the Vercel GitHub app for the repo).
 - [ ] **Hero photography.** Lifestyle or workshop shots for the home and collection heroes
   would lift the design. Product cut-outs are used for now.
 - [ ] **Home hero and #OurProjects copy.** Build captions on the home page (bike + work done)

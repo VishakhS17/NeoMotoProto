@@ -8,6 +8,7 @@ import path from "node:path";
 const BASE = process.env.BASE;
 const CODE = process.env.CODE;
 if (!BASE || !CODE) throw new Error("Set BASE and CODE");
+process.env.IMG_FILE ||= fs.readdirSync(path.join(process.cwd(), "public", "products")).find((f) => f.endsWith(".jpg"));
 const out = path.join(process.cwd(), "screenshots", "deploy");
 fs.mkdirSync(out, { recursive: true });
 const results = [];
@@ -24,6 +25,11 @@ const browser = await chromium.launch();
   ok("Gate: noindex header on /access", /noindex/.test(r.headers()["x-robots-tag"] ?? ""));
   await p.goto(BASE + "/?code=wrong-code");
   ok("Gate: wrong code is refused", /\/access/.test(p.url()));
+  for (const slug of ["neo-performance-suspension-bear-650", "neo-mx-exhaust-ktm"]) {
+    await p.goto(BASE + "/products/" + slug);
+    ok(`Gate: /products/${slug} without code lands on /access`, /\/access\?next=%2Fproducts%2F/.test(p.url()));
+  }
+  ok("Gate: /access page itself has noindex meta", (await p.locator('meta[name="robots"][content*="noindex"]').count()) >= 1);
   await ctx.close();
 }
 
@@ -42,6 +48,26 @@ ok("Footer prototype notice", /Design prototype/.test(await page.locator("footer
 
 const prod = await page.goto(BASE + "/products/neo-mx-exhaust-ktm", { waitUntil: "load" });
 ok("Product page loads", prod.status() === 200 && (await page.getByRole("button", { name: "Add to cart" }).count()) > 0);
+ok("Product page has noindex header and meta", /noindex/.test(prod.headers()["x-robots-tag"] ?? "") && (await page.locator('meta[name="robots"][content*="noindex"]').count()) >= 1);
+// Product images must load once the code is entered (they bypass the gate as static assets).
+const imgCheck = async (label) => {
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 15000 }).catch(() => {});
+  const r = await page.evaluate(() => {
+    const imgs = [...document.images].filter((i) => /products/.test(i.currentSrc || i.src));
+    return { total: imgs.length, broken: imgs.filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.currentSrc || i.src).slice(0, 3) };
+  });
+  ok(`${label}: product images load`, r.total > 0 && r.broken.length === 0, `${r.total} images${r.broken.length ? `, broken: ${r.broken.join(", ")}` : ""}`);
+};
+await imgCheck("Product page");
+const direct = await page.request.get(BASE + "/products/" + process.env.IMG_FILE);
+ok("Raw product image file served (not redirected)", direct.ok() && /image\//.test(direct.headers()["content-type"] ?? ""), `${direct.status()} ${direct.headers()["content-type"]}`);
+await page.goto(BASE + "/products", { waitUntil: "load" });
+await imgCheck("Listing");
+await page.goto(BASE + "/products/neo-mx-exhaust-ktm", { waitUntil: "load" });
 await page.getByRole("button", { name: "Add to cart" }).first().click();
 await page.waitForSelector("[data-testid=drawer-subtotal]");
 ok("Add to cart opens drawer", true);
@@ -97,6 +123,13 @@ for (const w of [360, 768, 1440]) {
   for (const [name, p] of pages) {
     const r = await page.goto(BASE + p, { waitUntil: "load" });
     await page.waitForTimeout(400);
+    if (w === 360) {
+      await page.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)); }
+        window.scrollTo(0, 0);
+      });
+      await page.waitForTimeout(500);
+    }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(`${w}px ${name}: status ${r.status()}, no horizontal overflow`, r.status() === 200 && overflow <= 0, overflow > 0 ? `+${overflow}px` : "");
     await page.screenshot({ path: path.join(out, `${name}-${w}.png`), fullPage: w === 360 });

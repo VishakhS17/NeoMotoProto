@@ -42,6 +42,7 @@ next-env.d.ts
 !.env.example
 
 # prototype working files
+# research captures of other sites (neomoto.in, slickshop.in): never commit
 /reference/
 /scripts/.cache/
 /test-results/
@@ -50,7 +51,3 @@ next-env.d.ts
 # QA browser state (demo localStorage)
 .qa-state*.json
 .qa-orders.json
-
-.vercel
-.env*
-!.env.example

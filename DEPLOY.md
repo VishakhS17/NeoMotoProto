@@ -20,27 +20,49 @@ These commands are Windows-safe and run in PowerShell from the project folder.
 Alternatively, push the repo to GitHub, then in vercel.com go to **Add New → Project →
 Import**. The defaults are correct.
 
-## (b) Set PROTOTYPE_ACCESS_CODE (optional gate)
+## (b) Set PROTOTYPE_ACCESS_CODE (the access gate)
 
 The gate lives in `proxy.ts` (Next 16's name for middleware). It is **off when the variable is
-unset**.
+unset**. Every page needs the code, including `/products/<slug>`, `/admin` and `/demo/*`. Only
+static assets bypass it: `/_next/static`, `/_next/image`, `favicon.ico`, `robots.txt` and any path
+ending in an image, font, CSS or JS extension (product photos are `public/products/*.jpg`).
+
+**Where the code is.** Only in Vercel: Project `neomoto-prototype` → Settings → Environment
+Variables → `PROTOTYPE_ACCESS_CODE` (set for Production and Preview). It is never written in this
+repo. To change it:
 
 ```powershell
-vercel env add PROTOTYPE_ACCESS_CODE production
-```
-Type the code when prompted, for example `neo-pitch-2026`. Repeat with `preview` if you want
-it there too. Then redeploy:
-
-```powershell
+vercel env update PROTOTYPE_ACCESS_CODE --environment production --value <new-code> --yes
+vercel env update PROTOTYPE_ACCESS_CODE --environment preview --value <new-code> --yes
 vercel --prod
 ```
+(Use `vercel env add PROTOTYPE_ACCESS_CODE --environment <env> --value <code> --yes` the first
+time.) Environment changes take effect on the next deploy.
 
-Share links as `https://<your-app>.vercel.app/?code=neo-pitch-2026`. A cookie remembers the
-code for 30 days. Visitors without the code land on `/access`. Every response also sends
+Share links as `https://neomoto-prototype.vercel.app/?code=<code>`. A cookie remembers the code
+for 30 days. Visitors without it land on `/access`. Every response also sends
 `X-Robots-Tag: noindex, nofollow`, and every page has a robots noindex meta tag.
 
+Note: Vercel's own Deployment Protection puts per-deploy preview URLs
+(`neomoto-prototype-<hash>-….vercel.app`) behind a Vercel login. Share the production alias.
+
 Optional: `NEXT_PUBLIC_WHATSAPP_NUMBER` (digits only with country code) overrides the WhatsApp
-number in `data/settings.json`.
+number in `data/settings.json`. It is not set on Vercel today; add it the same way if Neomoto
+confirms a different enquiry number, then redeploy.
+
+## (b2) GitHub and automatic deploys
+
+The repo must be **private** (it is a client pitch prototype). Check before pushing:
+GitHub → the repo → Settings → General → Danger Zone → "Change repository visibility".
+
+```powershell
+git remote add origin https://github.com/VishakhS17/NeoMotoProto.git
+git push -u origin main
+vercel git connect https://github.com/VishakhS17/NeoMotoProto.git
+```
+`vercel git connect` may ask you to install the Vercel GitHub app for that repo in the browser
+(github.com → Settings → Applications → Vercel → Repository access). After that a push to `main`
+deploys production and other branches get preview deploys.
 
 ## (c) Swap in a Neon database later
 
@@ -97,9 +119,16 @@ node scripts/qa-d4.mjs
 node scripts/qa-d5.mjs
 ```
 
+Against the live site (gate, noindex, product images, checkout to the fake gateway, failure
+scenarios, admin, 360/768/1440 px):
+
+```powershell
+$env:BASE="https://neomoto-prototype.vercel.app"; $env:CODE="<code from Vercel>"; node scripts/qa-live.mjs
+```
+
 Checklist:
 - `PROTOTYPE_ACCESS_CODE` is set on Vercel (production and preview) and the share link carries
-  `?code=…`. The gate covers the store, `/admin` and `/demo/*`.
+  `?code=…`. The gate covers every page (store, product pages, `/admin`, `/demo/*`).
 - `NEXT_PUBLIC_WHATSAPP_NUMBER` is the number Neomoto wants enquiries on (see HUMAN_TASKS.md).
 - Open the link in a private window: you should land on `/access` without the code.
 - Demo state (cart, orders, trade account, admin edits) lives in each visitor's browser. To reset a
