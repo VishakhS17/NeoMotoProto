@@ -17,7 +17,8 @@ Items that need a person (the client or the Neomoto team). Placeholders are in u
   number should receive product enquiries.
 - [ ] **Instagram (#OurProjects).** Instagram cannot be read; no files are in
   reference/neomoto/ yet. Provide 6–9 project photos to replace the placeholders.
-- [ ] **Vercel deploy** needs your Vercel login (see DEPLOY.md). Not done by the agent.
+- [x] **Vercel deploy** done 2026-12-03 (https://neomoto-prototype.vercel.app). Recommended: turn on
+  two-factor authentication for the Vercel account.
 - [ ] **Hero photography.** Lifestyle or workshop shots for the home and collection heroes
   would lift the design. Product cut-outs are used for now.
 - [ ] **Home hero and #OurProjects copy.** Build captions on the home page (bike + work done)

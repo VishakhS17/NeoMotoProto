@@ -50,3 +50,7 @@ next-env.d.ts
 # QA browser state (demo localStorage)
 .qa-state*.json
 .qa-orders.json
+
+.vercel
+.env*
+!.env.example

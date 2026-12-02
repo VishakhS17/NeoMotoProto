@@ -270,3 +270,20 @@ Known gaps
 - SEO is 63 in Lighthouse by design: the prototype is noindex.
 - LCP is about 4 s on simulated slow 4G (large product photos through the image optimiser);
   real photography at web sizes and a CDN would bring it down.
+
+## Deploy (2026-12-03)
+
+Done
+- Vercel project `neomoto-prototype` (scope vishakh-ss-projects) linked and deployed. As the
+  project's first deploy, Vercel made it production: https://neomoto-prototype.vercel.app.
+  The per-deploy URL is behind Vercel's own login (Deployment Protection on previews).
+- `PROTOTYPE_ACCESS_CODE` set for production and preview (random; not stored in the repo).
+- `scripts/qa-live.mjs` (BASE and CODE env vars): gate, noindex, home, product, checkout to the
+  fake gateway, failure scenarios, admin, and 360/768/1440 px overflow and error pass. 42/42
+  passed live. Screenshots in `screenshots/deploy/`.
+- Pre-share checklist: `tsc` clean, `npm run build` clean, qa-d4 55/55 and qa-d5 47/47 locally.
+
+Open
+- Gate gap: `/products/<slug>` pages load without the code. The proxy matcher excludes
+  `products/` (meant for the images in `public/products/`), which also skips product pages.
+- `NEXT_PUBLIC_WHATSAPP_NUMBER` not set on Vercel; the settings.json number is used.
