@@ -48,7 +48,9 @@ export function HeroHeadline({ lines, className }: { lines: { text: string; clas
           ))}
         </span>
       </h1>
-      <script dangerouslySetInnerHTML={{ __html: ARM }} />
+      {/* A string, not a <script> element: the browser runs it while parsing server HTML; React
+          never renders a script tag, and on client navigation it simply does not run (no reveal). */}
+      <span hidden suppressHydrationWarning dangerouslySetInnerHTML={{ __html: `<script>${ARM}</script>` }} />
     </>
   );
 }

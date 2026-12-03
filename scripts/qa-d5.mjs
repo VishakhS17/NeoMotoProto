@@ -104,6 +104,8 @@ await shot(page, "invoice-preview");
 
 // Quote request from the product page
 await go("/products/neomoto-1390-headlight-duke");
+// Wait for hydration: in dev the first click can land before React attaches handlers (d6).
+await page.waitForLoadState("networkidle").catch(() => {});
 await page.getByRole("button", { name: "Request bulk quote" }).click();
 const dialog = page.getByRole("dialog");
 await dialog.locator("input").nth(1).fill("560058");

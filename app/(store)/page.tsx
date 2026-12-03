@@ -181,7 +181,7 @@ export default async function Home() {
         <div aria-hidden className="absolute left-44 top-0 hidden h-full w-6 -skew-x-[12deg] bg-brand-signal/40 lg:block" />
         <div className={cn(wrap, "relative grid gap-10 py-14 md:py-20 lg:grid-cols-[1fr_1.4fr] lg:items-center")}>
           <div className="lg:pl-40">
-            <p className="eyebrow !text-brand-signal"><span className="text-white/75">03</span> <span aria-hidden>//</span> Top brands</p>
+            <p className="eyebrow !text-brand-signal"><span className="text-white/75">03</span> <span aria-hidden>{"//"}</span> Top brands</p>
             <h2 id="h-world" className="display mt-3 text-[1.5rem] md:text-[1.9rem]">
               The <span className="text-brand-signal">NeoMoto</span> World
             </h2>
@@ -311,8 +311,8 @@ export default async function Home() {
           <div aria-hidden className="absolute right-48 top-0 hidden h-full w-4 -skew-x-[12deg] bg-brand-signal/50 lg:block" />
           <div className="relative grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:items-center">
             <div>
-              <p className="eyebrow !text-brand-signal"><span className="text-white/75">07</span> <span aria-hidden>//</span> Newsletter</p>
-              <h2 className="display mt-3 text-[1.35rem] leading-[1.15] md:text-[1.9rem]">Join the Neomoto crew</h2>
+              <p className="eyebrow !text-brand-signal"><span className="text-white/75">07</span> <span aria-hidden>{"//"}</span> Newsletter</p>
+              <h2 className="display mt-3 text-[1.5rem] leading-[1.15] md:text-[1.9rem]">Join the Neomoto crew</h2>
               <p className="mt-3 max-w-md text-white/75">New launches before anyone else, build stories from the workshop and rider-only offers. One email a fortnight, at most.</p>
             </div>
             <div className="lg:pr-40">

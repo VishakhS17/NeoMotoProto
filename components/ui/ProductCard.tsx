@@ -51,7 +51,7 @@ export function ProductCard({
         </Link>
         <Brackets mode="hover" />
         {p.partCode && (
-          <span className="tech pointer-events-none absolute right-2 top-2 text-[0.75rem] font-semibold uppercase leading-none tracking-[0.06em] text-ink-3 transition-colors group-hover:text-brand" data-testid="part-code">
+          <span className="tech pointer-events-none absolute right-1.5 top-1.5 z-[1] bg-surface/90 px-1 py-0.5 text-[0.75rem] font-semibold uppercase leading-none tracking-[0.06em] text-ink-3 transition-colors group-hover:text-brand" data-testid="part-code">
             {p.partCode}
           </span>
         )}

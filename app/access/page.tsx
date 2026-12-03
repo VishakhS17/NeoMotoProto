@@ -18,7 +18,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
           <div aria-hidden className="absolute right-16 top-0 -z-10 hidden h-[42%] w-3 origin-top -skew-x-[12deg] bg-brand-signal sm:block" />
           <div aria-hidden className="absolute right-[5.25rem] top-0 -z-10 hidden h-[30%] w-[3px] origin-top -skew-x-[12deg] bg-brand-signal/50 sm:block" />
           <Logo inverse className="text-[1.75rem]" />
-          <p className="eyebrow mt-9 !text-brand-signal">// Neomoto design build</p>
+          <p className="eyebrow mt-9 !text-brand-signal">{"// "}Neomoto design build</p>
           <h1 className="display mt-3 text-[1.5rem] leading-[1.1] sm:text-[2rem]">
             <span className="block">Prototype</span>
             <span className="block">access</span>

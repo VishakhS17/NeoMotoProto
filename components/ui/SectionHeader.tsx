@@ -24,15 +24,15 @@ export function SectionHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("mb-5 flex items-end justify-between gap-4 md:mb-7", className)}>
+    <div className={cn("mb-5 flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4 md:mb-7", className)}>
       <div className="min-w-0">
         {(eyebrow || index != null) && (
           <p className="eyebrow mb-2">
-            {index != null && <span className="text-ink-2" data-testid="section-index">{String(index).padStart(2, "0")} <span className="text-brand-signal" aria-hidden>//</span> </span>}
+            {index != null && <span className="text-ink-2" data-testid="section-index">{String(index).padStart(2, "0")} <span className="text-brand-signal" aria-hidden>{"//"}</span> </span>}
             {eyebrow}
           </p>
         )}
-        <h2 className="display flex items-center gap-3 text-[1.25rem] text-ink sm:text-[1.5rem] md:text-[1.9rem]">
+        <h2 className="display flex items-center gap-3 text-[1.5rem] text-ink md:text-[1.9rem]">
           <span aria-hidden className="inline-flex shrink-0 items-stretch gap-[3px] self-stretch py-0.5">
             <span className="inline-block min-h-7 w-2.5 -skew-x-[12deg] rounded-[1px] bg-brand-signal md:min-h-9" />
             <span className="inline-block w-[3px] -skew-x-[12deg] bg-brand-signal/70" />
