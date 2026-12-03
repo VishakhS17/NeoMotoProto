@@ -174,7 +174,7 @@ export function QuoteModal({
       {done ? (
         <div className="py-4 text-center">
           <CheckCircle2 className="mx-auto size-12 text-success" />
-          <p className="mt-3 font-display text-xl font-bold">Request {done} received</p>
+          <p className="mt-3 font-tech text-xl font-bold">Request {done} received</p>
           <p className="mt-1 text-sm text-ink-2">Our trade desk replies within one business day with pricing, stock and a GST quote.</p>
           <div className="mt-5 flex justify-center gap-3">
             <Link href="/demo/outbox" className="text-sm font-semibold text-brand hover:underline">View the demo email</Link>

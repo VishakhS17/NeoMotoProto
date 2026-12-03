@@ -7,8 +7,36 @@ type Size = "sm" | "md" | "lg";
 const sizes: Record<Size, { now: string; was: string }> = {
   sm: { now: "text-[0.9375rem]", was: "text-xs" },
   md: { now: "text-lg", was: "text-sm" },
-  lg: { now: "font-display text-[1.75rem] md:text-[2rem] tracking-tight", was: "text-base" },
+  lg: { now: "text-[1.625rem] md:text-[1.875rem]", was: "text-base" },
 };
+
+/** Splits a formatted amount ("₹7,71,515", "-$12.40") into sign, currency symbol and digits. */
+export function splitMoney(text: string): { sign: string; symbol: string; digits: string } {
+  const m = /^([-−]?)([^\d\-−]*)(.*)$/.exec(text.trim());
+  return m ? { sign: m[1], symbol: m[2].trim(), digits: m[3] } : { sign: "", symbol: "", digits: text };
+}
+
+/**
+ * Any already-formatted amount, set the Neomoto way: Orbitron 700 tabular digits, with the
+ * currency sign in Archivo 600 (Orbitron has no ₹ glyph; £ $ € follow suit for consistency).
+ * Use this instead of printing a formatted string, so every price looks the same.
+ */
+export function MoneyText({ value, className, symbolClassName }: { value: string; className?: string; symbolClassName?: string }) {
+  const { sign, symbol, digits } = splitMoney(value);
+  return (
+    <span className={cn("tech whitespace-nowrap font-bold tracking-[0.01em]", className)}>
+      {sign && <span className="font-sans">{sign === "-" ? "−" : sign}</span>}
+      {symbol && <span className={cn("mr-[0.06em] font-sans font-semibold", symbolClassName)}>{symbol}</span>}
+      {digits}
+    </span>
+  );
+}
+
+/** An INR amount converted to the visitor's currency, rendered with MoneyText. */
+export function Money({ inr, className }: { inr: number; className?: string }) {
+  const { format } = useCurrency();
+  return <MoneyText value={format(inr)} className={className} />;
+}
 
 /**
  * Price in INR (source of truth) shown in the visitor's chosen currency.
@@ -36,7 +64,7 @@ export function Price({
   return (
     <div className={cn("nums", className)}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className={cn("font-semibold text-ink", s.now)}>{format(now)}</span>
+        <MoneyText value={format(now)} className={cn("text-ink", s.now)} />
         {off > 0 && (
           <>
             <s className={cn("text-ink-3", s.was)} aria-label={`was ${format(price)}`}>{format(price)}</s>

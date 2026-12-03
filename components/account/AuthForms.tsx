@@ -88,7 +88,7 @@ export function GoogleMock({ users, onDone }: { users: DemoUserLite[]; onDone: (
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} data-testid="google-mock" className="flex h-12 w-full items-center justify-center gap-2.5 rounded-md border border-line-strong bg-surface text-[0.9375rem] font-semibold text-ink hover:bg-sunken">
-        <span aria-hidden className="grid size-6 place-items-center rounded-full border border-line-strong font-display text-sm font-bold">G</span>
+        <span aria-hidden className="grid size-6 place-items-center rounded-full border border-line-strong font-tech text-sm font-bold">G</span>
         Continue with Google <Badge tone="demo">Mock</Badge>
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Choose an account" size="sm">

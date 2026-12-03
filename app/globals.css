@@ -27,7 +27,9 @@
   --color-info-tint: #e5eef8;
   --color-whatsapp: #0f7c41;
 
-  --font-display: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  /* Three faces, one job each (DESIGN.md §3). Xirod only via the `display` utility. */
+  --font-display: var(--font-xirod), var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
+  --font-tech: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: 4px;
@@ -71,9 +73,10 @@ body {
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--font-display);
+  font-family: var(--font-tech);
+  font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.02em;
 }
 
 :focus-visible {
@@ -85,14 +88,41 @@ h1, h2, h3, h4 {
   font-variant-numeric: tabular-nums;
 }
 
+/* Display face: Xirod. One weight, so never synthesise bold or italic. Always uppercase. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tech UI face: Orbitron with tabular figures. */
+@utility tech {
+  font-family: var(--font-tech);
+  font-variant-numeric: tabular-nums;
+}
+
+/* HUD label: Orbitron caps, wide tracking. Never under 12px (Orbitron gets hard to read). */
 @utility eyebrow {
-  font-family: var(--font-sans);
-  font-stretch: 80%;
+  font-family: var(--font-tech);
   font-weight: 600;
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  line-height: 1.35;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--color-brand);
+}
+
+/* Uppercase Orbitron label for buttons, nav, badges and part codes. */
+@utility label-tech {
+  font-family: var(--font-tech);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
 }
 
 @utility condensed {
@@ -135,4 +165,10 @@ h1, h2, h3, h4 {
 /* Product page: lift the floating WhatsApp button above the mobile sticky add-to-cart bar. */
 @media (max-width: 767px) {
   .pdp-sticky .wa-float { bottom: 5rem; transition: bottom 200ms var(--ease-brand); }
+}
+
+/* Print documents (invoice, B2B preview) stay in Archivo so they print exactly as before. */
+.doc-print, .doc-print :is(h1, h2, h3, h4, .font-tech, .tech, .eyebrow) {
+  font-family: var(--font-sans);
+  letter-spacing: normal;
 }

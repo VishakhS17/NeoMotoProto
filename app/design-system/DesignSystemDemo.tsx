@@ -100,12 +100,12 @@ export function DesignSystemDemo({
 
         <Block title="Type · Sora (display) + Archivo (text, UI)">
           <div className="space-y-4">
-            <p className="font-display text-[2.25rem] font-bold leading-tight md:text-[3.5rem]">Tuned for Indian roads.</p>
+            <p className="font-tech text-[2.25rem] font-bold leading-tight md:text-[3.5rem]">Tuned for Indian roads.</p>
             <h2 className="text-[1.875rem] font-bold">H2 · Best sellers this month</h2>
             <h3 className="text-xl font-semibold">H3 · Neo Performance Suspension</h3>
             <p className="max-w-2xl text-ink-2">Body · Archivo 16/1.55. Fully adjustable rear suspension engineered in Bengaluru for sharper handling, calmer highways and confidence on broken tarmac.</p>
             <p className="eyebrow">Eyebrow · Archivo condensed</p>
-            <p className="nums font-display text-3xl font-semibold">₹7,71,515 · ₹26,000 · ₹999</p>
+            <p className="nums font-tech text-3xl font-semibold">₹7,71,515 · ₹26,000 · ₹999</p>
           </div>
         </Block>
 

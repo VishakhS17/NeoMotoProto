@@ -8,6 +8,7 @@ import { cn } from "@/lib/format";
 import type { Carrier, Zone } from "@/lib/types";
 import { checkPin, codBlockReason, deliveryDate, quoteCarriers, zoneRate, type CodRules, type ShippingRules } from "@/lib/shipping";
 import { shipPrefStore } from "@/lib/demo-stores";
+import { MoneyText } from "@/components/ui/Price";
 
 /**
  * A4 (India): three mock courier quotes by PIN code, weight and payment type, tagged cheapest and fastest.
@@ -85,7 +86,7 @@ function Intl({ zone, countryName, weightGrams, dutiesNotice, format }: { zone?:
           <p className="mt-0.5 text-ink-3">{zone.name} · {zone.etaDays} business days</p>
         </div>
         <p className="nums shrink-0 text-right">
-          <span className="block font-display text-lg font-bold text-ink">{format(rate)}</span>
+          <span className="block font-tech text-lg font-bold text-ink"><MoneyText value={format(rate)} /></span>
           <span className="text-xs text-ink-3">{(weightGrams / 1000).toFixed(1)} kg</span>
         </p>
       </div>

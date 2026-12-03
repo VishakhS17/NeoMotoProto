@@ -7,6 +7,7 @@ import { cn } from "@/lib/format";
 import { METHOD_LABEL, TRACK_STAGES, money, statusLabel, type Order } from "@/lib/orders";
 import { Badge } from "@/components/ui/Badge";
 import { GstBreakdown } from "@/components/checkout/GstBreakdown";
+import { MoneyText } from "@/components/ui/Price";
 
 export function StatusBadge({ order }: { order: Order }) {
   const s = statusLabel(order);
@@ -22,7 +23,7 @@ export function OrderItems({ order: o }: { order: Order }) {
             <Image src={l.image} unoptimized={l.image.endsWith(".svg")} alt="" fill sizes="64px" className="object-contain p-1" />
           </Link>
           <div className="min-w-0 flex-1 text-sm">
-            <p className="eyebrow !text-[0.6875rem] !text-ink-3">{l.brandName}</p>
+            <p className="eyebrow !tracking-[0.12em] !text-ink-3">{l.brandName}</p>
             <Link href={`/products/${l.slug}`} className="line-clamp-2 font-semibold hover:text-brand">{l.name}</Link>
             <p className="nums text-xs text-ink-3">{l.variantLabel ? `${l.variantLabel} · ` : ""}Qty {l.qty} · HSN {l.hsn}</p>
           </div>
@@ -46,7 +47,7 @@ export function OrderTotals({ order: o }: { order: Order }) {
         {t.giftWrap > 0 && <div className="flex justify-between"><dt className="text-ink-2">Gift wrap</dt><dd>{money(o, t.giftWrap)}</dd></div>}
         <div className="flex items-baseline justify-between border-t border-line pt-2">
           <dt className="font-semibold">Total</dt>
-          <dd className="font-display text-xl font-bold">{money(o, t.total)}</dd>
+          <dd className="font-tech text-xl font-bold"><MoneyText value={money(o, t.total)} /></dd>
         </div>
       </dl>
       <button type="button" onClick={() => setGst((v) => !v)} aria-expanded={gst} className="nums mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-ink-2 hover:text-brand">

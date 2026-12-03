@@ -90,7 +90,7 @@ export function Dashboard({ data }: { data: Pick<AdminData, "kpiHistory" | "revi
                   <li key={r.label}>
                     <Link href={r.href} className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-sunken">
                       <r.icon className={`size-4 ${r.tone}`} />
-                      <span className="nums w-7 font-display text-lg font-bold">{r.n}</span>
+                      <span className="nums w-7 font-tech text-lg font-bold">{r.n}</span>
                       <span className="flex-1 text-ink-2">{r.label}</span>
                       <ArrowRight className="size-3.5 text-ink-3" />
                     </Link>

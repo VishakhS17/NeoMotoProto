@@ -12,6 +12,7 @@ import { STATES } from "@/lib/india";
 import { mailOrderConfirmation, nextOrderNumber, saveOrder, type Order } from "@/lib/orders";
 import { cn } from "@/lib/format";
 import { AdminHeader, Card, DemoNote, field, inr } from "./ui";
+import { MoneyText } from "@/components/ui/Price";
 
 type Customer = { id: string; name: string; email: string; city: string; segment: string };
 type Line = { slug: string; qty: number; override: string; reason: string };
@@ -218,7 +219,7 @@ export function ManualOrder({ customers }: { customers: Customer[] }) {
             <dt className="text-ink-2">Shipping</dt><dd className="text-right">{shipping ? inr(shipping) : "Free"}</dd>
             {codFee > 0 && <><dt className="text-ink-2">COD fee</dt><dd className="text-right">{inr(codFee)}</dd></>}
             <dt className="text-ink-2">{supply === "intra" ? "CGST + SGST" : "IGST"} (incl.)</dt><dd className="text-right">{inr(totals.tax)}</dd>
-            <dt className="border-t border-line pt-2 font-bold">Total</dt><dd className="border-t border-line pt-2 text-right font-display text-lg font-bold">{inr(totals.total)}</dd>
+            <dt className="border-t border-line pt-2 font-bold">Total</dt><dd className="border-t border-line pt-2 text-right font-tech text-lg font-bold"><MoneyText value={inr(totals.total)} /></dd>
           </dl>
           {priced.some((l) => l.overridden) && <p className="mt-3 rounded bg-warning-tint px-2 py-1.5 text-xs font-semibold text-warning">Price override: {inr(priced.reduce((n, l) => n + (l.list - l.unit) * l.qty, 0))} below list</p>}
         </Card>

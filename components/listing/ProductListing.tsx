@@ -77,7 +77,7 @@ export function ProductListing({ items, initial, collections, brands, curated, l
       <aside className="hidden lg:block" aria-label="Filters">
         <div className="pb-6">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold">Filters</h2>
+            <h2 className="font-tech text-lg font-semibold">Filters</h2>
             {nActive > 0 && (
               <button type="button" onClick={clearAll} className="text-sm font-semibold text-brand hover:underline">
                 Clear all

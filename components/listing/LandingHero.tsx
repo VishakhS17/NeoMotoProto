@@ -35,19 +35,19 @@ export function LandingHero({
       <div className="relative grid md:grid-cols-[1.25fr_1fr]">
         <div className="p-5 pt-6 sm:p-8 md:py-10 lg:p-12">
           <p className="eyebrow">{eyebrow}</p>
-          <h1 className="mt-2 font-display text-[2rem] font-bold leading-[1.05] tracking-tight sm:text-[2.5rem] lg:text-[3rem]">{title}</h1>
-          <p className="mt-2 font-display text-lg font-semibold text-brand md:text-xl">{tagline}</p>
+          <h1 className="mt-2 font-tech text-[2rem] font-bold leading-[1.05] tracking-tight sm:text-[2.5rem] lg:text-[3rem]">{title}</h1>
+          <p className="mt-2 font-tech text-lg font-semibold text-brand md:text-xl">{tagline}</p>
           <p className="mt-3 max-w-xl text-ink-2">{description}</p>
           <dl className="nums mt-6 flex flex-wrap gap-x-8 gap-y-3">
             {stats.map((s) => (
               <div key={s.label}>
-                <dd className="font-display text-2xl font-bold text-ink">{s.value}</dd>
+                <dd className="font-tech text-2xl font-bold text-ink">{s.value}</dd>
                 <dt className="text-xs text-ink-3">{s.label}</dt>
               </div>
             ))}
             {fromInr != null && (
               <div>
-                <dd className="text-2xl"><span className="font-display font-bold text-ink [&_span]:font-bold"><FromPrice inr={fromInr} /></span></dd>
+                <dd className="text-2xl"><span className="font-tech font-bold text-ink [&_span]:font-bold"><FromPrice inr={fromInr} /></span></dd>
                 <dt className="text-xs text-ink-3">Starting price</dt>
               </div>
             )}

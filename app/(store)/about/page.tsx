@@ -26,7 +26,7 @@ export default async function AboutPage() {
               { v: "Mon–Sat", l: "9am – 7pm IST support" },
             ].map((s) => (
               <div key={s.l}>
-                <dd className="font-display text-2xl font-bold">{s.v}</dd>
+                <dd className="font-tech text-2xl font-bold">{s.v}</dd>
                 <dt className="text-sm text-ink-3">{s.l}</dt>
               </div>
             ))}

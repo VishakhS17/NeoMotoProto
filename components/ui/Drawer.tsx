@@ -70,7 +70,7 @@ export function Drawer({
         )}
       >
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-line px-4">
-          <div className="font-display text-lg font-semibold">{title}</div>
+          <div className="font-tech text-lg font-semibold">{title}</div>
           <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-md hover:bg-sunken">
             <X className="size-5" />
           </button>

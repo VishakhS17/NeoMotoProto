@@ -45,7 +45,7 @@ export function WholesaleLanding({ items, minOrderInr }: { items: ProgrammeItem[
         <div className="relative grid gap-6 p-5 pt-6 sm:p-8 md:grid-cols-[1.3fr_1fr] lg:p-12">
           <div>
             <p className="eyebrow">Neomoto Trade</p>
-            <h1 className="mt-2 font-display text-[2rem] font-bold leading-[1.05] tracking-tight sm:text-[2.5rem] lg:text-[3.25rem]">
+            <h1 className="mt-2 font-tech text-[2rem] font-bold leading-[1.05] tracking-tight sm:text-[2.5rem] lg:text-[3.25rem]">
               Wholesale for workshops, <span className="text-brand">dealers and builders</span>
             </h1>
             <p className="mt-3 max-w-xl text-ink-2">
@@ -64,7 +64,7 @@ export function WholesaleLanding({ items, minOrderInr }: { items: ProgrammeItem[
               { v: "1 day", l: "application review" },
             ].map((s) => (
               <div key={s.l}>
-                <dd className="font-display text-2xl font-bold md:text-[1.75rem]">{s.v}</dd>
+                <dd className="font-tech text-2xl font-bold md:text-[1.75rem]">{s.v}</dd>
                 <dt className="text-xs text-ink-3">{s.l}</dt>
               </div>
             ))}
@@ -85,7 +85,7 @@ export function WholesaleLanding({ items, minOrderInr }: { items: ProgrammeItem[
             { icon: ReceiptText, t: "B2B GST invoice", b: "Billed to your business with your GSTIN for input tax credit." },
           ].map((s, i) => (
             <li key={s.t} className="relative rounded-lg border border-line bg-surface p-5">
-              <span className="nums absolute right-4 top-4 font-display text-3xl font-bold text-line-strong">{i + 1}</span>
+              <span className="nums absolute right-4 top-4 font-tech text-3xl font-bold text-line-strong">{i + 1}</span>
               <s.icon className="size-6 text-brand" aria-hidden />
               <h3 className="mt-3 font-sans text-base font-semibold">{s.t}</h3>
               <p className="mt-1 text-sm text-ink-2">{s.b}</p>
@@ -322,7 +322,7 @@ function TradeStatus() {
       <div className={cn("flex items-start gap-3 rounded-lg p-4", pending ? "bg-warning-tint" : "bg-success-tint")}>
         {pending ? <Clock className="mt-0.5 size-6 shrink-0 text-warning" /> : <BadgeCheck className="mt-0.5 size-6 shrink-0 text-success" />}
         <div className="min-w-0">
-          <p className="font-display text-lg font-bold">{pending ? "Application under review" : "Trade account active"}</p>
+          <p className="font-tech text-lg font-bold">{pending ? "Application under review" : "Trade account active"}</p>
           <p className="text-sm text-ink-2">
             {pending
               ? `Our trade desk is checking the GSTIN. Demo: approves automatically in ${Number.isFinite(left) ? left : 0}s, or approve it from the admin's trade approvals.`

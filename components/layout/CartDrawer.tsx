@@ -8,6 +8,7 @@ import { useCart } from "@/components/cart/useCart";
 import { CartLineItem } from "@/components/cart/CartLineItem";
 import { CouponBox } from "@/components/cart/CouponBox";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { MoneyText } from "@/components/ui/Price";
 
 export function FreeShippingBar({ subtotal, threshold }: { subtotal: number; threshold: number }) {
   const { format } = useCurrency();
@@ -48,7 +49,7 @@ export function CartDrawer({ freeShippingInr }: { freeShippingInr: number }) {
               )}
               <div className="flex items-baseline justify-between">
                 <span className="text-ink-2">Subtotal</span>
-                <span className="font-display text-xl font-bold" data-testid="drawer-subtotal">{format(subtotal - discount)}</span>
+                <span className="font-tech text-xl font-bold" data-testid="drawer-subtotal"><MoneyText value={format(subtotal - discount)} /></span>
               </div>
             </div>
             <p className="text-xs text-ink-3">Inclusive of GST. Shipping is calculated at checkout.</p>

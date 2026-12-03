@@ -21,6 +21,14 @@ const sizes: Record<Size, string> = {
   lg: "h-13 px-7 text-base",
   icon: "size-10",
 };
+/* Solid and outlined buttons speak in the tech face: Orbitron 600 caps, 0.75–0.875rem (never under 12px). */
+const techSizes: Record<Size, string> = {
+  sm: "h-9 px-3.5 text-[0.75rem]",
+  md: "h-11 px-5 text-[0.8125rem]",
+  lg: "h-13 px-7 text-[0.875rem]",
+  icon: "size-10",
+};
+const TECH: Variant[] = ["primary", "secondary", "whatsapp", "danger"];
 
 export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;
@@ -31,7 +39,8 @@ export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
-  return cn(base, variants[variant], variant === "link" ? "h-auto" : sizes[size], className);
+  const tech = TECH.includes(variant);
+  return cn(base, variants[variant], variant === "link" ? "h-auto" : (tech ? techSizes : sizes)[size], tech && "label-tech", className);
 }
 
 export function Button({ variant = "primary", size = "md", loading, href, external, className, children, ...rest }: ButtonProps) {

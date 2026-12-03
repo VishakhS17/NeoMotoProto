@@ -49,7 +49,7 @@ export function InvoiceView({ o, store, back, banner }: { o: Order; store: Store
       </div>
 
       {banner && <div className="mx-auto mb-4 max-w-[210mm] px-4 print:hidden">{banner}</div>}
-      <article className="mx-auto max-w-[210mm] bg-white p-6 text-[12px] leading-snug text-ink shadow-pop print:max-w-none print:p-0 print:shadow-none md:p-10" data-testid="invoice">
+      <article className="doc-print mx-auto max-w-[210mm] bg-white p-6 text-[12px] leading-snug text-ink shadow-pop print:max-w-none print:p-0 print:shadow-none md:p-10" data-testid="invoice">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-ink pb-4">
           <div>
             <Logo className="text-[1.6rem]" />
@@ -59,7 +59,7 @@ export function InvoiceView({ o, store, back, banner }: { o: Order; store: Store
             <p className="text-ink-2">{store.email} · {store.supportPhone}</p>
           </div>
           <div className="text-right">
-            <p className="font-display text-xl font-bold">{hide ? "Gift receipt" : exp ? "Export invoice" : o.trade ? "Tax invoice · B2B" : "Tax invoice"}</p>
+            <p className="font-sans text-xl font-bold">{hide ? "Gift receipt" : exp ? "Export invoice" : o.trade ? "Tax invoice · B2B" : "Tax invoice"}</p>
             <p className="text-ink-3">Original for recipient{o.trade && !hide ? " · Reverse charge: No" : ""}</p>
             <dl className="nums mt-2 grid grid-cols-[auto_auto] justify-end gap-x-3 gap-y-0.5 text-left">
               <dt className="text-ink-3">Invoice no.</dt><dd className="font-semibold">{invNo}</dd>

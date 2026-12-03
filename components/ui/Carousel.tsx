@@ -35,7 +35,7 @@ export function Carousel({
             >
               <span className="eyebrow">{seeAll.label ?? "Keep browsing"}</span>
               <span>
-                <span className="nums block font-display text-3xl font-bold text-ink">See all {seeAll.count}</span>
+                <span className="nums block font-tech text-3xl font-bold text-ink">See all {seeAll.count}</span>
                 <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
                   View collection <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </span>

@@ -6,6 +6,7 @@ import { useShop } from "@/components/providers/ShopProvider";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import { cn } from "@/lib/format";
 import type { PricedLine } from "@/lib/pricing";
+import { MoneyText } from "@/components/ui/Price";
 
 /** One cart line: quantity (capped), remove, stock warnings and the flash-sale cap message (C1). */
 export function CartLineItem({ line: l, onNavigate, size = "sm" }: { line: PricedLine; onNavigate?: () => void; size?: "sm" | "lg" }) {
@@ -21,7 +22,7 @@ export function CartLineItem({ line: l, onNavigate, size = "sm" }: { line: Price
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="eyebrow !text-[0.6875rem] !text-ink-3">{l.brandName}</p>
+            <p className="eyebrow !tracking-[0.12em] !text-ink-3">{l.brandName}</p>
             <Link href={`/products/${l.slug}`} onClick={onNavigate} className={cn("line-clamp-2 font-semibold leading-snug hover:text-brand", big ? "text-[0.9375rem]" : "text-sm")}>{l.name}</Link>
             {l.variantLabel && <p className="text-xs text-ink-3">{l.variantLabel}</p>}
             {big && (
@@ -35,7 +36,7 @@ export function CartLineItem({ line: l, onNavigate, size = "sm" }: { line: Price
               </p>
             )}
           </div>
-          {big && <span className="nums shrink-0 font-display text-lg font-semibold">{format(l.amount)}</span>}
+          {big && <span className="nums shrink-0 font-tech text-lg font-semibold"><MoneyText value={format(l.amount)} /></span>}
         </div>
 
         {l.flash && (

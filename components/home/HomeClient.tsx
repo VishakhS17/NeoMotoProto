@@ -162,7 +162,7 @@ export function CrewSignup() {
   if (done)
     return (
       <div className="rounded-lg border border-white/15 bg-white/5 p-5">
-        <p className="flex items-center gap-2 font-display text-lg font-semibold"><CheckCircle2 className="size-5 text-brand-signal" /> Welcome aboard.</p>
+        <p className="flex items-center gap-2 font-tech text-lg font-semibold"><CheckCircle2 className="size-5 text-brand-signal" /> Welcome aboard.</p>
         <p className="mt-1.5 text-sm text-white/75">
           Launch alerts and build stories will reach <span className="font-semibold text-white">{email}</span>. No spam, unsubscribe any time.
         </p>

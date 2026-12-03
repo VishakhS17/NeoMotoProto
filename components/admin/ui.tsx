@@ -60,7 +60,7 @@ export function Stat({ label, value, delta, hint, tone }: { label: string; value
   return (
     <div className="rounded-lg border border-line bg-surface p-4">
       <p className="text-xs font-semibold text-ink-3">{label}</p>
-      <p className={cn("nums mt-1 font-display text-[1.625rem] font-bold leading-tight", tone === "warn" && "text-warning")}>{value}</p>
+      <p className={cn("nums mt-1 font-tech text-[1.625rem] font-bold leading-tight", tone === "warn" && "text-warning")}>{value}</p>
       <p className="nums mt-0.5 text-xs text-ink-3">
         {delta != null && <span className={cn("mr-1 font-semibold", delta >= 0 ? "text-success" : "text-danger")}>{delta >= 0 ? "▲" : "▼"} {Math.abs(delta)}%</span>}
         {hint}

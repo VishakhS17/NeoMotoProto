@@ -205,7 +205,7 @@ export function HomepageAdmin({ home }: { home: AdminData["homepage"] }) {
             <div className="clip-slash relative mt-4 overflow-hidden rounded-lg border border-line bg-paper p-6" aria-label="Hero preview">
               <div aria-hidden className="absolute right-[28%] top-0 h-full w-2 -skew-x-[12deg] bg-brand-signal" />
               <p className="eyebrow">{hero.tag}</p>
-              <p className="mt-1 max-w-md font-display text-3xl font-bold leading-tight">{hero.title}</p>
+              <p className="mt-1 max-w-md font-tech text-3xl font-bold leading-tight">{hero.title}</p>
               <p className="mt-2 max-w-md text-sm text-ink-2">{hero.subtitle}</p>
               <span className="mt-4 inline-flex h-9 items-center rounded-md bg-brand px-4 text-sm font-semibold text-white">{hero.cta}</span>
             </div>

@@ -12,6 +12,7 @@ import { emiPerMonth } from "@/lib/format";
 import { CartLineItem } from "./CartLineItem";
 import { CouponBox } from "./CouponBox";
 import { useCart } from "./useCart";
+import { MoneyText } from "@/components/ui/Price";
 
 /** C1 full cart page. */
 export function CartPage() {
@@ -80,7 +81,7 @@ export function CartPage() {
               </div>
               <div className="flex items-baseline justify-between border-t border-line pt-3">
                 <dt className="font-semibold">Estimated total</dt>
-                <dd className="font-display text-2xl font-bold" data-testid="cart-total">{format(net + (free ? 0 : config.shipping.flatBelowInr))}</dd>
+                <dd className="font-tech text-2xl font-bold" data-testid="cart-total"><MoneyText value={format(net + (free ? 0 : config.shipping.flatBelowInr))} /></dd>
               </div>
             </dl>
             <p className="mt-1 text-xs text-ink-3">Prices include GST. Couriers, COD and the GST invoice are finalised at checkout.</p>

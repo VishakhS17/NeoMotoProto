@@ -71,7 +71,7 @@ export function Reviews({ slug, productName, reviews }: { slug: string; productN
         <div className="grid gap-5 lg:grid-cols-[17rem_1fr] lg:gap-8">
           <div className="nums h-fit rounded-lg border border-line bg-surface p-5">
             <p className="flex items-end gap-2">
-              <span className="font-display text-[3rem] font-bold leading-none">{avg.toFixed(1)}</span>
+              <span className="font-tech text-[3rem] font-bold leading-none">{avg.toFixed(1)}</span>
               <span className="pb-1.5 text-sm text-ink-3">out of 5</span>
             </p>
             <div className="mt-2"><Stars n={avg} /></div>

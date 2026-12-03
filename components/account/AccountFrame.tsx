@@ -32,7 +32,7 @@ export function AccountFrame({ title, children, requireAuth = true }: { title: s
         <nav aria-label="Account" className="-mx-4 overflow-x-auto px-4 no-scrollbar lg:mx-0 lg:overflow-visible lg:px-0">
           {hydrated && account && (
             <div className="mb-4 hidden items-center gap-3 lg:flex">
-              <span className="grid size-11 place-items-center rounded-full bg-brand font-display text-base font-bold text-white">{account.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+              <span className="grid size-11 place-items-center rounded-full bg-brand font-tech text-base font-bold text-white">{account.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
               <span className="min-w-0 text-sm"><b className="block truncate">{account.name}</b><span className="block truncate text-ink-3">{account.email ?? account.phone}</span></span>
             </div>
           )}

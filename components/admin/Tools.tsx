@@ -362,9 +362,9 @@ export function ImportWizard({ sample }: { sample: AdminData["importSample"] }) 
           {progress >= 100 && (
             <div className="mt-4" data-testid="import-done">
               <ul className="nums grid grid-cols-3 gap-4 text-sm">
-                <li className="rounded-md border border-line p-3"><b className="block font-display text-2xl">{Math.max(0, good - 1)}</b>new products</li>
-                <li className="rounded-md border border-line p-3"><b className="block font-display text-2xl">{good > 0 ? 1 : 0}</b>updated (SKU already existed)</li>
-                <li className="rounded-md border border-line p-3"><b className="block font-display text-2xl">{bad.length}</b>skipped with errors</li>
+                <li className="rounded-md border border-line p-3"><b className="block font-tech text-2xl">{Math.max(0, good - 1)}</b>new products</li>
+                <li className="rounded-md border border-line p-3"><b className="block font-tech text-2xl">{good > 0 ? 1 : 0}</b>updated (SKU already existed)</li>
+                <li className="rounded-md border border-line p-3"><b className="block font-tech text-2xl">{bad.length}</b>skipped with errors</li>
               </ul>
               <div className="mt-4 flex gap-2">
                 <Button variant="secondary" onClick={() => { setFile(null); setStep(0); }}>Import another file</Button>

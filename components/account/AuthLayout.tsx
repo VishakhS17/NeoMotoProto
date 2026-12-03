@@ -8,7 +8,7 @@ export function AuthLayout({ title, intro, children }: { title: string; intro: R
       <div className="order-2 lg:order-1">
         <div className="clip-slash hidden h-full rounded-xl bg-ink p-10 text-white lg:flex lg:flex-col">
           <p className="eyebrow !text-brand-signal">Neomoto account</p>
-          <p className="mt-3 font-display text-3xl font-bold leading-tight">Your garage of parts,<br /><span className="text-brand-signal">orders and invoices.</span></p>
+          <p className="mt-3 font-tech text-3xl font-bold leading-tight">Your garage of parts,<br /><span className="text-brand-signal">orders and invoices.</span></p>
           <ul className="mt-8 space-y-4 text-white/85">
             <li className="flex gap-3"><PackageSearch className="size-5 shrink-0 text-brand-signal" /> Track every order and download GST invoices</li>
             <li className="flex gap-3"><Truck className="size-5 shrink-0 text-brand-signal" /> Saved addresses for one-tap checkout</li>

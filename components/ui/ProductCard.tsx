@@ -76,7 +76,7 @@ export function ProductCard({
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 md:p-3.5">
-        {p.brandName && <p className="eyebrow !text-[0.6875rem] !text-ink-3">{p.brandName}</p>}
+        {p.brandName && <p className="eyebrow !tracking-[0.12em] !text-ink-3">{p.brandName}</p>}
         <h3 className="line-clamp-2 min-h-[2.5em] font-sans text-sm font-semibold leading-[1.25] text-ink md:text-[0.9375rem]">
           <Link href={href} className="hover:text-brand">{p.name}</Link>
         </h3>

@@ -39,7 +39,7 @@ export function OtpPanel({ email, purpose, onVerified, onBack }: { email: string
       {otp && (
         <div className="mt-3 flex items-center justify-between gap-3 rounded-md border border-dashed border-info/40 bg-info-tint/60 px-3 py-2.5 text-sm" data-testid="otp-demo">
           <span className="flex items-center gap-2 text-info"><MailCheck className="size-4" /> Demo inbox: your code is</span>
-          <span className="nums font-display text-lg font-bold tracking-[0.2em] text-ink" data-testid="otp-code">{otp.code}</span>
+          <span className="nums font-tech text-lg font-bold tracking-[0.2em] text-ink" data-testid="otp-code">{otp.code}</span>
         </div>
       )}
       <form onSubmit={submit} className="mt-4">
@@ -58,7 +58,7 @@ export function OtpPanel({ email, purpose, onVerified, onBack }: { email: string
           autoComplete="one-time-code"
           aria-invalid={!!err}
           aria-describedby="otp-msg"
-          className={cn("nums h-13 w-full rounded-md border bg-surface px-4 text-center font-display text-2xl tracking-[0.5em]", err ? "border-danger" : "border-line-strong")}
+          className={cn("nums h-13 w-full rounded-md border bg-surface px-4 text-center font-tech text-2xl tracking-[0.5em]", err ? "border-danger" : "border-line-strong")}
           placeholder="••••••"
         />
         <div id="otp-msg" aria-live="polite" className="mt-1.5 min-h-5 text-xs">

@@ -24,7 +24,7 @@ export default async function BrandsIndex() {
                   <Image src={b.heroImage} alt="" fill sizes="112px" className="object-contain p-2 mix-blend-multiply" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-display text-xl font-bold">{b.name}</span>
+                  <span className="block font-tech text-xl font-bold">{b.name}</span>
                   <span className="mt-1 block text-sm text-ink-2">{b.tagline}</span>
                   <span className="nums mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand">
                     {n} {n === 1 ? "product" : "products"} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />

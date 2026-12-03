@@ -24,7 +24,7 @@ export function SectionHeader({
     <div className={cn("mb-5 flex items-end justify-between gap-4 md:mb-7", className)}>
       <div className="min-w-0">
         {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
-        <h2 className="flex items-center gap-3 text-2xl font-bold text-ink md:text-[1.875rem]">
+        <h2 className="display flex items-center gap-3 text-[1.25rem] text-ink sm:text-[1.5rem] md:text-[1.9rem]">
           <span aria-hidden className="inline-block h-6 w-2.5 -skew-x-[12deg] rounded-[1px] bg-brand-signal md:h-7" />
           {title}
         </h2>

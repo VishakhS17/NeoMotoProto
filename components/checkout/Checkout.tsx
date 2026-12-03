@@ -25,6 +25,7 @@ import type { Address } from "@/lib/types";
 import { AddressForm, emptyAddress, validateAddress, type AddressDraft } from "./AddressForm";
 import { GstBreakdown } from "./GstBreakdown";
 import { PaymentOptions } from "./PaymentOptions";
+import { MoneyText } from "@/components/ui/Price";
 
 /** C2 checkout: contact, address (+gift), delivery, payment. Guest or signed in. */
 export function Checkout() {
@@ -258,7 +259,7 @@ function CheckoutFlow({ account, saved, onPlaced }: { account: Account | null; s
       <div className="mb-4 rounded-lg border border-line bg-surface lg:hidden">
         <button type="button" onClick={() => setSummaryOpen((v) => !v)} aria-expanded={summaryOpen} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-sm font-semibold">
           <span className="inline-flex items-center gap-1.5 text-brand">{summaryOpen ? "Hide" : "Show"} order summary <ChevronDown className={cn("size-4 transition-transform", summaryOpen && "rotate-180")} /></span>
-          <span className="nums font-display text-lg">{fmt(totals.total)}</span>
+          <span className="nums font-tech text-lg"><MoneyText value={fmt(totals.total)} /></span>
         </button>
         {summaryOpen && <div className="border-t border-line p-4">{summary}</div>}
       </div>
@@ -357,7 +358,7 @@ function CheckoutFlow({ account, saved, onPlaced }: { account: Account | null; s
                     <p className="flex items-center gap-2 font-semibold"><Globe2 className="size-4 text-brand" /> Tracked international delivery to {ctry.name}</p>
                     <p className="mt-0.5 text-ink-3">{zone?.name} · {zone?.etaDays} business days · {(cart.weightGrams / 1000).toFixed(1)} kg</p>
                   </div>
-                  <p className="nums shrink-0 font-display text-lg font-bold">{fmt(shippingInr)}</p>
+                  <p className="nums shrink-0 font-tech text-lg font-bold"><MoneyText value={fmt(shippingInr)} /></p>
                 </div>
                 <p className="mt-3 rounded-md border border-warning/30 bg-warning-tint px-3 py-2.5 text-ink" data-testid="duties-notice">
                   <b>Import duties are paid by you on delivery.</b> {config.dutiesNotice.replace(/^International orders ship DDU: the buyer pays any import duties and taxes on delivery\. /, "")}
@@ -541,7 +542,7 @@ function Summary({
         {totals.giftWrap > 0 && <div className="flex justify-between"><dt className="text-ink-2">Gift wrap</dt><dd>{fmt(totals.giftWrap)}</dd></div>}
         <div className="flex items-baseline justify-between border-t border-line pt-3">
           <dt className="font-semibold">Total</dt>
-          <dd className="font-display text-2xl font-bold" data-testid="summary-total">{fmt(totals.total)}</dd>
+          <dd className="font-tech text-2xl font-bold" data-testid="summary-total"><MoneyText value={fmt(totals.total)} /></dd>
         </div>
         {emiLine && <div className="flex justify-between text-xs text-ink-2"><dt>EMI</dt><dd>{emiLine}</dd></div>}
       </dl>

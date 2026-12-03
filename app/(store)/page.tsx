@@ -66,18 +66,18 @@ export default async function Home() {
     <>
       {/* ---------- Hero ---------- */}
       <section className={cn(wrap, "pt-4 md:pt-6")}>
-        <div className="grid gap-3 lg:grid-cols-[1.75fr_1fr] lg:gap-4">
+        <div className="grid gap-3 lg:gap-4">
           <div className="clip-slash relative overflow-hidden rounded-xl border border-line bg-surface">
             <div aria-hidden className="absolute -right-24 top-0 hidden h-full w-[46%] -skew-x-[12deg] bg-sunken md:block" />
             <div aria-hidden className="absolute right-[38%] top-0 hidden h-full w-3 -skew-x-[12deg] bg-brand-signal md:block" />
-            <div className="relative grid md:grid-cols-[1.1fr_1fr]">
+            <div className="relative grid lg:grid-cols-[1.2fr_1fr]">
               <div className="flex flex-col justify-center p-6 pb-2 sm:p-8 md:py-12 lg:p-12">
                 <p className="inline-flex items-center gap-2 self-start rounded-sm border border-brand/25 bg-brand-tint px-2.5 py-1 eyebrow !text-brand-strong">
                   <span aria-hidden className="inline-block h-3 w-1 -skew-x-[12deg] bg-brand-signal" />
                   New launch · Neo Performance suspension
                 </p>
-                <h1 className="mt-4 font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight text-ink sm:text-[2.75rem] lg:text-[3.5rem]">
-                  Tuned for<br /><span className="text-brand">Indian roads.</span>
+                <h1 className="display mt-4 text-[1.6rem] text-ink sm:text-[2.2rem] md:text-[2.6rem] lg:text-[2.35rem] xl:text-[3rem] min-[1400px]:text-[3.6rem]">
+                  <span className="block">Tuned for</span><span className="block text-brand">Indian roads.</span>
                 </h1>
                 <p className="mt-4 max-w-md text-[1.0625rem] text-ink-2">
                   Fully adjustable rear suspension for the Super Meteor 650 and Shotgun 650. Sharper cornering, a calmer highway ride, engineered in Bengaluru.
@@ -101,12 +101,12 @@ export default async function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-4">
+          <div className="grid grid-cols-2 gap-3 lg:gap-4">
             {[
               { p: exhaust, eyebrow: "Made in India", title: "Neo MX exhaust", line: "Full aluminium. Dual dB killer.", href: "/collections/exhaust" },
               { p: intercom, eyebrow: "Asmax", title: "Talk while you tour", line: "Bluetooth 5.3 intercoms, IPX7.", href: "/brands/asmax" },
             ].map((t) => (
-              <Link key={t.title} href={t.href} className="group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong sm:p-5 lg:min-h-0">
+              <Link key={t.title} href={t.href} className="group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong sm:p-5 lg:min-h-[200px] lg:p-6">
                 <div className="relative z-10 lg:max-w-[55%]">
                   <p className="eyebrow">{t.eyebrow}</p>
                   <h2 className="mt-1 text-lg font-bold leading-tight md:text-xl">{t.title}</h2>
@@ -143,7 +143,7 @@ export default async function Home() {
                       <Image src={c.heroImage} unoptimized={c.heroImage.endsWith(".svg")} alt="" fill sizes="144px" className={cn("transition-transform duration-300 group-hover:scale-105", c.heroImage.endsWith(".svg") ? "object-cover" : "object-contain p-4 mix-blend-multiply md:p-5")} />
                     </span>
                   </span>
-                  <span className="mt-2.5 font-display text-sm font-semibold leading-tight text-ink group-hover:text-brand md:mt-3 md:text-base">{c.name}</span>
+                  <span className="mt-2.5 font-tech text-sm font-semibold leading-tight text-ink group-hover:text-brand md:mt-3 md:text-base">{c.name}</span>
                   <span className="nums mt-0.5 text-xs font-semibold text-ink-3 md:text-sm">{n} {n === 1 ? "part" : "parts"}</span>
                 </Link>
               </li>
@@ -168,7 +168,7 @@ export default async function Home() {
         <div className={cn(wrap, "relative grid gap-10 py-14 md:py-20 lg:grid-cols-[1fr_1.4fr] lg:items-center")}>
           <div className="lg:pl-40">
             <p className="eyebrow !text-brand-signal">Top brands</p>
-            <h2 id="h-world" className="mt-2 font-display text-[2rem] font-bold leading-[1.05] md:text-[2.75rem]">
+            <h2 id="h-world" className="display mt-3 text-[1.5rem] md:text-[1.9rem]">
               The <span className="text-brand-signal">NeoMoto</span> World
             </h2>
             <p className="mt-4 max-w-md text-white/75">
@@ -188,7 +188,7 @@ export default async function Home() {
                       <Image src={b.heroImage} alt="" fill sizes="80px" className="object-contain p-1.5" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block font-display text-base font-bold md:text-xl">{b.name}</span>
+                      <span className="block font-tech text-base font-bold md:text-xl">{b.name}</span>
                       <span className="mt-0.5 hidden text-xs text-white/60 sm:line-clamp-2 md:text-sm">{b.tagline}</span>
                       <span className="nums mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#f47a3f]">
                         {n} {n === 1 ? "product" : "products"} <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -203,7 +203,7 @@ export default async function Home() {
             {stats.map((st) => (
               <div key={st.label} className="min-w-0">
                 <dt className="sr-only">{st.label}</dt>
-                <dd className="font-display text-[2rem] font-bold leading-none text-white md:text-[2.5rem]">{st.value}</dd>
+                <dd className="display text-[1.75rem] leading-none text-white md:text-[2.25rem]">{st.value}</dd>
                 <dd className="mt-2 text-sm text-white/65">{st.label}</dd>
               </div>
             ))}
@@ -224,7 +224,7 @@ export default async function Home() {
           <div className="grid gap-3 md:gap-5 lg:grid-cols-[17rem_1fr]">
           <div className="nums rounded-lg border border-line bg-surface p-5 md:p-6">
             <p className="flex items-end gap-2">
-              <span className="font-display text-[3.25rem] font-bold leading-none text-ink">{avgRating.toFixed(1)}</span>
+              <span className="font-tech text-[3.25rem] font-bold leading-none text-ink">{avgRating.toFixed(1)}</span>
               <span className="pb-1.5 text-sm text-ink-3">out of 5</span>
             </p>
             <span className="mt-2 flex" aria-hidden>{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-4 fill-brand-signal text-brand-signal" />)}</span>
@@ -277,7 +277,7 @@ export default async function Home() {
                   <Image src={pr.image} alt="" fill sizes="(min-width:1280px) 16vw, (min-width:768px) 33vw, 50vw" className="object-contain p-5 mix-blend-multiply transition-transform duration-300 group-hover:scale-105" />
                 </div>
                 <figcaption className="p-3 md:p-3.5">
-                  <span className="flex items-center gap-1.5 font-display text-sm font-semibold text-ink"><span aria-hidden className="inline-block h-3 w-1 -skew-x-[12deg] bg-brand-signal" />{pr.bike}</span>
+                  <span className="flex items-center gap-1.5 font-tech text-sm font-semibold text-ink"><span aria-hidden className="inline-block h-3 w-1 -skew-x-[12deg] bg-brand-signal" />{pr.bike}</span>
                   <span className="mt-0.5 line-clamp-2 block text-xs text-ink-3">{pr.work}</span>
                 </figcaption>
                 <Badge tone="demo" className="absolute left-2 top-2">Placeholder</Badge>
@@ -297,7 +297,7 @@ export default async function Home() {
           <div className="relative grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:items-center">
             <div>
               <p className="eyebrow !text-brand-signal">Newsletter</p>
-              <h2 className="mt-2 font-display text-[1.875rem] font-bold leading-tight md:text-[2.5rem]">Join the Neomoto crew</h2>
+              <h2 className="display mt-3 text-[1.35rem] leading-[1.15] md:text-[1.9rem]">Join the Neomoto crew</h2>
               <p className="mt-3 max-w-md text-white/75">New launches before anyone else, build stories from the workshop and rider-only offers. One email a fortnight, at most.</p>
             </div>
             <div className="lg:pr-40">

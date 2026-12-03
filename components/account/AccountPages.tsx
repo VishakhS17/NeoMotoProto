@@ -54,7 +54,7 @@ function Overview({ account: a, notice }: { account: Account; notice?: string })
         ].map(({ href, icon: I, n, label }) => (
           <Link key={href} href={href} className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-pop">
             <span className="grid size-10 place-items-center rounded-md bg-brand-tint text-brand"><I className="size-5" /></span>
-            <span><span className="nums block font-display text-2xl font-bold leading-none">{n}</span><span className="text-sm text-ink-2">{label}</span></span>
+            <span><span className="nums block font-tech text-2xl font-bold leading-none">{n}</span><span className="text-sm text-ink-2">{label}</span></span>
           </Link>
         ))}
       </div>

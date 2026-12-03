@@ -39,7 +39,7 @@ export function Modal({
       >
         {(title || dismissable) && (
           <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-5 py-3.5">
-            <div className="font-display text-lg font-semibold">{title}</div>
+            <div className="font-tech text-lg font-semibold">{title}</div>
             {dismissable && (
               <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-md hover:bg-sunken">
                 <X className="size-5" />
