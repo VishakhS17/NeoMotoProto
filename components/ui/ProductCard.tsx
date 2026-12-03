@@ -6,11 +6,12 @@ import type { Product } from "@/lib/types";
 import { cn } from "@/lib/format";
 import { Badge } from "./Badge";
 import { Price } from "./Price";
+import { Brackets } from "./Brackets";
 
 export type ProductCardData = Pick<
   Product,
   "slug" | "name" | "brand" | "price" | "salePrice" | "images" | "ribbon" | "stock" | "rating" | "reviews" | "isPlaceholder" | "variants"
-> & { brandName?: string };
+> & { brandName?: string; partCode?: string };
 
 export function ProductCard({
   product,
@@ -35,7 +36,7 @@ export function ProductCard({
   const low = !out && p.stock <= 3;
   const ribbon = out ? null : p.ribbon;
   return (
-    <article className={cn("group relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface transition-[box-shadow,border-color,translate] duration-150 ease-brand hover:-translate-y-1 hover:border-line-strong hover:shadow-pop", className)}>
+    <article className={cn("group relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface transition-[box-shadow,border-color,translate] duration-150 ease-brand hover:-translate-y-1 hover:border-brand-signal/60 hover:shadow-glow", className)}>
       <div className="relative aspect-square overflow-hidden border-b border-line bg-surface">
         <Link href={href} aria-label={p.name} className="absolute inset-0">
           <Image
@@ -48,7 +49,13 @@ export function ProductCard({
             className={cn("object-contain p-3 mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.04]", out && "opacity-60")}
           />
         </Link>
-        <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
+        <Brackets mode="hover" />
+        {p.partCode && (
+          <span className="tech pointer-events-none absolute right-2 top-2 text-[0.75rem] font-semibold uppercase leading-none tracking-[0.06em] text-ink-3 transition-colors group-hover:text-brand" data-testid="part-code">
+            {p.partCode}
+          </span>
+        )}
+        <div className={cn("pointer-events-none absolute left-2 flex flex-col items-start gap-1", p.partCode ? "top-7 sm:top-2" : "top-2")}>
           {out && <Badge tone="stock-out">Sold out</Badge>}
           {ribbon === "Best Seller" && <Badge tone="bestseller">Best seller</Badge>}
           {(ribbon === "New Arrival" || ribbon === "New") && <Badge tone="new">New</Badge>}
@@ -60,7 +67,7 @@ export function ProductCard({
             onClick={onToggleWishlist}
             aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
             aria-pressed={wishlisted}
-            className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-surface/90 text-ink shadow-sm backdrop-blur transition hover:text-brand"
+            className="absolute bottom-2 right-2 z-[3] grid size-9 place-items-center rounded-full bg-surface/90 text-ink shadow-sm backdrop-blur transition hover:text-brand"
           >
             <Heart className={cn("size-[18px]", wishlisted && "fill-brand-signal text-brand-signal")} />
           </button>
@@ -69,7 +76,7 @@ export function ProductCard({
           <button
             type="button"
             onClick={onQuickView}
-            className="absolute inset-x-2 bottom-2 hidden h-9 items-center justify-center gap-1.5 rounded-md bg-surface/95 text-sm font-semibold text-ink opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:flex"
+            className="absolute bottom-2 left-2 right-[3.25rem] z-[3] hidden h-9 items-center justify-center gap-1.5 rounded-md bg-surface/95 text-sm font-semibold text-ink opacity-0 shadow-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:flex"
           >
             <Eye className="size-4" /> Quick view
           </button>

@@ -39,6 +39,8 @@
 
   --shadow-pop: 0 12px 32px -12px rgb(26 24 20 / 0.18);
   --shadow-sheet: 0 24px 64px -16px rgb(26 24 20 / 0.28);
+  /* HUD glow: primary button and card hover only. */
+  --shadow-glow: 0 8px 24px -8px rgb(226 81 14 / 0.55);
 
   --ease-brand: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -72,11 +74,14 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4 {
-  font-family: var(--font-tech);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
+/* In the base layer so utilities (font-sans on product names, display) always win. */
+@layer base {
+  h1, h2, h3, h4 {
+    font-family: var(--font-tech);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
 }
 
 :focus-visible {
@@ -171,4 +176,149 @@ h1, h2, h3, h4 {
 .doc-print, .doc-print :is(h1, h2, h3, h4, .font-tech, .tech, .eyebrow) {
   font-family: var(--font-sans);
   letter-spacing: normal;
+}
+
+/* =====================================================================================
+   HUD layer (d6 edge pass, DESIGN.md §1). Small, deliberate, never everywhere.
+   ===================================================================================== */
+
+/* 1. Tech grid: 1px lines on a 32px grid that fade out toward the edges. Static. */
+@utility bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgb(26 24 20 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(26 24 20 / 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 100%);
+}
+@utility bg-tech-grid-dark {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 100%);
+}
+
+/* 3. Angled-cut buttons: 10px 45° cut bottom-right, drawn on pseudo-elements so the element
+   itself keeps an unclipped outline (focus ring) and box-shadow (glow). */
+.btn-cut {
+  --cut: 10px;
+  position: relative;
+  isolation: isolate;
+  border-radius: 0;
+  background: transparent;
+}
+.btn-cut::before,
+.btn-cut::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  transition: background-color 150ms var(--ease-brand);
+}
+.btn-cut::before {
+  inset: 0;
+  background: var(--btn-edge);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+.btn-cut::after {
+  inset: var(--btn-edge-w, 0px);
+  background: var(--btn-fill);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut) + 0.6px), calc(100% - var(--cut) + 0.6px) 100%, 0 100%);
+}
+.btn-primary { --btn-edge: var(--color-brand); --btn-fill: var(--color-brand); color: #fff; }
+.btn-primary:hover, .btn-primary:active { --btn-edge: var(--color-brand-strong); --btn-fill: var(--color-brand-strong); }
+.btn-primary:hover { box-shadow: var(--shadow-glow); }
+.btn-secondary { --btn-edge: rgb(26 24 20 / 0.8); --btn-fill: var(--color-surface); --btn-edge-w: 1px; color: var(--color-ink); }
+.btn-secondary:hover { --btn-fill: var(--color-ink); --btn-edge: var(--color-ink); color: #fff; }
+/* Outline on an ink panel (hero, /access): white edge, ink fill. */
+.btn-inverse { --btn-edge: rgb(255 255 255 / 0.85); --btn-fill: var(--color-ink); --btn-edge-w: 1px; color: #fff; }
+.btn-inverse:hover { --btn-fill: #fff; --btn-edge: #fff; color: var(--color-ink); }
+/* The ring sits outside the cut shape, so it is never clipped. */
+.btn-cut:focus-visible { outline: 2px solid var(--color-brand-signal); outline-offset: 3px; }
+
+/* 7. Spec rulers: a 1px rule with a tick every 8px, like a steel rule. */
+@utility rule-ticks {
+  border-bottom: 0;
+  background-image:
+    repeating-linear-gradient(to right, var(--color-line-strong) 0 1px, transparent 1px 8px),
+    linear-gradient(var(--color-line-strong), var(--color-line-strong));
+  background-size: 100% 4px, 100% 1px;
+  background-position: left bottom, left bottom;
+  background-repeat: no-repeat;
+}
+
+/* 6. Light streak: one 1px sweep when the hero enters view, then it stops. */
+.hud-streak {
+  position: absolute;
+  height: 1px;
+  width: 40%;
+  left: -40%;
+  background: linear-gradient(90deg, transparent, var(--color-brand-signal), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.hud-streak[data-run="1"] { animation: hud-streak 1.2s var(--ease-brand) 1 forwards; }
+@keyframes hud-streak {
+  0% { left: -40%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+/* 2. Corner brackets (viewfinder). Hover mode slides them in from 6px outside. */
+.hud-brackets > i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--color-brand-signal);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition: transform 150ms var(--ease-brand), opacity 150ms var(--ease-brand);
+}
+.hud-brackets > i:nth-child(1) { top: var(--b-inset, 8px); left: var(--b-inset, 8px); border-top-width: 2px; border-left-width: 2px; --bx: -6px; --by: -6px; }
+.hud-brackets > i:nth-child(2) { top: var(--b-inset, 8px); right: var(--b-inset, 8px); border-top-width: 2px; border-right-width: 2px; --bx: 6px; --by: -6px; }
+.hud-brackets > i:nth-child(3) { bottom: var(--b-inset, 8px); left: var(--b-inset, 8px); border-bottom-width: 2px; border-left-width: 2px; --bx: -6px; --by: 6px; }
+.hud-brackets > i:nth-child(4) { bottom: var(--b-inset, 8px); right: var(--b-inset, 8px); border-bottom-width: 2px; border-right-width: 2px; --bx: 6px; --by: 6px; }
+.hud-brackets[data-mode="hover"] > i { opacity: 0; transform: translate(var(--bx), var(--by)); }
+.group:hover .hud-brackets[data-mode="hover"] > i,
+.group:focus-within .hud-brackets[data-mode="hover"] > i { opacity: 1; transform: none; }
+
+/* Collection bubble: dashed ring that turns only while hovered. */
+.hud-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1px dashed var(--color-brand-signal);
+  opacity: 0;
+  transition: opacity 150ms var(--ease-brand);
+  pointer-events: none;
+}
+.group:hover .hud-ring { opacity: 1; animation: hud-spin 8s linear infinite; }
+@keyframes hud-spin { to { transform: rotate(360deg); } }
+
+/* Letter-by-letter reveal (hero H1, once per session; armed by script only). */
+.hud-letters[data-armed="1"] .hud-ch { display: inline-block; opacity: 0; transform: translateY(12px); }
+.hud-letters[data-armed="1"][data-run="1"] .hud-ch {
+  animation: hud-rise 420ms var(--ease-brand) forwards;
+  animation-delay: calc(var(--i) * 25ms);
+}
+@keyframes hud-rise { to { opacity: 1; transform: none; } }
+
+/* /access caret blink (the one other allowed loop). */
+.hud-caret { animation: hud-blink 1.05s steps(1) infinite; }
+@keyframes hud-blink { 50% { opacity: 0; } }
+
+/* Reduced motion: every HUD animation shows its final state, nothing moves or loops. */
+@media (prefers-reduced-motion: reduce) {
+  .hud-streak { display: none; }
+  .group:hover .hud-ring { animation: none; }
+  .hud-letters .hud-ch { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .hud-caret { animation: none; }
+  .hud-brackets > i { transition: none; }
+}
+@media print {
+  .hud-streak, .hud-brackets, .hud-ring { display: none; }
 }

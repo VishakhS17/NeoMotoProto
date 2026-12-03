@@ -540,7 +540,8 @@ function Summary({
         </div>
         {totals.codFee > 0 && <div className="flex justify-between"><dt className="text-ink-2">COD fee</dt><dd>{fmt(totals.codFee)}</dd></div>}
         {totals.giftWrap > 0 && <div className="flex justify-between"><dt className="text-ink-2">Gift wrap</dt><dd>{fmt(totals.giftWrap)}</dd></div>}
-        <div className="flex items-baseline justify-between border-t border-line pt-3">
+        <div aria-hidden className="rule-ticks h-[5px]" />
+        <div className="flex items-baseline justify-between pt-1">
           <dt className="font-semibold">Total</dt>
           <dd className="font-tech text-2xl font-bold" data-testid="summary-total"><MoneyText value={fmt(totals.total)} /></dd>
         </div>

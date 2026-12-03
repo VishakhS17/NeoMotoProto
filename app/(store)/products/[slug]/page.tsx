@@ -21,6 +21,7 @@ import { ShopProductCard } from "@/components/shop/ShopProductCard";
 import { Gallery } from "@/components/product/Gallery";
 import { ProductBuyBox } from "@/components/product/ProductBuyBox";
 import { Reviews } from "@/components/product/Reviews";
+import { partCode } from "@/lib/format";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -54,7 +55,7 @@ export default async function ProductPage({ params }: Props) {
   const specs: [string, string][] = [
     ["Brand", brand?.name ?? p.brand],
     ["Category", collection?.name ?? p.collection],
-    ["Part code", p.id.toUpperCase()],
+    ["Part code", partCode(p.collection, p.id)],
     ...p.options.map((o) => [o.name, o.values.join(", ")] as [string, string]),
     ...(p.tags.length ? [["Fits / tags", p.tags.join(", ")] as [string, string]] : []),
     ["Shipping weight", `${(p.weightGrams / 1000).toFixed(2)} kg`],
@@ -110,6 +111,7 @@ export default async function ProductPage({ params }: Props) {
               isPlaceholder: p.isPlaceholder,
               images: p.images,
               brandName: brand?.name ?? p.brand,
+              partCode: partCode(p.collection, p.id),
               brandSlug: p.brand,
               collectionName: collection?.name ?? p.collection,
               reviewCount: p.reviews.length,
@@ -147,10 +149,10 @@ export default async function ProductPage({ params }: Props) {
             {
               label: "Specifications",
               content: (
-                <dl className="nums max-w-2xl divide-y divide-line border-y border-line text-sm">
+                <dl className="nums max-w-2xl border-t border-line-strong text-sm">
                   {specs.map(([k, v]) => (
-                    <div key={k} className="grid grid-cols-[9rem_1fr] gap-4 py-2.5 sm:grid-cols-[12rem_1fr]">
-                      <dt className="condensed font-semibold uppercase tracking-[0.06em] text-ink-3">{k}</dt>
+                    <div key={k} className="rule-ticks grid grid-cols-[9rem_1fr] gap-4 py-3 sm:grid-cols-[12rem_1fr]">
+                      <dt className="tech text-[0.75rem] font-semibold uppercase leading-5 tracking-[0.08em] text-ink-3">{k}</dt>
                       <dd className="text-ink">{v}</dd>
                     </div>
                   ))}

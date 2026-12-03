@@ -45,7 +45,8 @@ export function OrderTotals({ order: o }: { order: Order }) {
         <div className="flex justify-between"><dt className="text-ink-2">Shipping · {o.shipping.carrierName}</dt><dd>{t.shipping === 0 ? "Free" : money(o, t.shipping)}</dd></div>
         {t.codFee > 0 && <div className="flex justify-between"><dt className="text-ink-2">COD fee</dt><dd>{money(o, t.codFee)}</dd></div>}
         {t.giftWrap > 0 && <div className="flex justify-between"><dt className="text-ink-2">Gift wrap</dt><dd>{money(o, t.giftWrap)}</dd></div>}
-        <div className="flex items-baseline justify-between border-t border-line pt-2">
+        <div aria-hidden className="rule-ticks h-[5px]" />
+        <div className="flex items-baseline justify-between pt-1">
           <dt className="font-semibold">Total</dt>
           <dd className="font-tech text-xl font-bold"><MoneyText value={money(o, t.total)} /></dd>
         </div>

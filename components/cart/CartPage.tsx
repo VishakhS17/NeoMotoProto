@@ -79,7 +79,8 @@ export function CartPage() {
                 <dt className="text-ink-2">Shipping</dt>
                 <dd className={free ? "font-semibold text-success" : "text-ink-2"}>{free ? "Free standard" : `From ${format(config.shipping.flatBelowInr)}`}</dd>
               </div>
-              <div className="flex items-baseline justify-between border-t border-line pt-3">
+              <div aria-hidden className="rule-ticks h-[5px]" />
+              <div className="flex items-baseline justify-between pt-1">
                 <dt className="font-semibold">Estimated total</dt>
                 <dd className="font-tech text-2xl font-bold" data-testid="cart-total"><MoneyText value={format(net + (free ? 0 : config.shipping.flatBelowInr))} /></dd>
               </div>

@@ -1,13 +1,14 @@
 import { getBrands, getCollections, getProducts, getSettings } from "@/lib/data";
 import { DesignSystemDemo } from "./DesignSystemDemo";
 import type { MegaMenuData } from "@/components/ui/MegaMenu";
+import { partCode } from "@/lib/format";
 
 export const metadata = { title: "Design system" };
 
 export default async function DesignSystemPage() {
   const [products, collections, brands, settings] = await Promise.all([getProducts(), getCollections(), getBrands(), getSettings()]);
   const brandName = Object.fromEntries(brands.map((b) => [b.slug, b.name]));
-  const cards = products.map((p) => ({ ...p, brandName: brandName[p.brand] }));
+  const cards = products.map((p) => ({ ...p, brandName: brandName[p.brand], partCode: partCode(p.collection, p.id) }));
   const pick = (slugs: string[]) => slugs.map((s) => cards.find((c) => c.slug === s)!).filter(Boolean);
   const menu: MegaMenuData = {
     collections: collections.map((c) => ({ slug: c.slug, name: c.name, tagline: c.tagline, count: products.filter((p) => p.collection === c.slug).length })),

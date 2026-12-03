@@ -1,7 +1,7 @@
 // Trim a Product down to what a product card (and its quick view) needs before it crosses to the client.
 import type { Brand, Collection, Product } from "@/lib/types";
 import type { ShopCard } from "@/components/shop/ShopProductCard";
-import { percentOff } from "@/lib/format";
+import { partCode, percentOff } from "@/lib/format";
 import { CURATED } from "@/lib/curated";
 
 export function toCard(p: Product, brands: Brand[], collections?: Collection[]): ShopCard {
@@ -10,6 +10,7 @@ export function toCard(p: Product, brands: Brand[], collections?: Collection[]):
     name: p.name,
     brand: p.brand,
     brandName: brands.find((b) => b.slug === p.brand)?.name ?? p.brand,
+    partCode: partCode(p.collection, p.id),
     price: p.price,
     salePrice: p.salePrice,
     images: p.images.slice(0, 1),

@@ -33,3 +33,26 @@ export function emiPerMonth(principal: number, months: number, annualRatePercent
 export function cn(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(" ");
 }
+
+/** Three-letter collection codes for HUD part codes. Unknown collections fall back to their first letters. */
+const COLLECTION_CODE: Record<string, string> = {
+  headlight: "HDL",
+  suspension: "SUS",
+  exhaust: "EXH",
+  "fork-cartridge": "FRK",
+  "disk-rotors": "DSC",
+  "aux-lamps": "AUX",
+  rims: "RIM",
+  "other-accessories": "ACC",
+};
+
+/**
+ * Part code shown on cards and product pages, built from existing data only:
+ * "NM-" + collection code + the numeric part of the product id. partCode("suspension", "p001") -> "NM-SUS-001".
+ */
+export function partCode(collection: string, id: string): string {
+  const col = COLLECTION_CODE[collection] ?? collection.replace(/[^a-z]/gi, "").slice(0, 3).toUpperCase().padEnd(3, "X");
+  const digits = id.replace(/\D/g, "");
+  const num = digits ? digits.padStart(3, "0") : id.replace(/[^a-z0-9]/gi, "").slice(-4).toUpperCase();
+  return `NM-${col}-${num}`;
+}

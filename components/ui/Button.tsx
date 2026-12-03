@@ -2,14 +2,16 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/format";
 
-type Variant = "primary" | "secondary" | "ghost" | "whatsapp" | "link" | "danger";
+type Variant = "primary" | "secondary" | "inverse" | "ghost" | "whatsapp" | "link" | "danger";
 type Size = "sm" | "md" | "lg" | "icon";
 
 const base =
   "inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors duration-150 ease-[var(--ease-brand)] disabled:pointer-events-none disabled:opacity-50 select-none whitespace-nowrap";
 const variants: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-strong active:bg-brand-strong",
-  secondary: "border border-ink/80 bg-surface text-ink hover:bg-ink hover:text-white",
+  // Angled-cut HUD buttons (globals.css .btn-cut): fill and edge are drawn on pseudo-elements.
+  primary: "btn-cut btn-primary transition-[color,box-shadow]",
+  secondary: "btn-cut btn-secondary transition-[color,box-shadow]",
+  inverse: "btn-cut btn-inverse transition-[color,box-shadow]",
   ghost: "text-ink hover:bg-sunken",
   whatsapp: "bg-whatsapp text-white hover:brightness-95",
   link: "text-brand underline-offset-4 hover:underline px-0",
@@ -28,7 +30,7 @@ const techSizes: Record<Size, string> = {
   lg: "h-13 px-7 text-[0.875rem]",
   icon: "size-10",
 };
-const TECH: Variant[] = ["primary", "secondary", "whatsapp", "danger"];
+const TECH: Variant[] = ["primary", "secondary", "inverse", "whatsapp", "danger"];
 
 export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;

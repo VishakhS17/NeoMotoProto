@@ -131,7 +131,7 @@ export default async function Home() {
 
       {/* ---------- Collections (inspiration map #4: circular bubbles) ---------- */}
       <section data-reveal className={cn(wrap, section)}>
-        <SectionHeader eyebrow="Shop by collection" title="Built for every part of the ride" href="/products" count={products.length} />
+        <SectionHeader index={1} eyebrow="Shop by collection" title="Built for every part of the ride" href="/products" count={products.length} />
         <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 pt-1 md:mx-0 md:grid md:grid-cols-4 md:gap-x-5 md:gap-y-8 md:overflow-visible md:px-0 lg:grid-cols-8 lg:gap-x-4">
           {collections.map((c) => {
             const n = count((p) => p.collection === c.slug);
@@ -154,7 +154,7 @@ export default async function Home() {
 
       {/* ---------- New launches ---------- */}
       <section data-reveal className={cn(wrap, "pb-12 md:pb-20")}>
-        <SectionHeader eyebrow="Fresh from the workshop" title="New Launches" href="/products?sort=new" count={newCount} />
+        <SectionHeader index={2} eyebrow="Fresh from the workshop" title="New Launches" href="/products?sort=new" count={newCount} />
         <Carousel label="New launches" seeAll={{ href: "/products?sort=new", count: newCount, label: "New Launches" }}>
           {newLaunches.map((p, i) => <ShopProductCard key={p.slug} product={toCard(p, brands)} priority={i < 2} />)}
         </Carousel>
@@ -167,7 +167,7 @@ export default async function Home() {
         <div aria-hidden className="absolute left-44 top-0 hidden h-full w-6 -skew-x-[12deg] bg-brand-signal/40 lg:block" />
         <div className={cn(wrap, "relative grid gap-10 py-14 md:py-20 lg:grid-cols-[1fr_1.4fr] lg:items-center")}>
           <div className="lg:pl-40">
-            <p className="eyebrow !text-brand-signal">Top brands</p>
+            <p className="eyebrow !text-brand-signal"><span className="text-white/75">03</span> <span aria-hidden>//</span> Top brands</p>
             <h2 id="h-world" className="display mt-3 text-[1.5rem] md:text-[1.9rem]">
               The <span className="text-brand-signal">NeoMoto</span> World
             </h2>
@@ -213,14 +213,14 @@ export default async function Home() {
 
       {/* ---------- Best sellers ---------- */}
       <section data-reveal className={cn(wrap, section)}>
-        <SectionHeader eyebrow="Most loved" title="Best Sellers" description="What riders fit first: ranked by orders and reviews." href="/products?sort=popular" linkLabel="Shop all" />
+        <SectionHeader index={4} eyebrow="Most loved" title="Best Sellers" description="What riders fit first: ranked by orders and reviews." href="/products?sort=popular" linkLabel="Shop all" />
         <BestSellerTabs tabs={bestTabs} items={bestItems} />
       </section>
 
       {/* ---------- Featured reviews ---------- */}
       <section data-reveal className="border-y border-line bg-sunken">
         <div className={cn(wrap, section)}>
-          <SectionHeader eyebrow="Rider reviews" title="Riders who fitted it" />
+          <SectionHeader index={5} eyebrow="Rider reviews" title="Riders who fitted it" />
           <div className="grid gap-3 md:gap-5 lg:grid-cols-[17rem_1fr]">
           <div className="nums rounded-lg border border-line bg-surface p-5 md:p-6">
             <p className="flex items-end gap-2">
@@ -268,7 +268,7 @@ export default async function Home() {
 
       {/* ---------- #OurProjects ---------- */}
       <section data-reveal id="our-projects" className={cn(wrap, section, "scroll-mt-32")}>
-        <SectionHeader eyebrow="Follow the builds" title="#OurProjects" description="Bikes that left our Bengaluru workshop better than they came in." href="/contact" linkLabel="Book a fitment" />
+        <SectionHeader index={6} eyebrow="Follow the builds" title="#OurProjects" description="Bikes that left our Bengaluru workshop better than they came in." href="/contact" linkLabel="Book a fitment" />
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-6">
           {projects.map((pr, i) => (
             <li key={i}>
@@ -296,7 +296,7 @@ export default async function Home() {
           <div aria-hidden className="absolute right-48 top-0 hidden h-full w-4 -skew-x-[12deg] bg-brand-signal/50 lg:block" />
           <div className="relative grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:items-center">
             <div>
-              <p className="eyebrow !text-brand-signal">Newsletter</p>
+              <p className="eyebrow !text-brand-signal"><span className="text-white/75">07</span> <span aria-hidden>//</span> Newsletter</p>
               <h2 className="display mt-3 text-[1.35rem] leading-[1.15] md:text-[1.9rem]">Join the Neomoto crew</h2>
               <p className="mt-3 max-w-md text-white/75">New launches before anyone else, build stories from the workshop and rider-only offers. One email a fortnight, at most.</p>
             </div>

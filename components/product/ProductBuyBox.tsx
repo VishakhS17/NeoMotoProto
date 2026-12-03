@@ -24,7 +24,7 @@ import { tradeStore } from "@/lib/demo-stores";
 export type BuyBoxProduct = Pick<
   Product,
   "slug" | "name" | "price" | "salePrice" | "stock" | "maxPerOrder" | "options" | "variants" | "rating" | "highlights" | "weightGrams" | "collection" | "wholesale" | "isPlaceholder" | "images"
-> & { brandName: string; brandSlug: string; collectionName: string; reviewCount: number };
+> & { brandName: string; brandSlug: string; collectionName: string; reviewCount: number; partCode: string };
 
 const noop = () => () => {};
 
@@ -129,8 +129,12 @@ export function ProductBuyBox({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Link href={`/brands/${p.brandSlug}`} className="eyebrow hover:underline">{p.brandName}</Link>
-        <h1 className="mt-1.5 text-[1.625rem] font-bold leading-tight md:text-[2rem]">{p.name}</h1>
+        <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <Link href={`/brands/${p.brandSlug}`} className="eyebrow hover:underline">{p.brandName}</Link>
+          <span aria-hidden className="h-3 w-[2px] -skew-x-[12deg] bg-line-strong" />
+          <span className="tech text-[0.75rem] font-semibold uppercase tracking-[0.08em] text-ink-2" data-testid="part-code"><span className="sr-only">Part code </span>{p.partCode}</span>
+        </p>
+        <h1 className="mt-2 text-[1.375rem] font-bold leading-[1.2] tracking-[0.01em] md:text-[1.75rem]">{p.name}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           {p.rating ? (
             <a href="#reviews" className="nums inline-flex items-center gap-1 text-ink-2 hover:text-brand">
@@ -182,9 +186,9 @@ export function ProductBuyBox({
                 {q >= cap ? <span className="font-semibold text-warning">Max {cap} per order{flash ? " in the flash sale" : ""}</span> : tradeOn ? `Trade account · ${cap} in stock` : `Limit ${cap} per order`}
               </p>
             </div>
-            <div className="flex gap-3">
-              <Button size="lg" className="flex-1" onClick={() => add(false)}>Add to cart</Button>
-              <Button size="lg" variant="secondary" className="flex-1" onClick={() => add(true)}>Buy now</Button>
+            <div className="flex flex-wrap gap-3 xl:flex-nowrap">
+              <Button size="lg" className="min-w-0 basis-full xl:basis-0 xl:flex-1" onClick={() => add(false)}>Add to cart</Button>
+              <Button size="lg" variant="secondary" className="min-w-0 flex-1" onClick={() => add(true)}>Buy now</Button>
               <button
                 type="button"
                 onClick={() => { const now = toggleWishlist(p.slug); toast({ tone: "success", title: now ? "Saved to wishlist" : "Removed from wishlist", body: p.name }); }}

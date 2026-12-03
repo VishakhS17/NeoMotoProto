@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Expand, ZoomIn, ZoomOut } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { Badge } from "@/components/ui/Badge";
+import { Brackets } from "@/components/ui/Brackets";
 import { cn } from "@/lib/format";
 
 /** S4 gallery: hover-lens zoom on desktop, swipe on mobile, full-screen viewer with 2.5× zoom and pan. */
@@ -46,12 +47,15 @@ export function Gallery({ images, name, badges }: { images: string[]; name: stri
           <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md bg-surface/90 px-2.5 py-1.5 text-xs font-semibold text-ink-2 shadow-sm">
             <ZoomIn className="size-3.5" /> {lens ? "Click for full screen" : "Hover to zoom"}
           </span>
+          <Brackets inset={12} />
         </div>
 
         {/* Mobile: swipe track */}
+        <div className="relative md:hidden">
+        <Brackets inset={10} />
         <div
           ref={track}
-          className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto rounded-xl border border-line bg-surface md:hidden"
+          className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto rounded-xl border border-line bg-surface"
           onScroll={(e) => {
             const el = e.currentTarget;
             const n = Math.round(el.scrollLeft / el.clientWidth);
@@ -64,13 +68,14 @@ export function Gallery({ images, name, badges }: { images: string[]; name: stri
             </button>
           ))}
         </div>
+        </div>
         {images.length > 1 && (
           <div className="mt-2 flex justify-center gap-1.5 md:hidden" aria-hidden>
             {images.map((_, n) => <span key={n} className={cn("h-1.5 rounded-full transition-all", n === i ? "w-5 bg-brand-signal" : "w-1.5 bg-line-strong")} />)}
           </div>
         )}
-        <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1">{badges}</div>
-        <button type="button" onClick={() => setViewer(true)} aria-label="View images full screen" className="absolute right-3 top-3 grid size-10 place-items-center rounded-full bg-surface/90 text-ink shadow-sm hover:text-brand">
+        <div className="pointer-events-none absolute left-6 top-6 flex flex-col items-start gap-1">{badges}</div>
+        <button type="button" onClick={() => setViewer(true)} aria-label="View images full screen" className="absolute right-5 top-5 grid size-10 place-items-center rounded-full bg-surface/90 text-ink shadow-sm hover:text-brand">
           <Expand className="size-[18px]" />
         </button>
       </div>
