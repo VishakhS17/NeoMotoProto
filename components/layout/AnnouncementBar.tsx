@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Phone, Truck } from "lucide-react";
 import { useCurrency } from "@/components/providers/CurrencyProvider";
 import type { ShellData } from "@/lib/shell";
+import { TechText } from "@/components/ui/Price";
 
 /** Thin ink band above the header. Messages rotate; the free-shipping threshold follows the display currency. */
 export function AnnouncementBar({ data }: { data: ShellData }) {
@@ -24,16 +25,16 @@ export function AnnouncementBar({ data }: { data: ShellData }) {
 
   return (
     <div className="bg-ink text-white" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
-      <div className="mx-auto flex h-9 max-w-[1320px] items-center gap-1 px-1 text-xs sm:text-[0.8125rem] md:px-8">
+      <div className="mx-auto flex h-9 max-w-[1320px] items-center gap-1 px-1 text-xs md:px-8">
         <button type="button" aria-label="Previous announcement" onClick={() => step(-1)} className="grid size-7 shrink-0 place-items-center rounded text-white/70 hover:text-white md:hidden">
           <ChevronLeft className="size-4" />
         </button>
         <div className="relative min-w-0 flex-1 text-center md:text-left" aria-live="polite">
           <span aria-hidden className="float-left mr-2 mt-[5px] hidden h-3 w-1.5 -skew-x-[12deg] bg-brand-signal align-[-1px] md:inline-block" />
           {cur.href ? (
-            <Link href={cur.href} className="nums block truncate font-medium hover:underline">{text(cur.text)}</Link>
+            <Link href={cur.href} className="tech block truncate font-medium tracking-[0.04em] hover:underline"><TechText>{text(cur.text)}</TechText></Link>
           ) : (
-            <span className="nums block truncate font-medium">{text(cur.text)}</span>
+            <span className="tech block truncate font-medium tracking-[0.04em]"><TechText>{text(cur.text)}</TechText></span>
           )}
         </div>
         <button type="button" aria-label="Next announcement" onClick={() => step(1)} className="grid size-7 shrink-0 place-items-center rounded text-white/70 hover:text-white md:hidden">

@@ -10,17 +10,18 @@ const MOTO = "M2201.0 970V418H2345.0V656H2337.0Q2337.0 570 2358.5 513.5Q2380.0 4
  * white, and "moto" plus the slash stay in Neomoto orange. This is a placeholder until the client
  * supplies the vector master (see HUMAN_TASKS.md). The original raster is in reference/neomoto/.
  */
-export function Logo({ className, showMark = true }: { className?: string; showMark?: boolean }) {
+/** `inverse` draws "Neo" and the N-mark in white, for ink panels (the /access gate). */
+export function Logo({ className, showMark = true, inverse = false }: { className?: string; showMark?: boolean; inverse?: boolean }) {
   return (
     <span className={cn("inline-flex items-end gap-1.5 leading-none", className)} role="img" aria-label="Neomoto">
       {showMark && (
         <svg viewBox="0 0 56 44" className="h-[1.15em] w-auto shrink-0" aria-hidden>
-          <path d="M1 44 L17 2 H30 L41 27 L35 41 L24 15 L14 44 Z" fill="currentColor" className="text-ink" />
+          <path d="M1 44 L17 2 H30 L41 27 L35 41 L24 15 L14 44 Z" fill="currentColor" className={inverse ? "text-white" : "text-ink"} />
           <path d="M39 9 L55 44 H42 L33 24 Z" fill="var(--color-brand-signal)" />
         </svg>
       )}
       <svg viewBox="0 220 4863 765" className="mb-[0.06em] h-[0.765em] w-auto shrink-0 -skew-x-[10deg] overflow-visible" aria-hidden>
-        <path d={NEO} fill="var(--color-ink)" />
+        <path d={NEO} fill={inverse ? "#fff" : "var(--color-ink)"} />
         <path d={MOTO} fill="var(--color-brand-signal)" />
       </svg>
     </span>

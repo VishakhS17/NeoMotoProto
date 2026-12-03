@@ -286,6 +286,32 @@ body {
 .group:hover .hud-brackets[data-mode="hover"] > i,
 .group:focus-within .hud-brackets[data-mode="hover"] > i { opacity: 1; transform: none; }
 
+/* Header nav: Orbitron caps with a skewed 2px underline that grows from the left. */
+.nav-tech {
+  position: relative;
+  white-space: nowrap;
+  font-family: var(--font-tech);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nav-tech::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  height: 2px;
+  background: var(--color-brand-signal);
+  transform: skewX(-12deg) scaleX(0);
+  transform-origin: left;
+  transition: transform 150ms var(--ease-brand);
+}
+.nav-tech:hover::after,
+.nav-tech[aria-current="page"]::after,
+.nav-tech[aria-expanded="true"]::after { transform: skewX(-12deg) scaleX(1); }
+
 /* Collection bubble: dashed ring that turns only while hovered. */
 .hud-ring {
   position: absolute;
@@ -299,13 +325,14 @@ body {
 .group:hover .hud-ring { opacity: 1; animation: hud-spin 8s linear infinite; }
 @keyframes hud-spin { to { transform: rotate(360deg); } }
 
-/* Letter-by-letter reveal (hero H1, once per session; armed by script only). */
-.hud-letters[data-armed="1"] .hud-ch { display: inline-block; opacity: 0; transform: translateY(12px); }
-.hud-letters[data-armed="1"][data-run="1"] .hud-ch {
-  animation: hud-rise 420ms var(--ease-brand) forwards;
+/* Letter-by-letter reveal (hero H1, once per session). Letters are hidden only by the small
+   pre-paint style HeroHeadline injects; without it (no JS, reduced motion, seen) they just show. */
+.hud-ch { display: inline-block; }
+.hud-letters[data-run="1"] .hud-ch {
+  animation: hud-rise 420ms var(--ease-brand) both;
   animation-delay: calc(var(--i) * 25ms);
 }
-@keyframes hud-rise { to { opacity: 1; transform: none; } }
+@keyframes hud-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 /* /access caret blink (the one other allowed loop). */
 .hud-caret { animation: hud-blink 1.05s steps(1) infinite; }

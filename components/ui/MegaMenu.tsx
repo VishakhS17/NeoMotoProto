@@ -39,7 +39,7 @@ export function MegaMenu({ label, data }: { label: string; data: MegaMenuData })
         aria-expanded={open}
         aria-haspopup="true"
         onClick={() => setOpen((o) => !o)}
-        className={cn("flex h-12 items-center gap-1 text-[0.9375rem] font-semibold transition-colors", open ? "text-brand" : "text-ink hover:text-brand")}
+        className={cn("nav-tech flex h-12 items-center gap-1 transition-colors", open ? "text-brand" : "text-ink hover:text-brand")}
       >
         {label}
         <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />

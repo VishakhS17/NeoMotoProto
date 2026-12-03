@@ -32,6 +32,15 @@ export function MoneyText({ value, className, symbolClassName }: { value: string
   );
 }
 
+/** Orbitron text that may contain a currency sign: each ₹ $ € £ is set in Archivo (Orbitron has no ₹). */
+export function TechText({ children }: { children: string }) {
+  return (
+    <>
+      {children.split(/([₹$€£])/).map((part, i) => (/^[₹$€£]$/.test(part) ? <span key={i} className="font-sans font-semibold">{part}</span> : part))}
+    </>
+  );
+}
+
 /** An INR amount converted to the visitor's currency, rendered with MoneyText. */
 export function Money({ inr, className }: { inr: number; className?: string }) {
   const { format } = useCurrency();

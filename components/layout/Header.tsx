@@ -46,7 +46,7 @@ function BikeMenu() {
   }, [open]);
   return (
     <div ref={wrap} className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={cn("flex h-12 items-center gap-1 text-[0.9375rem] font-semibold", open ? "text-brand" : "text-ink hover:text-brand")}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={cn("nav-tech flex h-12 items-center gap-1", open ? "text-brand" : "text-ink hover:text-brand")}>
         Motorcycle <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
       </button>
       {open && (
@@ -83,7 +83,7 @@ export function Header({ data }: { data: ShellData }) {
   }
 
   const navLink = (href: string, label: string) => (
-    <Link href={href} className={cn("flex h-12 items-center text-[0.9375rem] font-semibold transition-colors hover:text-brand", pathname === href ? "text-brand" : "text-ink")}>
+    <Link href={href} aria-current={pathname === href ? "page" : undefined} className={cn("nav-tech flex h-12 items-center transition-colors hover:text-brand", pathname === href ? "text-brand" : "text-ink")}>
       {label}
     </Link>
   );
@@ -134,7 +134,7 @@ export function Header({ data }: { data: ShellData }) {
       )}
 
       <nav aria-label="Main" className="relative hidden border-t border-line lg:block">
-        <div className="mx-auto flex max-w-[1320px] items-center gap-8 px-8">
+        <div className="mx-auto flex max-w-[1320px] items-center gap-5 px-8 xl:gap-8">
           <MegaMenu label="Categories" data={{ collections: data.collections, brands: data.brands, featured: data.featured }} />
           {navLink("/products?sort=new", "New Launch")}
           <BikeMenu />
@@ -142,7 +142,7 @@ export function Header({ data }: { data: ShellData }) {
           {navLink("/wholesale", "Wholesale")}
           {navLink("/#our-projects", "#OurProjects")}
           {navLink("/contact", "Contact")}
-          <span className="ml-auto inline-flex items-center gap-2 text-sm text-ink-2">
+          <span className="ml-auto hidden items-center gap-2 whitespace-nowrap text-sm text-ink-2 min-[1600px]:inline-flex">
             <span aria-hidden className="inline-block h-3 w-1.5 -skew-x-[12deg] bg-brand-signal" />
             No-cost EMI on Neo Performance suspension
           </span>

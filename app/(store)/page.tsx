@@ -10,6 +10,9 @@ import { Carousel } from "@/components/ui/Carousel";
 import { Badge } from "@/components/ui/Badge";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
 import { BestSellerTabs, CrewSignup, FromPrice, HomeTrustChips, RevealOnScroll } from "@/components/home/HomeClient";
+import { CountUp, HeroHeadline } from "@/components/home/Hud";
+import { Brackets } from "@/components/ui/Brackets";
+import { LightStreak } from "@/components/ui/LightStreak";
 
 const wrap = "mx-auto w-full max-w-[1320px] px-4 md:px-6 lg:px-8";
 const section = "py-12 md:py-20";
@@ -67,35 +70,42 @@ export default async function Home() {
       {/* ---------- Hero ---------- */}
       <section className={cn(wrap, "pt-4 md:pt-6")}>
         <div className="grid gap-3 lg:gap-4">
-          <div className="clip-slash relative overflow-hidden rounded-xl border border-line bg-surface">
-            <div aria-hidden className="absolute -right-24 top-0 hidden h-full w-[46%] -skew-x-[12deg] bg-sunken md:block" />
-            <div aria-hidden className="absolute right-[38%] top-0 hidden h-full w-3 -skew-x-[12deg] bg-brand-signal md:block" />
+          <div className="clip-slash relative isolate overflow-hidden rounded-xl bg-ink text-white" data-testid="hero-panel">
+            <div aria-hidden className="bg-tech-grid-dark absolute inset-0" />
+            <div aria-hidden className="absolute right-[40%] top-0 hidden h-full w-3 -skew-x-[12deg] bg-brand-signal lg:block" />
+            <div aria-hidden className="absolute right-[calc(40%+1.5rem)] top-0 hidden h-full w-[3px] -skew-x-[12deg] bg-brand-signal/50 lg:block" />
+            <LightStreak className="top-[18%]" />
             <div className="relative grid lg:grid-cols-[1.2fr_1fr]">
-              <div className="flex flex-col justify-center p-6 pb-2 sm:p-8 md:py-12 lg:p-12">
-                <p className="inline-flex items-center gap-2 self-start rounded-sm border border-brand/25 bg-brand-tint px-2.5 py-1 eyebrow !text-brand-strong">
+              <div className="flex flex-col justify-center p-6 pb-2 sm:p-8 md:p-10 lg:p-12">
+                <p className="eyebrow inline-flex items-center gap-2 self-start border border-brand-signal px-2.5 py-1 !text-brand-signal">
                   <span aria-hidden className="inline-block h-3 w-1 -skew-x-[12deg] bg-brand-signal" />
-                  New launch · Neo Performance suspension
+                  <span><span className="sm:hidden">New launch</span><span className="hidden sm:inline">New launch // Neo Performance suspension</span></span>
                 </p>
-                <h1 className="display mt-4 text-[1.6rem] text-ink sm:text-[2.2rem] md:text-[2.6rem] lg:text-[2.35rem] xl:text-[3rem] min-[1400px]:text-[3.6rem]">
-                  <span className="block">Tuned for</span><span className="block text-brand">Indian roads.</span>
-                </h1>
-                <p className="mt-4 max-w-md text-[1.0625rem] text-ink-2">
+                <HeroHeadline
+                  className="display mt-5 origin-bottom-left -skew-x-[8deg] text-[1.6rem] text-white sm:text-[2.2rem] md:text-[2.6rem] lg:text-[2.35rem] xl:text-[3rem] min-[1400px]:text-[3.6rem]"
+                  lines={[{ text: "Tuned for" }, { text: "Indian roads.", className: "text-brand-signal" }]}
+                />
+                <p className="mt-5 max-w-md text-[1.0625rem] text-white/75">
                   Fully adjustable rear suspension for the Super Meteor 650 and Shotgun 650. Sharper cornering, a calmer highway ride, engineered in Bengaluru.
                 </p>
-                <div className="mt-6 flex flex-col gap-2.5 min-[420px]:flex-row">
+                <div className="mt-7 flex flex-col gap-3 min-[420px]:flex-row">
                   <Link href="/collections/suspension" className={buttonClass("primary", "lg")}>
                     Shop suspension <ArrowRight className="size-5" />
                   </Link>
-                  <Link href="/products?sort=new" className={buttonClass("secondary", "lg")}>New launches</Link>
+                  <Link href="/products?sort=new" className={buttonClass("inverse", "lg")}>New launches</Link>
                 </div>
-                <p className="mt-5 text-sm text-ink-2">
-                  <FromPrice inr={suspensionFrom} /> · No-cost EMI on 3 and 6 months
+                <p className="mt-5 text-sm text-white/70">
+                  <FromPrice inr={suspensionFrom} inverse /> · No-cost EMI on 3 and 6 months
                 </p>
               </div>
-              <Link href={`/products/${hero.slug}`} className="group relative block aspect-[5/4] md:aspect-auto md:min-h-[440px]" aria-label={hero.name}>
-                <Image src={hero.images[0]} alt="" fill priority sizes="(min-width:1024px) 38vw, (min-width:768px) 45vw, 100vw" className="object-contain p-6 mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.03] md:p-10" />
-                <span className="absolute bottom-4 left-4 rounded-md bg-surface/90 px-3 py-2 text-xs font-semibold text-ink shadow-sm backdrop-blur md:bottom-6 md:left-auto md:right-6">
-                  Super Meteor 650 / Shotgun 650 <ArrowUpRight className="inline size-3.5" />
+              <Link href={`/products/${hero.slug}`} className="group relative block p-5 pt-4 sm:p-8 lg:py-10 lg:pl-4 lg:pr-10" aria-label={hero.name}>
+                <span aria-hidden className="absolute inset-[18%] rounded-full bg-brand-signal/20 blur-[80px]" />
+                <span className="relative block aspect-[5/4] overflow-hidden rounded-lg bg-paper lg:aspect-auto lg:h-full lg:min-h-[400px]">
+                  <Image src={hero.images[0]} alt="" fill priority sizes="(min-width:1024px) 38vw, 100vw" className="object-contain p-6 mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.03] md:p-10" />
+                  <Brackets inset={10} />
+                  <span className="absolute bottom-4 left-4 rounded-md bg-surface/90 px-3 py-2 text-xs font-semibold text-ink shadow-sm backdrop-blur">
+                    Super Meteor 650 / Shotgun 650 <ArrowUpRight className="inline size-3.5" />
+                  </span>
                 </span>
               </Link>
             </div>
@@ -107,6 +117,7 @@ export default async function Home() {
               { p: intercom, eyebrow: "Asmax", title: "Talk while you tour", line: "Bluetooth 5.3 intercoms, IPX7.", href: "/brands/asmax" },
             ].map((t) => (
               <Link key={t.title} href={t.href} className="group relative flex min-h-[200px] flex-col justify-between overflow-hidden rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong sm:p-5 lg:min-h-[200px] lg:p-6">
+                <Brackets mode="hover" />
                 <div className="relative z-10 lg:max-w-[55%]">
                   <p className="eyebrow">{t.eyebrow}</p>
                   <h2 className="mt-1 text-lg font-bold leading-tight md:text-xl">{t.title}</h2>
@@ -139,6 +150,7 @@ export default async function Home() {
               <li key={c.slug} className="w-[6.75rem] shrink-0 snap-start md:w-auto">
                 <Link href={`/collections/${c.slug}`} className="group flex flex-col items-center text-center">
                   <span className="relative block size-24 rounded-full border-2 border-line bg-surface transition-[border-color,translate,box-shadow] duration-150 ease-brand group-hover:-translate-y-1 group-hover:border-brand-signal group-hover:shadow-pop md:size-32 lg:size-[7.5rem] xl:size-36">
+                    <span aria-hidden className="hud-ring" />
                     <span className="absolute inset-0 overflow-hidden rounded-full">
                       <Image src={c.heroImage} unoptimized={c.heroImage.endsWith(".svg")} alt="" fill sizes="144px" className={cn("transition-transform duration-300 group-hover:scale-105", c.heroImage.endsWith(".svg") ? "object-cover" : "object-contain p-4 mix-blend-multiply md:p-5")} />
                     </span>
@@ -162,6 +174,8 @@ export default async function Home() {
 
       {/* ---------- The NeoMoto World (top brands) ---------- */}
       <section className="relative overflow-hidden bg-ink text-white" aria-labelledby="h-world">
+        <div aria-hidden className="bg-tech-grid-dark absolute inset-0" />
+        <div aria-hidden className="absolute -right-32 top-1/2 size-[28rem] -translate-y-1/2 rounded-full bg-brand-signal/20 blur-[80px]" />
         <div aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-brand-signal md:hidden" />
         <div aria-hidden className="absolute -left-20 top-0 hidden h-full w-56 -skew-x-[12deg] bg-brand-signal/90 lg:block" />
         <div aria-hidden className="absolute left-44 top-0 hidden h-full w-6 -skew-x-[12deg] bg-brand-signal/40 lg:block" />
@@ -203,7 +217,7 @@ export default async function Home() {
             {stats.map((st) => (
               <div key={st.label} className="min-w-0">
                 <dt className="sr-only">{st.label}</dt>
-                <dd className="display text-[1.75rem] leading-none text-white md:text-[2.25rem]">{st.value}</dd>
+                <dd className="display text-[1.75rem] leading-none text-white md:text-[2.25rem]"><CountUp value={st.value} /></dd>
                 <dd className="mt-2 text-sm text-white/65">{st.label}</dd>
               </div>
             ))}
@@ -291,6 +305,7 @@ export default async function Home() {
       {/* ---------- Join the crew ---------- */}
       <section data-reveal className={cn(wrap, "pb-16 md:pb-24")}>
         <div className="clip-slash relative overflow-hidden rounded-xl bg-ink px-5 py-10 text-white sm:px-8 md:px-12 md:py-14">
+          <div aria-hidden className="bg-tech-grid-dark absolute inset-0" />
           <div aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-brand-signal lg:hidden" />
           <div aria-hidden className="absolute right-10 top-0 hidden h-full w-32 -skew-x-[12deg] bg-brand-signal lg:block" />
           <div aria-hidden className="absolute right-48 top-0 hidden h-full w-4 -skew-x-[12deg] bg-brand-signal/50 lg:block" />

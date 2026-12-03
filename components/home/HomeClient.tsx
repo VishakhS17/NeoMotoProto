@@ -12,6 +12,7 @@ import { outboxStore as outbox } from "@/lib/demo-stores";
 import { cn } from "@/lib/format";
 import { ShopProductCard } from "@/components/shop/ShopProductCard";
 import type { ShopCard } from "@/components/shop/ShopProductCard";
+import { MoneyText } from "@/components/ui/Price";
 
 // Inspiration map #3: one hairline-divided trust strip instead of six separate cards.
 export function HomeTrustChips({ freeShippingInr, emiMinInr, countryCount }: { freeShippingInr: number; emiMinInr: number; countryCount: number }) {
@@ -119,11 +120,11 @@ export function RevealOnScroll() {
   return null;
 }
 
-export function FromPrice({ inr, suffix }: { inr: number; suffix?: string }) {
+export function FromPrice({ inr, suffix, inverse }: { inr: number; suffix?: string; inverse?: boolean }) {
   const { format } = useCurrency();
   return (
     <span className="nums">
-      from <span className="font-semibold text-ink">{format(inr)}</span>
+      from <MoneyText value={format(inr)} className={inverse ? "text-white" : "text-ink"} />
       {suffix}
     </span>
   );
