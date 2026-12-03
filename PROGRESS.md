@@ -308,3 +308,38 @@ GitHub
   approved pushing to the public repo. `main` pushed (first push to an empty repo, no force).
 - Vercel project connected to the repo with `vercel git connect` after the owner added GitHub as a
   Vercel login connection. A push to `main` now deploys production.
+
+## Edge pass (d6) (2026-12-03, branch `design/edge-pass`)
+
+Done
+- §1 Type: Xirod display (CC0 per the font's own name table; Latin + ₹ subset, 11 KB woff2 via
+  `next/font/local`), Orbitron variable UI face (11.8 KB), Archivo body; Sora dropped (the logo
+  wordmark is now SVG paths drawn from Sora's outlines, so it looks the same). Glyph test: Xirod
+  is caps-only and has its own ₹. `MoneyText`/`Money`/`TechText`: Orbitron digits, Archivo
+  currency sign. Heading rule moved to `@layer base` (product names on cards are Archivo again;
+  before, the unlayered rule had been overriding `font-sans`).
+- §2 HUD layer: tech grid, corner brackets, angled-cut buttons with glow (focus ring unclipped),
+  part codes (`partCode()`), section indexes, light streak, spec rulers, dashed hover ring.
+- §3 Pages: dark contained hero panel with letter reveal and -8° skew (logo pairing), Orbitron
+  nav with skewed underline, Orbitron announcement bar, bubble ring, NeoMoto World grid, glow and
+  count-up, newsletter grid, product page (brackets, part code, Orbitron H1, rulers, wrapping buy
+  row), bold `/access` panel with a caret input (gate logic untouched). Checkout, admin and the
+  invoice only inherit fonts and buttons; the invoice prints in Archivo exactly as before.
+- QA: `scripts/qa-d6.mjs` 25/25 (overflow at 360/768/1440 on 14 routes, Orbitron ≥ 12px, Xirod
+  rules, paper background, dark areas, part codes, brackets, hero fit and aria-label, Archivo
+  product names and search suggestions, price fonts, focus ring, no idle loops, reduced motion,
+  reveal once per session, count-up). qa-d4 55/55, qa-d5 47/47 (added a hydration wait before the
+  bulk-quote click; in dev the first click could land before React attached handlers), qa-live
+  49/49 against a local production build with the gate on. tsc, eslint and `next build` clean.
+- New font weight 22.8 KB in total (budget 120 KB); Sora's ~37 KB removed.
+- Screenshots: `screenshots/d6-edge/` (home, product, listing, collection, cart, checkout, `/access`,
+  admin at 360/768/1440; glyph test; logo pairing; invoice print preview) and `screenshots/d6-edge/qa/`.
+
+Open / for the owner
+- Confirm Xirod's licence line on the download page (the file itself says CC0).
+- The sign-in pages' ink side panel (since D4) is a dark area outside the d6 list; kept as is.
+- The two home promo tiles also get hover brackets (asked for in §3), beyond the three places in
+  the audit list.
+- The letter reveal plays only on a hard load of the home page (not after client navigation).
+- Turbopack dev sometimes serves a stale `globals.css` after edits; restart `next dev` if CSS
+  changes don't show.
