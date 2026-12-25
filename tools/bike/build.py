@@ -163,20 +163,25 @@ exec(open("led.py").read())
 for n_ in("headlight","headlight_led"): bpy.data.objects[n_].data.transform(Matrix.Scale(.87,4))      # 7-inch lamp: 188 mm over the rim
 exec(open("front.py").read())
 exec(open("rear.py").read())
-# ---------- dials
-for s,k in((1,'speedo'),(-1,'tacho')):
-    m=bpy.data.materials.new("dial_"+k); m.use_nodes=True; b=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'); t=m.node_tree.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(bpy.path.abspath(f"//tex/{k}.png")); m.node_tree.links.new(t.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.55; b.inputs['Coat Weight'].default_value=.25; b.inputs['Coat Roughness'].default_value=.03
-    N=GN; rt=Vector((0,1,0)); up=N.cross(rt); c=Vector((-.4975,s*.0535,.4665))-N*.0044; Rr=.0418
-    # viewer sits behind the bike (+x) looking to -x, so their right is +y
-    if up.z<0: up=-up
-    V=[c]+[c+(rt*math.cos(2*pi*i/64)+up*math.sin(2*pi*i/64))*Rr for i in range(64)]; o=obj("dial_"+k,V,[(0,1+i,1+(i+1)%64) for i in range(64)],m,False); uvl=o.data.uv_layers.new(name="UVMap")
-    if o.data.polygons[0].normal.dot(N)<0: o.data.flip_normals()
-    for lp in o.data.loops:
-        i=lp.vertex_index; uvl.data[lp.index].uv=(.5,.5) if i==0 else (.5+.5*math.cos(2*pi*(i-1)/64),.5+.5*math.sin(2*pi*(i-1)/64))
 PM=texmat("paint","paint.png",.3,0,coat=1); pt=bpy.data.objects["paint"]; pt.data.materials.clear(); pt.data.materials.append(PM)
 while pt.data.uv_layers: pt.data.uv_layers.remove(pt.data.uv_layers[0])
 U=pt.data.uv_layers.new(name="UVMap"); co=np.empty(len(pt.data.vertices)*3,np.float32); pt.data.vertices.foreach_get("co",co); co=co.reshape(-1,3); vi=np.empty(len(pt.data.loops),np.int32); pt.data.loops.foreach_get("vertex_index",vi); q=co[vi]
 v_=np.clip((q[:,1]+.19)/.38,.01,.99); nz_=np.array([v.normal.z for v in pt.data.vertices],np.float32)[vi]; pl_=((q[:,0]>.3)|(nz_<-.05)|(np.array([v.normal.x for v in pt.data.vertices],np.float32)[vi]<-.72)|(q[:,2]<.182)); v_=np.where(np.repeat(pl_.reshape(-1,3).any(1),3),.02,v_); U.data.foreach_set("uv",np.stack([q[:,0]*0+.5,v_],1).astype(np.float32).ravel())
+# the tank nose was torn where Meshy fused it to the frame: lay a fitted painted skin over it
+cutfaces(lambda c:-.42<c.x<-.27 and abs(c.y)<.075 and c.z>.318)
+w_=np.empty(len(pt.data.vertices)*3,np.float32); pt.data.vertices.foreach_get("co",w_); w_=w_.reshape(-1,3); nz2=np.array([v.normal.z for v in pt.data.vertices]); X_,Y_,Z_=w_.T
+zone=(X_>-.385)&(X_<-.195)&(np.abs(Y_)<.105)&(nz2>.45)&(Z_>.30); good=zone&~((X_<-.285)&(np.abs(Y_)<.050))
+terms=lambda x,y:np.stack([(x+.3)**i*(y*8)**j for i in range(5) for j in(0,2,4)],1)
+wt=np.ones(good.sum())
+for _ in range(6): cf=np.linalg.lstsq(terms(X_[good],Y_[good])*wt[:,None],Z_[good]*wt,rcond=None)[0]; rs=Z_[good]-terms(X_[good],Y_[good])@cf; wt=1/(1+(rs/.0012)**2)
+print("INFO nose fit mm",round(float(np.median(np.abs(rs)))*1030,2),"front x",round(float(X_[good].min()),3))
+gx=np.linspace(-.372,-.212,45); gy=np.linspace(-.0408,.0408,61); V=[];F=[]
+for a in gx:
+    for b in gy: e_=min((a_:=(-.212-a)/.012),(.0408-abs(b))/.004,1); V.append((a,b,float((terms(np.array([a]),np.array([b]))@cf)[0])+.0008*max(e_,0)-.0002))
+F=[(i*61+j,(i+1)*61+j,(i+1)*61+j+1,i*61+j+1) for i in range(44) for j in range(60)]
+ns=obj("paint_nose",V,F,PM,sharp=180); ns.data.polygons[0].normal.z<0 and ns.data.flip_normals(); U=ns.data.uv_layers.new(name="UVMap")
+for l in ns.data.loops: U.data[l.index].uv=(.5,min(max((ns.data.vertices[l.vertex_index].co.y+.19)/.38,.01),.99))
+q_=(X_<-.222)&(X_>-.375)&(np.abs(Y_)<.0385)&(Z_>.30); lim=terms(X_[q_],Y_[q_])@cf-.0016; w_[q_,2]=np.minimum(Z_[q_],lim); pt.data.vertices.foreach_set("co",w_.ravel()); pt.data.update()
 cap_=lathe("cap",[(0,.0262),(.026,.0258),(.0325,.0245),(.0352,.0220),(.0362,.0190),(.0362,.0125),(.0375,.0118),(.0430,.0112),(.0452,.0090),(.0460,.0050),(.0478,.0035),(.0482,.0010),(.0482,-.014)],CHROME,96)
 cap_.data.transform(Matrix.Rotation(pi/2,4,'X')); cap_.data.transform(Matrix.Rotation(math.radians(-1.5),4,'Y')); mv(cap_,0.0003,-.179,.3745); lk=lathe("lk",[(0,.0285),(.0085,.0285),(.0098,.0273),(.0098,.024)],STEEL,32); lk.data.transform(Matrix.Rotation(pi/2,4,'X')); mv(lk,.0003,-.179,.3745)
 join("fuel_cap",[cap_,lk])

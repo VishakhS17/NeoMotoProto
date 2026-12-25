@@ -42,12 +42,6 @@ F+=[((k-1)*34+j,(k-1)*34+j+1,(k-1)*34+18+j,(k-1)*34+17+j) for j in range(16)]; t
 join("tail_light",tl)
 # ---------- polished engine covers laid over the soft originals
 import bisect
-def cr(P,n=8):
-    P=[np.array(p,float) for p in P]; k=len(P); out=[]
-    for i in range(k):
-        a,b,c_,d=P[i-1],P[i],P[(i+1)%k],P[(i+2)%k]
-        for j in range(n): t=j/n; out.append(.5*(2*b+(c_-a)*t+(2*a-5*b+4*c_-d)*t*t+(3*b-a-3*c_+d)*t**3))
-    return np.array(out)
 def pillow(name,out,s,y0,H,p,q,m,wall=.030,flange=None):
     c=out.mean(0); a=np.arctan2(out[:,1]-c[1],out[:,0]-c[0]); R=np.hypot(*(out-c).T); o_=np.argsort(a); A_,R_=a[o_],R[o_]
     rho=lambda X,Z:np.hypot(X-c[0],Z-c[1])/np.interp(np.arctan2(Z-c[1],X-c[0]),A_,R_,period=2*pi)

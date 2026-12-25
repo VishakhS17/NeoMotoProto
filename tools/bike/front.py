@@ -21,17 +21,23 @@ def spl(P,n=10):
         a,b,c_,d=Q[i-1:i+3]
         for k in range(n): t=k/n; out.append(.5*((2*b)+(c_-a)*t+(2*a-5*b+4*c_-d)*t*t+(3*b-a-3*c_+d)*t**3))
     return out+[P[-1]]
+def cr(P,n=8):
+    P=[np.array(p,float) for p in P]; k=len(P); out=[]
+    for i in range(k):
+        a,b,c_,d=P[i-1],P[i],P[(i+1)%k],P[(i+2)%k]
+        for j in range(n): t=j/n; out.append(.5*(2*b+(c_-a)*t+(2*a-5*b+4*c_-d)*t*t+(3*b-a-3*c_+d)*t**3))
+    return np.array(out)
 def cable(P,r=.0036,m=RUB): return tube("cb",spl(P),r,m,10)
 def rod(a,b,r,m,seg=24): return tube("rod",[a,b],r,m,seg)
 fx=lambda z:-.428-.455*(.34-z); fd=Vector((-.455,0,-1)).normalized(); FY=.095
 fp=lambda z,s,dx=0:Vector((fx(z)+dx,s*FY,z)); fk=[]
 Rf=basis(-fd)     # x axis runs up the fork
 for s in(1,-1):
-    fk.append(tube("stan",[fp(.385,s),fp(.05,s)],.0195,CHROME,40)); fk.append(tube("cap",[fp(.392,s),fp(.390,s),fp(.383,s)],[.0135,.0170,.0180],BLK,32))
+    fk.append(tube("stan",[fp(.350,s),fp(.05,s)],.0195,CHROME,40)); pass
     fk.append(tube("leg",[fp(z,s) for z in(.082,.080,.058,.054,.030,.024,-.175,-.200,-.238,-.258,-.262)],[.0225,.0270,.0275,.0262,.0258,.0238,.0232,.0222,.0220,.0205,.0170],CASTB,40))
     fk.append(tube("lug",[V3(-.6833,s*.072,-.2384),V3(-.6833,s*.074,-.2384),V3(-.6833,s*.116,-.2384),V3(-.6833,s*.118,-.2384)],[.0190,.0210,.0210,.0190],CASTB,32)); fk.append(rod(V3(-.6833,s*.116,-.2384),V3(-.6833,s*.1245,-.2384),.0120,BOLT,6)); fk.append(rod(V3(-.6833,s*.116,-.2384),V3(-.6833,s*.120,-.2384),.0150,STEEL,24))
-    for z0,z1,m in((.212,.170,CASTB),(.362,.336,CASTB)): fk.append(tube("clamp",[fp(z0,s),fp(z0-.0015,s),fp(z1+.0015,s),fp(z1,s)],[.0290,.0308,.0308,.0290],m,36))
-    fk.append(tube("clipon",[fp(.334,s),fp(.333,s),fp(.309,s),fp(.308,s)],[.0245,.0260,.0260,.0245],CASTB,36))
+    for z0,z1,m in((.212,.170,CASTB),): fk.append(tube("clamp",[fp(z0,s),fp(z0-.0015,s),fp(z1+.0015,s),fp(z1,s)],[.0290,.0308,.0308,.0290],m,36))
+    fk.append(tube("clipon",[fp(.338,s),fp(.337,s),fp(.3115,s),fp(.3105,s)],[.0250,.0265,.0265,.0250],CAST,36))
     # headlight bracket and front indicator
     fk.append(tube("ear",[fp(.308,s),fp(.3065,s),fp(.2465,s),fp(.245,s)],[.0225,.0240,.0240,.0225],CAST,36))
     fk.append(mv(plate("arm",[[(-.432,.302),(-.545,.3065),(-.553,.301),(-.553,.290),(-.546,.284),(-.512,.276),(-.482,.258),(-.470,.247),(-.452,.247),(-.436,.285)]],.013,CAST,.002),s*.1130))
@@ -40,11 +46,10 @@ for s in(1,-1):
     for dx in(-.033,.033): fk.append(rb(fp(.062,s,dx)+V3(0,-s*.006,0),(.044,.022,.015),.004,CAST,Rf))
     for z in(.200,.184): fk.append(rod(fp(z,s,-.036)+V3(0,-s*.004,0),fp(z,s,-.036)+V3(0,s*.012,0),.0052,BOLT,6))
 # yokes, steering head, stem nut
-for z,m in((.191,CASTB),(.349,CASTB)):
-    cx_=fx(z)+.034; fk.append(rb((cx_,0,z+.004),(.026 if z<.3 else .018,.150,.052),.006,m,basis(-fd)@Matrix.Rotation(0,3,'X')))
+for z,m in((.191,CASTB),):
+    cx_=fx(z)+.034; fk.append(rb((cx_,0,z+.004),(.026,.150,.052),.006,m,basis(-fd)))
     fk.append(rb((fx(z)+.012,0,z-.002),(.024,.165,.030),.006,m,Rf))
-fk.append(rb((-.330,0,.3440),(.066,.086,.040),.013,CASTB,Matrix.Rotation(math.radians(-24),3,"Y")))
-st0=V3(fx(.375)+.055,0,.375); fk.append(tube("stem",[st0+fd*q for q in(.026,.027,.178,.180)],[.026,.030,.030,.026],CASTB,36)); fk.append(tube("nut",[st0-fd*.002,st0,st0+fd*.018],[.0130,.0165,.0165],CHROME,6)); fk.append(tube("ign",[st0+V3(-.052,0,-.006)+fd*q for q in(0,.002,.024)],[.0125,.0150,.0150],STEEL,28))
+st0=V3(fx(.375)+.055,0,.375); fk.append(tube("stem",[st0+fd*q for q in(.034,.035,.178,.180)],[.026,.030,.030,.026],CASTB,36))
 # mudguard: a rolled steel strip
 V=[];F=[];nA,nB=64,20
 for i in range(nA+1):
@@ -67,23 +72,18 @@ for X,Z in((-.512,-.136),(-.512,-.206)): ca.append(rod(V3(X,-.064,Z),V3(X,-.069,
 ca.append(mv(plate("br",[[(-.545,-.112),(-.575,-.082),(-.604,-.070),(-.625,-.105),(-.625,-.150),(-.592,-.205),(-.560,-.210),(-.572,-.165)],circ(.009,18,-.590,-.112),circ(.008,18,-.590,-.152)],.008,CASTB,.001),-.0680)); ca+=[rod(V3(-.566,-.062,z),V3(-.566,-.077,z),.0060,BOLT,6) for z in(-.128,-.192)]
 ca.append(cable([(-.512,-.060,-.128),(-.500,-.066,-.085),(-.488,-.070,-.02),(-.470,-.068,.06),(-.455,-.055,.15),(-.445,-.05,.20)],.0036)); join("caliper_front",ca)
 # ---------- instruments
-GN=Vector((.645,0,.764)).normalized(); gc=[]
-for s in(1,-1):
-    c=V3(-.4975,s*.0535,.4665); gc.append(turned([(0,-.050),(.034,-.050),(.0405,-.0475),(.0440,-.0420),(.0455,-.034),(.0468,-.006),(.0468,-.001)],c,GN,CASTB,96)); gc.append(turned([(.0468,-.0015),(.0474,-.0005),(.0470,.0012),(.0450,.0018),(.0432,.0008),(.0424,-.0045),(.0420,-.0050)],c,GN,STEEL,96)); gc.append(turned([(.0425,-.0046),(0,-.0050)],c,GN,BLK,64))
-    for dy in(-.022,.022): b=c-GN*.050+V3(0,dy,0); gc+=[tube("gm",[b,b-GN*.010],.0070,RUB,18),rod(b-GN*.010,b-GN*.017,.0052,BOLT,6)]
-B=basis(GN); gc.append(rb(V3(-.4975,0,.4665)-GN*.0600,(.004,.165,.050),.0019,CASTB,B)); gc.append(rb(V3(-.462,0,.408),(.060,.050,.005),.002,CASTB)); gc.append(rb(V3(-.4975,0,.4665)-GN*.030,(.040,.018,.030),.006,CASTB,B))
-gc.append(rb((-.512,0,.399),(.012,.120,.034),.004,CASTB,basis((1,0,.55)))); gc.append(rb((-.485,0,.376),(.070,.090,.010),.003,CASTB))
-join("clocks",gc)
+GN=Vector((.645,0,.764)).normalized(); GN=Vector((.645,0,.764)).normalized()
+exec(open("cockpit.py").read())
 # ---------- bars, controls, mirrors
 hb=[]
 for s in(1,-1):
-    bar=spl([(-.436,s*.112,.372),(-.428,s*.135,.404),(-.412,s*.165,.420),(-.390,s*.205,.415),(-.3600,s*.248,.4030),(-.284,s*.372,.3570)],10); hb.append(tube("bar",bar,.0108,CHROME,24)); hb.append(tube("riser",[fp(.322,s),V3(-.436,s*.112,.372)],[.016,.0145],CASTB,24))
+    bar=spl([fp(.3245,s)+V3(.004,s*.018,0),(fx(.3245)+.008,s*.1290,.3290),(-.4250,s*.1430,.3520),(-.4180,s*.1530,.3830),(-.4060,s*.1700,.4080),(-.3860,s*.2060,.4150),(-.3600,s*.248,.4030),(-.284,s*.372,.3570)],10); hb.append(tube("bar",bar,.0110,CAST,28)); hb.append(tube("sock",[fp(.3245,s)+V3(.004,s*.012,0),bar[7],bar[8]],[.0165,.0165,.0145],CAST,28)); hb.append(rod(fp(.3245,s,.024)+V3(0,s*.004,0),fp(.3245,s,.034)+V3(0,s*.004,0),.0050,BOLT,6))
     a,b=V3(-.3560,s*.2545,.4006),V3(-.2835,s*.3728,.3567); d=(b-a).normalized(); L=(b-a).length
     pr=[(0,.0150),(.002,.0215),(.006,.0215),(.008,.0172)]
     for i in range(15): t=.010+i*(L-.024)/15; h=(L-.024)/15; pr+=[(t,.0172),(t+h*.62,.0172),(t+h*.68,.0160),(t+h*.94,.0160)]
     pr+=[(L-.010,.0172),(L-.008,.0195),(L-.002,.0195),(L,.0170)]
     hb.append(tube("grip",[a+d*t for t,_ in pr],[r for _,r in pr],RUB,28)); hb.append(tube("end",[b,b+d*.002,b+d*.010,b+d*.012],[.0150,.0165,.0165,.0140],STEEL,28))
-    q=bar[34]; Q=basis(d); hb.append(rb(q+V3(.004,0,.002),(.052,.050,.044),.011,CASTB,Q)); hb.append(rb(q+V3(.024,s*.002,.012),(.026,.018,.018),.005,CASTB,Q)); hb.append(rb(q+V3(.030,-s*.004,.016),(.014,.010,.012),.003,REDB if s>0 else RUB,Q))
+    q=bar[54]; Q=basis(d); hb.append(rb(q+V3(.004,0,.002),(.052,.050,.044),.011,CASTB,Q)); hb.append(rb(q+V3(.024,s*.002,.012),(.026,.018,.018),.005,CASTB,Q)); hb.append(rb(q+V3(.030,-s*.004,.016),(.014,.010,.012),.003,REDB if s>0 else RUB,Q))
     pv=V3(-.4300,s*.196,.4120); hb.append(rb(pv+V3(.012,-s*.004,.002),(.036,.030,.022),.006,CAST,Q))    # lever perch and lever
     lv=spl([pv,(-.4360,s*.225,.4060),(-.4330,s*.290,.3830),(-.4170,s*.345,.3520),(-.4040,s*.3780,.3370)],8); n=len(lv); hb.append(tube("lever",lv,[.0072-.0022*i/n for i in range(n)],CAST,16)); hb.append(turned([(0,-.0085),(.0050,-.0070),(.0082,-.0025),(.0082,.0025),(.0050,.0070),(0,.0085)],lv[-1],(0,s,-.4),CAST,24))
     hd_=V3(-.2760,s*.3560,.5210); nm=Vector((.90,-s*.42,.04)).normalized()
@@ -92,6 +92,7 @@ for s in(1,-1):
     # cables
     hb.append(cable([pv+V3(-.004,-s*.012,0),(-.452,s*.150,.396),(-.470,s*.110,.352),(-.462,s*.070,.300),(-.420,s*.050,.240),(-.385,s*.045,.19)])); hb.append(cable([q+V3(-.02,-s*.02,-.015),(-.440,s*.140,.375),(-.455,s*.075,.335),(-.405,s*.040,.290),(-.37,s*.035,.25)],.0045))
 rc=V3(-.4310,.1700,.4180); hb+=[tube("res",[rc,rc+V3(0,0,.002),rc+V3(0,0,.040),rc+V3(0,0,.0405),rc+V3(0,0,.050),rc+V3(0,0,.052)],[.0220,.0240,.0250,.0268,.0268,.0245],CASTB,48),rod(rc+V3(.004,.012,-.003),rc+V3(.004,.05,-.010),.0100,CASTB,20)]
+hb.append(rod(rc+V3(-.0238,.004,.022),rc+V3(-.0258,.004,.022),.0085,CAL,32))
 for a in(0,1): hb.append(rod(rc+V3((-1)**a*.017,0,.051),rc+V3((-1)**a*.017,0,.0532),.0032,BOLT,12))
 hb.append(cable([rc+V3(-.012,-.02,.004),(-.462,.120,.400),(-.478,.090,.35),(-.468,.055,.26),(-.455,.02,.215),(-.445,-.05,.200)]))
 join("controls",hb)

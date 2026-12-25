@@ -31,6 +31,8 @@ The proportions pass measured the model against a factory side photo:
   clocks, bars, mirrors, mudguard, cooler and tail. Then `body2.py -- body` and `simplify.mjs` again.
 - `build.py` lifts the bodywork 17 mm and runs `front.py` (whole front end), `rear.py` (tail light,
   plate, indicators, engine covers) and `bake.py`. `lens.py` draws the lens and plate textures.
+- `front.py` runs `cockpit.py` (clocks, clock bracket, top yoke, ignition). `dials.py` draws the clock
+  faces, ignition ring and yoke badge; it replaces the dial faces from `tex.py`.
 - `DRAFT=1` skips the baked shading for a quick look.
 
 For new parts only steps 6 and 7 are needed; their inputs are kept in the work folder.

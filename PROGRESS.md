@@ -364,6 +364,9 @@ Open / for the owner
   shorter, oil cooler moved back. New to measure: six-sided tail light, plate, indicators, fork,
   yokes, clocks, bars, levers, mirrors, mudguard, front caliper, engine side covers. Front wheel has
   one disc on the left and a closed black hub on the right. 688k triangles, 10.6 MB.
+- Cockpit rebuilt from the owner's close-ups: speedometer now on the left, new dial faces with raised
+  needles, chrome bezels, shaped clock bracket with wiring, sculpted top yoke with ignition, fork caps
+  and badge, silver clip-on bars. Torn tank nose repaired. 712k triangles, 11 MB.
 - Known: foot controls, rear caliper and the crankcase around the covers are still Meshy's and look
   soft very close up. The oil cooler has no hoses. Tyres carry a size marking only, no maker's name.
 - The SOW excludes a fitment engine. This is a visual configurator for one bike with no
