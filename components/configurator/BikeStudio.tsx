@@ -18,7 +18,7 @@ const SEATS: { id: SeatId; label: string; note: string }[] = [
 // All are the same size, so tyres and brakes stay as they are.
 const WHEELS: { id: WheelId; label: string; note: string }[] = [
   { id: "spoked", label: 'Stock 18" spokes', note: "18-inch spoked, black rims, stock" },
-  { id: "spoked-silver", label: 'Silver 18" spokes', note: "18-inch spoked, polished silver rims, black hubs" },
+  { id: "spoked-silver", label: 'Silver 18" spokes', note: "18-inch spoked, brushed silver rims, black hubs" },
   { id: "alloy", label: 'OEM 18" alloys', note: "18-inch seven-spoke alloy, black, OEM" },
 ];
 const factoryWheels = (id: ColourId): WheelId => (COLOURS.find((c) => c.id === id)?.alloy ? "alloy" : "spoked");

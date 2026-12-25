@@ -313,7 +313,7 @@ export async function createBikeScene(
   };
   setHeadlight("led");
 
-  // Silver spokes are the same wheels with a polished rim. The hub stays black, and only the spoked wheels use rim_black.
+  // Silver spokes are the same wheels with a brushed silver rim. The hub stays black, and only the spoked wheels use rim_black.
   let rim: THREE.MeshStandardMaterial | undefined;
   bike.getObjectByName("wheel_front_spoked")?.traverse((o) => {
     if (o instanceof THREE.Mesh && o.material.name === "rim_black") rim = o.material;
@@ -323,10 +323,11 @@ export async function createBikeScene(
   const setWheels = (id: WheelId) => {
     if (rim && blackRim) {
       const silver = id === "spoked-silver";
-      if (silver) rim.color.setScalar(0.8);
+      if (silver) rim.color.setScalar(0.74);
       else rim.color.copy(blackRim.color);
-      rim.metalness = silver ? 1 : blackRim.metal;
-      rim.roughness = silver ? 0.14 : blackRim.rough;
+      rim.metalness = silver ? 0.7 : blackRim.metal;
+      rim.roughness = silver ? 0.4 : blackRim.rough;
+      rim.envMapIntensity = silver ? 1.6 : 1; // a soft finish needs more light to read as silver, not grey
     }
     for (const end of ["front", "rear"])
       for (const kind of ["spoked", "alloy"] as const) {
