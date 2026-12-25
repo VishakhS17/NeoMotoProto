@@ -63,6 +63,13 @@ The engine pass (the scan's engine, intake, pegs and heel plates were one melted
   `controls_foot`. The polished covers are still in `rear.py`.
 - `eg.py` puts the model and the owner's side photos on one measuring grid; every position was read from it.
 
+The handlebar pass:
+
+- `cameras.py <folder>` works out the real cameras of four factory studio photos from points marked on them, using the
+  bike's symmetry, and gives the 3D position of the bars, levers and mirrors. It writes `cams.npz` to the folder.
+- `photo_view.py` renders the model through those same cameras, so model and photo can be compared like for like.
+- `bars.py` (run by `front.py`) models the risers, grips, switches, levers, reservoir and mirrors from those positions.
+
 For new parts only steps 6 and 7 are needed; their inputs are kept in the work folder.
 `close.py` renders close-ups for checking.
 

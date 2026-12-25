@@ -23,7 +23,7 @@ gc.append(slab_n(cr(half+[(u,-v) for u,v in half[-2:0:-1]],6),.0040,.0012,CASTB,
 gc.append(slab_n([(.018,-.020),(.022,-.012),(.022,.012),(.018,.020),(-.036,.024),(-.040,.018),(-.040,-.018),(-.036,-.024)],.010,.003,CASTB,GM-GN*.0130-UPg*.004,Matrix((GN,(0,1,0),UPg)).transposed()))
 k=GM-GN*.0080-UPg*.014; gc+=[turned([(.0092,0),(.0092,.0040),(.0080,.0052),(.0066,.0048),(.0064,.0030),(0,.0036)],k,GN,RUB,32)]
 # the stay from the plate down to the yoke
-YZ=.376; YO=V3(fx(YZ),0,YZ); YU=-fd; YF=Vector((YU.z*-1,0,YU.x)).normalized(); YF=YF if YF.x<0 else -YF; RY=Matrix((YU,(0,1,0),YF)).transposed(); yp=lambda h,u,v:YO+YU*h+YF*u+V3(0,v,0)
+YZ=.384; YO=V3(fx(YZ),0,YZ); YU=-fd; YF=Vector((YU.z*-1,0,YU.x)).normalized(); YF=YF if YF.x<0 else -YF; RY=Matrix((YU,(0,1,0),YF)).transposed(); yp=lambda h,u,v:YO+YU*h+YF*u+V3(0,v,0)
 a_=GM-GN*.0590-UPg*.036; b_=yp(-.004,.056,0); 
 for sy in(-.024,.024): gc.append(tube("stay",spl([a_+V3(0,sy,0),a_.lerp(b_,.5)+V3(-.004,sy,0),b_+V3(0,sy*.9,0)],6),.0058,CASTB,12))
 # folded steel bracket and the wiring that fills the space behind the lamp
@@ -37,7 +37,7 @@ PM_dials=[face_disc("dial_speedo","speedo.png",GM+V3(0,-.0535,0)-GN*.0046,GN,UPg
 yk=[]; half=[(.054,0),(.051,.016),(.036,.030),(.022,.046),(.022,.064),(.030,.084),(.028,.106),(.014,.122),(-.006,.126),(-.024,.116),(-.031,.098),(-.034,.076),(-.046,.054),(-.066,.034),(-.077,.016),(-.079,0)]
 out=cr(half+[(u,-v) for u,v in half[-2:0:-1]],8); yk.append(slab_n(out,.0200,.0045,YOK,yp(0,0,0),RY)); ctr=out.mean(0); yk.append(slab_n(ctr+(out-ctr)*[.62,.70],.0060,.0025,YOK,yp(.0105,0,0),RY))
 for s in(1,-1):
-    yk.append(turned([(.0300,-.0100),(.0305,.0080),(.0300,.0125),(.0285,.0140),(.0235,.0140)],yp(0,0,s*FY),YU,YOK,64)); yk.append(turned([(.0240,.0120),(.0240,.0205),(.0225,.0222),(.0180,.0222),(.0172,.0212),(.0165,.0212),(.0160,.0240),(.0145,.0252),(0,.0252)],yp(0,0,s*FY),YU,CASTB,64))
+    yk.append(turned([(.0300,-.0100),(.0305,.0080),(.0300,.0125),(.0285,.0140),(.0235,.0140)],yp(0,0,s*FY),YU,YOK,64)); yk.append(turned([(.0212,.0120),(.0212,.0205),(.0202,.0218),(0,.0218)],yp(0,0,s*FY),YU,STEEL,64)); yk.append(rod(yp(.0210,0,s*FY),yp(.0268,0,s*FY),.0160,STEEL,6)); yk.append(rod(yp(.0262,0,s*FY),yp(.0276,0,s*FY),.0128,STEEL,6))
     yk.append(rod(yp(.000,-.034,s*.083),yp(.000,-.044,s*.083),.0048,BOLT,6))
 yk.append(turned([(.0185,.0120),(.0185,.0150),(.0172,.0170),(.0160,.0178),(.0085,.0178),(.0080,.0168)],yp(0,-.053,0),YU,CAST,48)); yk.append(turned([(.0083,.0170),(.0083,.0152),(0,.0152)],yp(0,-.053,0),YU,BLK,6))
 yk.append(turned([(.0290,.004),(.0290,.0180),(.0275,.0205),(.0265,.0210),(.0265,.0330),(.0255,.0350),(.0240,.0354)],yp(0,.026,0),YU,CASTB,64)); 

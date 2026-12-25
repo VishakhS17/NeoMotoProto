@@ -408,3 +408,13 @@ Open / for the owner
 - Found while checking: on one page load the red tank showed black, because the graphics card had left the small copies
   of its texture empty. The page now makes those copies itself (`withOwnMipmaps` in `scene.ts`), and
   `qa-d7.mjs` checks that the red tank is red.
+
+### Configurator: handlebars rebuilt to the photos (2026-12-25)
+
+- Real camera positions were solved for four of the owner's photos, so each part could be placed in 3D.
+- Bars: the clamp was about 1 mm high and 10 mm too wide, the top yoke about 8 mm too low, and the risers too thick.
+  All corrected; the riser is now a slim arm off a collar under the yoke.
+- New levers with brackets and pivot bolts, switch housings, grips, bar ends, brake reservoir, mirrors and stems,
+  fork caps and cables.
+- Simplified: switch markings and the ignition key are not modelled; both mirrors sit at the same angle.
+- Checks: `scripts/qa-d7.mjs`, tsc, eslint and build.

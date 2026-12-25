@@ -171,7 +171,7 @@ function withOwnMipmaps(map: THREE.Texture) {
 }
 
 /** Bright-plated and lacquered parts, which mirror the gloss room. */
-const GLOSSY = /^(paint|decal|emblem|chrome|polished|exhaust_|mirror|black_gloss|guard_|case_|alu_cast|cast_silver|fin_alu|frame_|bolt)/;
+const GLOSSY = /^(paint|decal|emblem|chrome|polished|exhaust_|mirror|black_gloss|guard_|cast_lever|case_|alu_cast|cast_silver|fin_alu|frame_|bolt)/;
 
 export interface BikeScene {
   setVisible(part: PartId, visible: boolean): void;
