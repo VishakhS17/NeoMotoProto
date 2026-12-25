@@ -76,6 +76,36 @@ for n_ in('mark_left','mark_right','logo_left','logo_right','crest'): fair_apply
 for s,sd in((-1,"left"),(1,"right")):
     h=bv.ray_cast(Vector((-.198,s*.5,.2490)),Vector((0,-s,0))); n_=h[1] if h[1].y*s>0 else -h[1]; pp=[bv.ray_cast(Vector((-.198+.030*a,s*.5,.2490+.030*b)),Vector((0,-s,0)))[0] for a,b in((-1,0),(1,0),(0,-1),(0,1))]; n_=(pp[1]-pp[0]).cross(pp[3]-pp[2]).normalized(); n_=n_ if n_.y*s>0 else -n_; c=h[0]+n_*.0012
     rm=turned([(.0370,-.0060),(.0385,-.0045),(.0388,.0012),(.0378,.0026),(.0362,.0030)],c,n_,mat("emblem_rim",(204,158,84),1,.26) if s<0 else bpy.data.materials["emblem_rim"],72); fd_=face_disc("ef","emblem.png",c+n_*.0028,n_,(0,0,1),.0365); fd_.data.materials.clear(); fd_.data.materials.append(EMB); join("emblem_"+sd,[rm,fd_])
+import bmesh      # the painted hump: close the scan's pinholes, smooth its pits away, then thin it (it was far denser than it looks)
+cw_=bpy.data.objects["cowl"]; me_=cw_.data; bpy.ops.object.select_all(action='DESELECT'); cw_.select_set(True); bpy.context.view_layer.objects.active=cw_
+nv_=np.zeros((len(me_.vertices),3)); lv_=np.empty(len(me_.loops),np.int32); me_.loops.foreach_get('vertex_index',lv_); ln_=np.empty(len(me_.loops)*3,np.float32); me_.corner_normals.foreach_get('vector',ln_); np.add.at(nv_,lv_,ln_.reshape(-1,3)); nv_/=np.maximum(np.linalg.norm(nv_,axis=1),1e-9)[:,None]
+from mathutils.kdtree import KDTree
+kd_=KDTree(len(nv_)); [kd_.insert(v.co,v.index) for v in me_.vertices]; kd_.balance()
+if me_.has_custom_normals: bpy.ops.mesh.customdata_custom_splitnormals_clear()
+bm=bmesh.new(); bm.from_mesh(me_); bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0002); seen=set(); isl=[]
+for f0 in bm.faces:
+    if f0 in seen: continue
+    st=[f0]; seen.add(f0); g_=[]
+    while st:
+        q=st.pop(); g_.append(q)
+        for e in q.edges:
+            for h in e.link_faces:
+                if h not in seen: seen.add(h); st.append(h)
+    isl.append(g_)
+isl.sort(key=len); print("INFO hump islands",[len(i) for i in isl][-6:]); bmesh.ops.delete(bm,geom=[f for i in isl[:-1] if len(i)<300 for f in i],context='FACES')
+bmesh.ops.holes_fill(bm,edges=[e for e in bm.edges if e.is_boundary],sides=24); bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>3]); inn=[v for v in bm.verts if not v.is_boundary]
+for _ in range(5): bmesh.ops.smooth_vert(bm,verts=inn,factor=.5,use_axis_x=True,use_axis_y=True,use_axis_z=True)
+for f in bm.faces: f.smooth=True
+for e in bm.edges: e.smooth=True
+bm.to_mesh(me_); bm.free(); m1=cw_.modifiers.new("d",'DECIMATE'); m1.ratio=.33; bpy.ops.object.modifier_apply(modifier="d")
+NN=[]
+for v in me_.vertices:      # the fitted normals of the dense hump, averaged over 7 mm so its pits drop out
+    h=kd_.find_range(v.co,.007) or [kd_.find(v.co)]; q=nv_[[i for _,i,_ in h]]; w=np.exp(-(np.array([d for *_,d in h])/.0035)**2); own=np.array(v.normal); k=q@own>.80
+    if not k.any(): NN.append(tuple(own)); continue
+    m_=(q[k]*w[k,None]).sum(0); m_/=np.linalg.norm(m_); g=k&(q@m_>.985); m_=(q[g]*w[g,None]).sum(0) if g.any() else m_; NN.append(tuple(m_/np.linalg.norm(m_)))
+me_.normals_split_custom_set_from_vertices(NN)
+for c_ in me_.color_attributes:      # even out the shading the pits had baked in
+    q=np.empty(len(c_.data)*4,np.float32); c_.data.foreach_get("color",q); q=q.reshape(-1,4); q[:,:3]=np.maximum(q[:,:3],.80); q[:,3]=1; c_.data.foreach_set("color",q.ravel())
 if not DRAFT:      # soft shading for the new parts, each with the seat it belongs to
     hid=lambda ns,v:[setattr(bpy.data.objects[k],"hide_render",v) for k in ns]; hid(("seat_stock","cowl","mark_left","mark_right","panel120_left","panel120_right","crest","guard_tag","emblem_left","emblem_right"),True); hid(("seat_bench",),False)
     for SB,h_,v_ in((SB,("seat_stock","cowl"),("seat_bench",)),(S1,("seat_bench",),("seat_stock","cowl"))):

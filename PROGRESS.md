@@ -480,3 +480,11 @@ Open / for the owner
 - Not changed: number plate, painted seat cowl. Apex Grey and Slipstream Blue wear alloy wheels in the photos, ours have spokes.
 - Checks: 28 of 28 configurator checks, tsc, eslint and build clean.
 - Next on the list: parts 11 to 14 (clocks, side panels and frame, fork and mudguard, tank).
+
+### Configurator: alloy wheels (2026-12-26)
+
+- Apex Grey and Slipstream Blue now have the black seven-spoke alloys from the owner's photos. Tyres, discs and the 18-inch rim
+  size are unchanged; the other ten colours keep spokes. The wheel note in the parts list follows the colour.
+- The painted seat hump was cleaned of small scan pits and thinned, which paid for the new wheels: 13.80 MB (was 13.87).
+- Hub detail behind the front fork and rear disc is estimated, since the photos hide it.
+- Checks: 28 of 28 configurator checks, tsc, eslint and build clean.

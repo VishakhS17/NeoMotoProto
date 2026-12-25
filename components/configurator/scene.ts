@@ -30,8 +30,9 @@ const PARTS: Record<PartId, { node: string; pivot?: V3; out: V3 }[]> = {
     { node: "header_right", out: [-0.02, -0.02, -0.3] },
   ],
   wheels: [
-    { node: "wheel_front", pivot: [-0.6833, -0.2384, 0], out: [-0.42, 0, 0] },
-    { node: "wheel_rear", pivot: [0.6745, -0.235, 0], out: [0.46, 0, 0] },
+    // Tyre and disc, then the two centres. The colour decides which centre shows.
+    ...["wheel_front", "wheel_front_spoked", "wheel_front_alloy"].map((node) => ({ node, pivot: [-0.6833, -0.2384, 0] as V3, out: [-0.42, 0, 0] as V3 })),
+    ...["wheel_rear", "wheel_rear_spoked", "wheel_rear_alloy"].map((node) => ({ node, pivot: [0.6745, -0.235, 0] as V3, out: [0.46, 0, 0] as V3 })),
   ],
 };
 

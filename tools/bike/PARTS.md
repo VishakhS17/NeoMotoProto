@@ -2,7 +2,7 @@
 
 Compared with the owner's photos through the same cameras (2026-12-25). Work from the top. The most visible gaps come first.
 Weight is the share of the model before compression. The list started at 40 MB, 887,000 triangles and a 14.95 MB download.
-After part 1 it is 35 MB, 802,000 triangles and 13.63 MB. After parts 2 to 5 it is still 13.63 MB (797,000 triangles). After parts 6 to 10 it is 13.87 MB (807,000 triangles). Measure it again with `cost.mjs`.
+After part 1 it is 35 MB, 802,000 triangles and 13.63 MB. After parts 2 to 5 it is still 13.63 MB (797,000 triangles). After parts 6 to 10 it is 13.87 MB (807,000 triangles); with the alloy wheels 13.80 MB (811,000). Measure it again with `cost.mjs`.
 Budget: the download must not grow past 14 MB, so new detail is paid for by trimming parts that are heavier than they look.
 
 | # | Part | What is off against the photos | Weight |
@@ -25,4 +25,4 @@ Budget: the download must not grow past 14 MB, so new detail is paid for by trim
 | - | Handlebars, levers, mirrors | Done; could be trimmed | 4.3 MB |
 
 Colours: Apex Grey, Slipstream Blue and 120th Anniversary wear a black engine and exhaust (`BLACKED` in `colours.ts`).
-The Apex Grey and Slipstream Blue photos also show alloy wheels; ours still have spokes.
+Apex Grey and Slipstream Blue also wear seven-spoke alloys (`alloy.py`): same tyres, discs and 18-inch rims, only the centre differs.

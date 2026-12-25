@@ -205,7 +205,7 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
 
   const setColour = (id: ColourId) => {
     const index = COLOURS.findIndex((k) => k.id === id);
-    const { mark, guard, lamp = STOCK_LAMP, black } = COLOURS[index];
+    const { mark, guard, lamp = STOCK_LAMP, black, alloy } = COLOURS[index];
     uniform.value = index;
     const stock = id === "rocker-red";
     const anniversary = id === "120th-anniversary";
@@ -215,6 +215,10 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
       show(`badge_${side}`, !anniversary);
       show(`panel120_${side}`, anniversary);
       show(`emblem_${side}`, anniversary);
+    }
+    for (const end of ["front", "rear"]) {
+      show(`wheel_${end}_alloy`, !!alloy);
+      show(`wheel_${end}_spoked`, !alloy);
     }
     show("crest", anniversary);
     show("guard_tag", anniversary);

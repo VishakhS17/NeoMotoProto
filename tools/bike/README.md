@@ -91,6 +91,8 @@ The part-by-part pass:
   scanned body away behind the frame tube.
 - `shock.py` (run from `parts2.py`): rear shocks and oil cooler. `seat1.py` (run from `seat.py`): the single seat, whose outline
   is ray-cast from the scan. Run `tail_tex.py` once first: it draws the tail lens and the cooler grille.
+- `alloy.py` (run from `build.py`): the cast wheel centres. Each wheel is three nodes: `wheel_front` (tyre, disc) plus
+  `wheel_front_spoked` or `wheel_front_alloy`, and the same at the rear. `alloy: true` in `colour-options.ts` picks the alloy.
 - Engine covers are in `rear.py`: `pillow` shapes them, `shoulder` gives a flat face with rounded edges, `carve` cuts the
   bolt scoops.
 

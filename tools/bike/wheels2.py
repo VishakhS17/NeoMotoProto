@@ -71,7 +71,8 @@ def absring(r0,r1,y,n):
     for i in range(n): a=2*pi*i/n; w_=.36*2*pi/n; H.append([(q*math.cos(a+b_),q*math.sin(a+b_)) for q,b_ in((r0+.0022,-w_/2),(r1-.0022,-w_/2),(r1-.0022,w_/2),(r0+.0022,w_/2))])
     return mv(plate("abs",H,.0018,STEEL,.0002),y)
 F0=(-.6833,0,-.2384); R0=(.6745,0,-.2350)
-f=[hub(.036,.0215,.062,.024,HUBB),rimring(.0305),*spokes(.0365,.0215,.2050),*tyre(.3085,.0490,18,(("VREDESTEIN",pi*.5,.0200),("CENTAURO",-pi*.5,.0200),("100/90-18  M/C 56H",0,.0085),("TUBE TYPE",pi,.0085)),TYRE)]
+FS=[hub(.036,.0215,.062,.024,HUBB),rimring(.0305),*spokes(.0365,.0215,.2050)]      # spoked centre; the cast one is in alloy.py
+f=[*tyre(.3085,.0490,18,(("VREDESTEIN",pi*.5,.0200),("CENTAURO",-pi*.5,.0200),("100/90-18  M/C 56H",0,.0085),("TUBE TYPE",pi,.0085)),TYRE)]
 # front brake: a floating disc on ten buttons, held by a slotted black carrier
 def fdisc(y):
     N=200; tab=lambda a:max(0,math.cos(10*a))**2.2; inn=[((.1185-.0125*tab(a))*math.cos(a),(.1185-.0125*tab(a))*math.sin(a)) for a in np.linspace(0,2*pi,N,endpoint=False)]; H=[circ(.1530,144),inn]
@@ -94,9 +95,10 @@ for i in range(10):
     a=2*pi*i/10; f.append(mv(lathe("button",[(0,-.0062),(.0022,-.0062),(.0030,-.0052),(.0052,-.0052),(.0074,-.0044),(.0078,-.0030),(.0078,.0034),(0,.0034)],BOLT,16),-.0335,.1112*math.cos(a),.1112*math.sin(a)))
 for i in range(5):
     a=2*pi*(i+.25)/5; f.append(mv(lathe("hubbolt",[(0,-.0100),(.0030,-.0098),(.0056,-.0082),(.0062,-.0062),(.0084,-.0058),(.0084,0)],BOLT,14),-.0370,.0385*math.cos(a),.0385*math.sin(a)))
-f+=[lathe("cover",[(.0105,.0540),(.0200,.0535),(.0260,.0490),(.0300,.0465),(.0560,.0440),(.0680,.0415),(.0760,.0370),(.0805,.0300),(.0820,.0220),(.0815,.0140),(.0700,.0110),(.0200,.0110)],HUBB,96)]
-for i in range(20): a=2*pi*i/20; f.append(tube("rb",[(.034*math.cos(a),.0452,.034*math.sin(a)),(.056*math.cos(a),.0438,.056*math.sin(a)),(.071*math.cos(a),.0390,.071*math.sin(a)),(.0790*math.cos(a),.0318,.0790*math.sin(a))],[.0022,.0026,.0026,.0018],HUBB,8))
-r=[hub(.044,.027,.074,.03,HUBB),rimring(.0335),*spokes(.0445,.027,.2050),*tyre(.3120,.0620,14,(("VREDESTEIN",pi*.5,.0200),("CENTAURO",-pi*.5,.0200),("130/70-18  M/C 63H",0,.0085),("TUBE TYPE",pi,.0085)),TYRER)]
+FS+=[lathe("cover",[(.0105,.0540),(.0200,.0535),(.0260,.0490),(.0300,.0465),(.0560,.0440),(.0680,.0415),(.0760,.0370),(.0805,.0300),(.0820,.0220),(.0815,.0140),(.0700,.0110),(.0200,.0110)],HUBB,96)]
+for i in range(20): a=2*pi*i/20; FS.append(tube("rb",[(.034*math.cos(a),.0452,.034*math.sin(a)),(.056*math.cos(a),.0438,.056*math.sin(a)),(.071*math.cos(a),.0390,.071*math.sin(a)),(.0790*math.cos(a),.0318,.0790*math.sin(a))],[.0022,.0026,.0026,.0018],HUBB,8))
+RS=[hub(.044,.027,.074,.03,HUBB),rimring(.0335),*spokes(.0445,.027,.2050)]
+r=[*tyre(.3120,.0620,14,(("VREDESTEIN",pi*.5,.0200),("CENTAURO",-pi*.5,.0200),("130/70-18  M/C 63H",0,.0085),("TUBE TYPE",pi,.0085)),TYRER)]
 r+=[rotor(.1165,.0800,.0046,.0675,[(.0925,0),(.1020,.36),(.1095,.68)],0,.0030,14),*spider(.0790,.024,.0045,.0675,6,GLOSS),absring(.036,.045,.0715,38)]
 r.append(lathe("drum",[(.030,-.0530),(.0555,-.0530),(.0585,-.0500),(.0585,-.0130),(.0555,-.0090),(.030,-.0090)],HUBB,64))
 r.append(mv(plate("ringc",[circ(.0850,96),circ(.0660,72)],.0042,CARR,.0005),.0675))

@@ -18,7 +18,7 @@ const PARTS: { id: PartId; label: string; note: string }[] = [
   { id: "headlight", label: "Headlight", note: "" },
   { id: "silencers", label: "Silencers", note: "Twin upswept, stock" },
   { id: "headers", label: "Header pipes", note: "Left and right, stock" },
-  { id: "wheels", label: "Wheels", note: "18-inch spoked, stock" },
+  { id: "wheels", label: "Wheels", note: "" },
 ];
 
 const VIEWS: { id: ViewId; label: string }[] = [
@@ -80,6 +80,11 @@ export function BikeStudio() {
 
   const colourName = COLOURS.find((c) => c.id === colour)?.name;
   const ready = status === "ready";
+  const noteOf = (id: PartId, note: string) => {
+    if (id === "headlight") return HEADLIGHTS.find((h) => h.id === headlight)?.note;
+    if (id === "wheels") return COLOURS.find((c) => c.id === colour)?.alloy ? "18-inch alloy, stock" : "18-inch spoked, stock";
+    return note;
+  };
 
   return (
     <div className="mx-auto max-w-[1320px] px-4 py-8 md:px-6 lg:px-8">
@@ -197,7 +202,7 @@ export function BikeStudio() {
                   <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-2">
                     <span>
                       <span className="block font-semibold">{p.label}</span>
-                      <span className="block text-sm text-ink-3">{p.id === "headlight" ? HEADLIGHTS.find((h) => h.id === headlight)?.note : p.note}</span>
+                      <span className="block text-sm text-ink-3">{noteOf(p.id, p.note)}</span>
                     </span>
                     <input
                       type="checkbox"

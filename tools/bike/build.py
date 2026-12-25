@@ -112,6 +112,8 @@ def shift(obs,o):
     for q in obs: q.data.transform(Matrix.Translation(o))
     return obs
 WF=join("wheel_front",shift(f,F0),F0); WR=join("wheel_rear",shift(r,R0),R0)
+exec(open("alloy.py").read())
+for n_,g_,o_ in(("wheel_front_spoked",FS,F0),("wheel_rear_spoked",RS,R0),("wheel_front_alloy",FA,F0),("wheel_rear_alloy",RA,R0)): join(n_,shift(g_,o_),o_)
 # ---------- chain (open loop between hidden front sprocket and rear)
 cf=Vector((.10,-.215)); cr=Vector((R0[0],R0[2])); rf,rr=.040,pr; dv=cr-cf; L=dv.length; th=math.atan2(dv.y,dv.x); be=math.acos((rf-rr)/L)
 pt=lambda c,r,a:(c.x+r*math.cos(a),c.y+r*math.sin(a)); path=[pt(cf,rf,th+be)]
