@@ -46,6 +46,16 @@ The seat and colour pass:
 - Paint schemes are drawn by a shader in `components/configurator/colours.ts`; names, badges and mudguard
   finishes are in `colour-options.ts`. A new colour needs an entry in each, no Blender work.
 
+The gloss pass (mirror finishes show every ripple of the scan):
+
+- `fair.py` (plain Python, once): fits one smooth, symmetrical, crease-keeping surface to the scanned tank and seat
+  hump. Reads `raw/g_paint.npz`, `g_paint_nose.npz` and `g_cowl.npz` (vertices `v`, triangles `t`), writes `fair.npz`.
+- `fairuse.py` (run by `build.py`): replaces the tank with an even mesh on that surface, with exact normals and a
+  modelled bottom seam, and moves the hump onto its surface.
+- `calm.mjs` (run by `pack.sh`): glossy parts keep 16-bit normals, matt parts drop to 8. Do not pack with
+  `meshopt --level high`: it forces 8 bits everywhere and puts saw-teeth in the reflections.
+- The room the paint and chrome reflect is `glossEnvironment` in `components/configurator/scene.ts`.
+
 For new parts only steps 6 and 7 are needed; their inputs are kept in the work folder.
 `close.py` renders close-ups for checking.
 

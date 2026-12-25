@@ -388,3 +388,12 @@ Open / for the owner
 - Not built, only listed for the owner: wheel, engine, exhaust, mirror and handlebar differences per colour.
 - The configurator now has its own page, `/configurator`, linked from the top bar and the phone menu. The old
   `/demo/configurator` address redirects there. There is no homepage section, by the owner's choice.
+
+### Configurator: gloss paint and chrome (2026-12-25)
+
+- All 12 colours have a deep gloss lacquer. Mr. Clean is mirror chrome; 120th Anniversary is a near-black chrome.
+- The scanned tank was rebuilt as an even, symmetrical surface (about 1 mm from the scan at most points), because
+  mirror finishes showed every ripple. The seat hump was smoothed onto its own fitted surface.
+- Paint, chrome and exhaust reflect a new high-contrast studio. The model is 13.8 MB (was 12.2 MB): glossy
+  parts need finer surface directions.
+- Checks: `scripts/qa-d7.mjs` 27/27, tsc, eslint and build clean.

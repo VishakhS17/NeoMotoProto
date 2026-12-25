@@ -182,6 +182,7 @@ F=[(i*61+j,(i+1)*61+j,(i+1)*61+j+1,i*61+j+1) for i in range(44) for j in range(6
 ns=obj("paint_nose",V,F,PM,sharp=180); ns.data.polygons[0].normal.z<0 and ns.data.flip_normals(); U=ns.data.uv_layers.new(name="UVMap")
 for l in ns.data.loops: U.data[l.index].uv=(.5,min(max((ns.data.vertices[l.vertex_index].co.y+.19)/.38,.01),.99))
 q_=(X_<-.222)&(X_>-.375)&(np.abs(Y_)<.0385)&(Z_>.30); lim=terms(X_[q_],Y_[q_])@cf-.0016; w_[q_,2]=np.minimum(Z_[q_],lim); pt.data.vertices.foreach_set("co",w_.ravel()); pt.data.update()
+exec(open("fairuse.py").read())
 cap_=lathe("cap",[(0,.0262),(.026,.0258),(.0325,.0245),(.0352,.0220),(.0362,.0190),(.0362,.0125),(.0375,.0118),(.0430,.0112),(.0452,.0090),(.0460,.0050),(.0478,.0035),(.0482,.0010),(.0482,-.014)],CHROME,96)
 cap_.data.transform(Matrix.Rotation(pi/2,4,'X')); cap_.data.transform(Matrix.Rotation(math.radians(-1.5),4,'Y')); mv(cap_,0.0003,-.179,.3745); lk=lathe("lk",[(0,.0285),(.0085,.0285),(.0098,.0273),(.0098,.024)],STEEL,32); lk.data.transform(Matrix.Rotation(pi/2,4,'X')); mv(lk,.0003,-.179,.3745)
 join("fuel_cap",[cap_,lk])

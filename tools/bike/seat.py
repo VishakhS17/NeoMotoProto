@@ -64,12 +64,13 @@ SB=join("seat_bench",bn)
 # ---------- decal patches for the colour options (textures are swapped in by the page)
 MK=texmat("decal_mark","lettering.png",.3,0,alpha=True,ext='EXTEND',coat=1); P12=texmat("decal_panel","panel-120.png",.35,.3,alpha=True,ext='EXTEND'); CRE=texmat("decal_crest","crest-120.png",.3,.4,alpha=True,ext='EXTEND',coat=1); EMB=texmat("emblem_brass","emblem.png",.30,.9)
 decal("paint","mark",MK,(-.190,.2560),.1700,.1160,.07); decal("body","panel120",P12,(.2850,.0800),.1330,.0944,.05,.0009)
-me=bpy.data.objects["paint"].data; T_=[bpy.data.objects["paint"],bpy.data.objects["paint_nose"]]; from mathutils.bvhtree import BVHTree; dg=bpy.context.evaluated_depsgraph_get(); bv=BVHTree.FromObject(T_[0],dg)
+me=bpy.data.objects["paint"].data; T_=[bpy.data.objects["paint"]]*2; from mathutils.bvhtree import BVHTree; dg=bpy.context.evaluated_depsgraph_get(); bv=BVHTree.FromObject(T_[0],dg)
 gx=np.linspace(-.0854,.0754,60); gy=np.linspace(-.0498,.0498,38); V=[];ok_=True
 for x in gx:
     for y in gy: h=bv.ray_cast(Vector((x,y,.6)),Vector((0,0,-1))); V.append(h[0]+h[1]*.0006)
 F=[(i*38+j,(i+1)*38+j,(i+1)*38+j+1,i*38+j+1) for i in range(59) for j in range(37)]; o=obj("crest",V,F,CRE,sharp=180); o.data.polygons[0].normal.z<0 and o.data.flip_normals(); mirror_uv(o,lambda v:(v.y/.0996+.5,(.0754-v.x)/.1608))
 V=[(-.6833+.3396*math.cos(a)-.0*y,y,-.2384+(.3396-.0250*(abs(y)/.0635)**2.4)*math.sin(a)) for a in np.radians(np.linspace(96.4,103.6,14)) for y in np.linspace(-.021,.021,16)]; F=[(i*16+j,(i+1)*16+j,(i+1)*16+j+1,i*16+j+1) for i in range(13) for j in range(15)]; o=obj("guard_tag",V,F,MK,sharp=180); o.data.polygons[0].normal.z<0 and o.data.flip_normals(); mirror_uv(o,lambda v:(.5-v.y/.042,1-(math.degrees(math.atan2(v.z+.2384,v.x+.6833))-96.4)/7.2))
+for n_ in('mark_left','mark_right','logo_left','logo_right','crest'): fair_apply(bpy.data.objects[n_],'tank',move=False,z0=.1,z1=.11)
 for s,sd in((-1,"left"),(1,"right")):
     h=bv.ray_cast(Vector((-.198,s*.5,.2490)),Vector((0,-s,0))); n_=h[1] if h[1].y*s>0 else -h[1]; pp=[bv.ray_cast(Vector((-.198+.030*a,s*.5,.2490+.030*b)),Vector((0,-s,0)))[0] for a,b in((-1,0),(1,0),(0,-1),(0,1))]; n_=(pp[1]-pp[0]).cross(pp[3]-pp[2]).normalized(); n_=n_ if n_.y*s>0 else -n_; c=h[0]+n_*.0012
     rm=turned([(.0370,-.0060),(.0385,-.0045),(.0388,.0012),(.0378,.0026),(.0362,.0030)],c,n_,mat("emblem_rim",(204,158,84),1,.26) if s<0 else bpy.data.materials["emblem_rim"],72); fd_=face_disc("ef","emblem.png",c+n_*.0028,n_,(0,0,1),.0365); fd_.data.materials.clear(); fd_.data.materials.append(EMB); join("emblem_"+sd,[rm,fd_])

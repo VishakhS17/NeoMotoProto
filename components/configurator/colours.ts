@@ -27,11 +27,11 @@ const topStrip = (half: number, sides: string) => `
 // q = bike coordinates (x back, y right, z up). tank and cowl are 0 or 1.
 const PAINT: Record<ColourId, string> = {
   "rocker-red": "",
-  "ventura-blue": `float s=smoothstep(.25,.6,sampledPaint.g); ${set([0, 130, 180], 0.62, 0.3)} ${lay("s", [243, 242, 238], 0, 0.3)}`,
+  "ventura-blue": `float s=smoothstep(.25,.6,sampledPaint.g); ${set([0, 130, 180], 0.55, 0.22)} ${lay("s", [243, 242, 238], 0, 0.3)}`,
   "black-magic": `${set(...GLOSS_BLACK)}
     float gap=band(.2305,.2905,q.z); float g=max(band(-.2100,-.1665,q.x),band(-.2335,-.2210,q.x))*(1.-gap)*tank;
     ${lay("g", [205, 160, 78], 0.55, 0.32)}`,
-  "apex-grey": `${set([152, 154, 160], 0.7, 0.32)}
+  "apex-grey": `${set([152, 154, 160], 0.65, 0.22)}
     float w=(1.-band(.2620,.3120,q.z))*tank;
     ${lay("w*band(-.2325,-.1405,q.x)", [242, 134, 30], 0, 0.28)}
     ${lay("w*band(-.1720,-.1405,q.x)", [230, 106, 24], 0, 0.28)}
@@ -42,15 +42,15 @@ const PAINT: Record<ColourId, string> = {
     ${lay("tank*band(-.2040,-.1070,u)", [226, 225, 221], 0.1, 0.28)}
     ${lay("tank*band(-.1195,-.1135,u)", [96, 95, 96], 0.2, 0.28)}
     ${lay("tank*band(-.2040,-.1600,u)", [106, 106, 109], 0.3, 0.28)}`,
-  "dr-mayhem": set(...GLOSS_BLACK) + split(0.39, -0.158, -0.169, [[214, 222, 30], 0, 0.3], [[86, 88, 95], 0.75, 0.3]),
+  "dr-mayhem": set(...GLOSS_BLACK) + split(0.39, -0.158, -0.169, [[214, 222, 30], 0, 0.3], [[86, 88, 95], 0.65, 0.22]),
   "dux-deluxe": set([232, 231, 226], 0, 0.2) + split(0.4, -0.158, -0.167, [[186, 126, 60], 0.6, 0.3], GLOSS_BLACK),
-  "ventura-storm": set([0, 116, 164], 0.62, 0.3) + split(0.385, -0.168, -0.179, [[222, 223, 225], 0.4, 0.28], GLOSS_BLACK),
+  "ventura-storm": set([0, 116, 164], 0.55, 0.22) + split(0.385, -0.168, -0.179, [[222, 223, 225], 0.4, 0.28], GLOSS_BLACK),
   "ice-queen": `${set([236, 238, 242], 0.05, 0.2)}
     float u=q.x+.40*(q.z-.205);
     ${lay("tank*band(-.2070,-.1055,u)", [30, 142, 226], 0, 0.28)}
     ${lay("tank*band(-.1980,-.1140,u)", [64, 65, 71], 0.45, 0.32)}`,
-  "mr-clean": topStrip(0.053, set([222, 223, 226], 1, 0.16)) + lay("tank*band(h-.0016,h+.0016,a)", [206, 152, 62], 0.7, 0.3),
-  "120th-anniversary": topStrip(0.0425, set([50, 49, 50], 1, 0.2)) + lay("band(h-.0014,h+.0014,a)", [222, 158, 52], 0.5, 0.3),
+  "mr-clean": topStrip(0.053, set([246, 247, 250], 1, 0.03)) + lay("tank*band(h-.0016,h+.0016,a)", [206, 152, 62], 0.7, 0.3),
+  "120th-anniversary": topStrip(0.0425, set([106, 104, 107], 1, 0.03)) + lay("band(h-.0014,h+.0014,a)", [222, 158, 52], 0.5, 0.3),
   "slipstream-blue": `${set(...GLOSS_BLACK)}
     float v=clamp((q.z-.2000)/.0865,-1.,2.);
     float rear=band(mix(-.0570,-.0850,v),mix(.1550,.1195,v),q.x); float front=band(mix(-.3100,-.2787,v),mix(-.0862,-.1147,v),q.x);
@@ -97,8 +97,10 @@ function addPaintSchemes(material: THREE.MeshStandardMaterial, uniform: { value:
       )
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif(P.rough>=0.) roughnessFactor=P.rough;")
       .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nif(P.metal>=0.) metalnessFactor=P.metal;")
-      // A slightly softer lacquer hides the small ripples of the scanned tank under dark paint.
-      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nif(P.rough>=0.){ material.clearcoatRoughness=max(material.clearcoatRoughness,.16); material.clearcoat*=.75; }\n#endif");
+      // Baked shading would leave smudges on a mirror, so chrome takes only a little of it.
+      .replace("#include <color_fragment>", frame ? "#include <color_fragment>" : "#ifdef USE_COLOR_ALPHA\ndiffuseColor.rgb*=mix(vColor.rgb,vec3(1.),.7*step(.9,P.metal));\n#elif defined(USE_COLOR)\ndiffuseColor.rgb*=mix(vColor.rgb,vec3(1.),.7*step(.9,P.metal));\n#endif")
+      // Deep, hard lacquer over every colour; bare chrome has none.
+      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nif(metalnessFactor<.5) material.specularF90=.3; // no single-pixel glare along folds\n#ifdef USE_CLEARCOAT\nmaterial.clearcoatF0=vec3(.075); material.clearcoatF90=.5; material.clearcoat=1.-smoothstep(.85,1.,P.metal); material.clearcoatRoughness=min(.0525+geometryRoughness*1.5,.4); if(P.metal<.5) material.specularColor*=.3;\n#endif");
   };
   material.customProgramCacheKey = () => (frame ? "gt650-frame" : "gt650-paint");
   material.needsUpdate = true;
