@@ -1,0 +1,262 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
+export const MODEL_URL = "/models/gt650-parts.glb";
+
+export type PartId = "headlight" | "silencers" | "headers" | "wheels";
+export type ViewId = "hero" | "left" | "right" | "front" | "rear" | "cockpit" | "headlight" | "wheel" | "exhaust";
+
+type V3 = [number, number, number];
+
+// Model space: 1 unit = 1.03 m, the bike faces -x, up is +y, its right-hand side is -z.
+const PARTS: Record<PartId, { node: string; pivot?: V3; out: V3 }[]> = {
+  headlight: [{ node: "headlight", pivot: [-0.585, 0.287, 0], out: [-0.34, 0.05, 0] }],
+  silencers: [
+    { node: "silencer_left", out: [0.2, 0.02, 0.26] },
+    { node: "silencer_right", out: [0.2, 0.02, -0.26] },
+  ],
+  headers: [
+    { node: "header_left", out: [-0.02, -0.02, 0.3] },
+    { node: "header_right", out: [-0.02, -0.02, -0.3] },
+  ],
+  wheels: [
+    { node: "wheel_front", pivot: [-0.6833, -0.2384, 0], out: [-0.42, 0, 0] },
+    { node: "wheel_rear", pivot: [0.6745, -0.2318, 0], out: [0.46, 0, 0] },
+  ],
+};
+
+const VIEWS: Record<ViewId, { pos: V3; target: V3 }> = {
+  hero: { pos: [-2.15, 0.62, 2.0], target: [0, -0.04, 0] },
+  left: { pos: [0, 0.05, 3.05], target: [0, -0.02, 0] },
+  right: { pos: [0, 0.05, -3.05], target: [0, -0.02, 0] },
+  front: { pos: [-3.0, 0.25, 0.01], target: [0, -0.02, 0] },
+  rear: { pos: [2.5, 0.55, 1.55], target: [0.1, -0.04, 0] },
+  cockpit: { pos: [0.42, 0.98, 0.2], target: [-0.42, 0.33, 0] },
+  headlight: { pos: [-1.55, 0.42, 0.55], target: [-0.55, 0.26, 0] },
+  wheel: { pos: [-1.35, -0.05, 1.15], target: [-0.66, -0.22, 0] },
+  exhaust: { pos: [1.25, 0.12, 1.35], target: [0.45, -0.2, 0.12] },
+};
+
+/** Photo-studio lighting: large soft boxes on a pale room, so metal has something to reflect. */
+function studioEnvironment(renderer: THREE.WebGLRenderer) {
+  const room = new THREE.Scene();
+  const trash: { dispose(): void }[] = [];
+  const box = (w: number, h: number, d: number, at: V3, value: number, side: THREE.Side = THREE.FrontSide) => {
+    const geo = new THREE.BoxGeometry(w, h, d);
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(value, value, value), side });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(...at);
+    mesh.lookAt(0, 0, 0);
+    room.add(mesh);
+    trash.push(geo, mat);
+  };
+  const shellGeo = new THREE.SphereGeometry(12, 32, 32);
+  const shellMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    vertexShader: "varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+    fragmentShader:
+      "varying vec3 p; void main(){ float h=p.y; float v=mix(.05,.24,smoothstep(-.22,.04,h)); v=mix(v,.5,smoothstep(.05,.9,h)); v=mix(v,.30,smoothstep(-.35,-.9,h)); gl_FragColor=vec4(vec3(v)*vec3(1.,.985,.965),1.); }",
+  });
+  room.add(new THREE.Mesh(shellGeo, shellMat));
+  trash.push(shellGeo, shellMat);
+  box(7, 2.6, 0.1, [0, 8, 0.5], 7);
+  box(6, 1.4, 0.1, [-2, 3.6, 8], 6.5);
+  box(6, 1.4, 0.1, [2, 3.6, -8], 6.5);
+  box(1.2, 5, 0.1, [-8.5, 2, 3], 8);
+  box(1.2, 5, 0.1, [8.5, 2, -3], 6);
+  box(1.0, 4, 0.1, [7.5, 1.5, 5], 4);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const target = pmrem.fromScene(room, 0.015);
+  pmrem.dispose();
+  trash.forEach((t) => t.dispose());
+  return target;
+}
+
+function shadowTexture() {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 256;
+  const g = c.getContext("2d");
+  if (g) {
+    g.filter = "blur(16px)";
+    g.fillStyle = "rgba(26,24,20,.42)";
+    g.beginPath();
+    g.ellipse(256, 128, 188, 34, 0, 0, Math.PI * 2);
+    g.fill();
+    g.filter = "blur(6px)";
+    g.fillStyle = "rgba(26,24,20,.75)";
+    for (const x of [104, 408]) {
+      g.beginPath();
+      g.ellipse(x, 128, 34, 13, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+export interface BikeScene {
+  setVisible(part: PartId, visible: boolean): void;
+  setApart(amount: number): void;
+  setAutoTurn(on: boolean): void;
+  goTo(view: ViewId, instant?: boolean): void;
+  dispose(): void;
+}
+
+export async function createBikeScene(
+  host: HTMLElement,
+  onProgress: (fraction: number) => void,
+  signal: AbortSignal,
+): Promise<BikeScene | null> {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const gltf = await loader.loadAsync(MODEL_URL, (e) => {
+    if (e.total) onProgress(Math.min(1, e.loaded / e.total));
+  });
+  if (signal.aborted) return null;
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:pan-y";
+  host.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const env = studioEnvironment(renderer);
+  scene.environment = env.texture;
+  const key = new THREE.DirectionalLight(0xfff4e6, 1.3);
+  key.position.set(-2, 4, 3);
+  scene.add(key);
+
+  const bike = gltf.scene;
+  scene.add(bike);
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  bike.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const m = o.material as THREE.MeshStandardMaterial;
+    if (m.map) m.map.anisotropy = Math.min(8, maxAniso);
+    if (m.name === "tyre") m.color.setScalar(0.5);
+    if (m.name === "lamp_glass") m.depthWrite = false;
+  });
+
+  const shadowMap = shadowTexture();
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.45, 1.2),
+    new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.561;
+  scene.add(floor);
+
+  // Put every swappable part in its own group (at its axle or mount), so it can move, spin or be replaced.
+  const groups = {} as Record<PartId, { group: THREE.Group; home: THREE.Vector3; out: THREE.Vector3 }[]>;
+  for (const id of Object.keys(PARTS) as PartId[]) {
+    groups[id] = PARTS[id].flatMap(({ node, pivot, out }) => {
+      const part = bike.getObjectByName(node);
+      if (!part) return [];
+      const group = new THREE.Group();
+      if (pivot) group.position.set(...pivot);
+      bike.add(group);
+      group.updateMatrixWorld(true);
+      group.attach(part);
+      return [{ group, home: group.position.clone(), out: new THREE.Vector3(...out) }];
+    });
+  }
+
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 30);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.enablePan = false;
+  controls.enableZoom = false; // keep the wheel for scrolling the page
+  controls.maxPolarAngle = Math.PI * 0.53;
+  controls.autoRotateSpeed = 0.9;
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wantPos = new THREE.Vector3();
+  const wantTarget = new THREE.Vector3();
+  let flying = false;
+  let apart = 0;
+  let apartGoal = 0;
+  let fit = 1;
+  let room = 1; // extra distance while the parts are pulled apart
+
+  const goTo = (view: ViewId, instant = false) => {
+    const v = VIEWS[view];
+    wantTarget.set(...v.target);
+    wantPos.set(...v.pos).sub(wantTarget).multiplyScalar(fit * room).add(wantTarget);
+    if (instant || reduced) {
+      camera.position.copy(wantPos);
+      controls.target.copy(wantTarget);
+      flying = false;
+    } else flying = true;
+  };
+  controls.addEventListener("start", () => (flying = false));
+
+  let currentView: ViewId = "hero";
+  const resize = () => {
+    const { clientWidth: w, clientHeight: h } = host;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    const next = Math.max(1, 1.45 / camera.aspect);
+    if (Math.abs(next - fit) > 0.01) {
+      fit = next;
+      goTo(currentView, true);
+    }
+  };
+  resize();
+  goTo("hero", true);
+  const ro = new ResizeObserver(resize);
+  ro.observe(host);
+
+  let last = performance.now();
+  renderer.setAnimationLoop((now: number) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const k = 1 - Math.exp(-dt * 5);
+    if (flying) {
+      camera.position.lerp(wantPos, k);
+      controls.target.lerp(wantTarget, k);
+      if (camera.position.distanceTo(wantPos) < 0.004) flying = false;
+    }
+    apart = reduced || Math.abs(apartGoal - apart) < 0.001 ? apartGoal : apart + (apartGoal - apart) * k;
+    for (const list of Object.values(groups))
+      for (const { group, home, out } of list) group.position.copy(home).addScaledVector(out, apart);
+    controls.update();
+    renderer.render(scene, camera);
+  });
+
+  return {
+    setVisible: (part, visible) => groups[part].forEach(({ group }) => (group.visible = visible)),
+    setApart: (amount) => {
+      apartGoal = amount;
+      room = 1 + amount * 0.45;
+      goTo(currentView);
+    },
+    setAutoTurn: (on) => void (controls.autoRotate = on && !reduced),
+    goTo: (view, instant) => {
+      currentView = view;
+      goTo(view, instant);
+    },
+    dispose: () => {
+      renderer.setAnimationLoop(null);
+      ro.disconnect();
+      controls.dispose();
+      env.dispose();
+      shadowMap.dispose();
+      scene.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        o.geometry.dispose();
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+          for (const v of Object.values(m)) if (v instanceof THREE.Texture) v.dispose();
+          m.dispose();
+        }
+      });
+      renderer.dispose();
+      renderer.domElement.remove();
+    },
+  };
+}

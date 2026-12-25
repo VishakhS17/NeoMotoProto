@@ -1,0 +1,184 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { BikeScene, PartId, ViewId } from "./scene";
+
+const PARTS: { id: PartId; label: string; note: string }[] = [
+  { id: "headlight", label: "Headlight", note: "7-inch round, stock" },
+  { id: "silencers", label: "Silencers", note: "Twin upswept, stock" },
+  { id: "headers", label: "Header pipes", note: "Left and right, stock" },
+  { id: "wheels", label: "Wheels", note: "18-inch spoked, stock" },
+];
+
+const VIEWS: { id: ViewId; label: string }[] = [
+  { id: "hero", label: "Three-quarter" },
+  { id: "left", label: "Left" },
+  { id: "right", label: "Right" },
+  { id: "front", label: "Front" },
+  { id: "rear", label: "Rear" },
+  { id: "cockpit", label: "Dials" },
+  { id: "headlight", label: "Headlight" },
+  { id: "wheel", label: "Front wheel" },
+  { id: "exhaust", label: "Exhaust" },
+];
+
+const chip =
+  "font-tech min-h-11 border px-3 text-xs font-semibold tracking-wide transition-colors";
+const on = "border-ink bg-ink text-white";
+const off = "border-line-strong bg-surface text-ink hover:border-ink";
+
+export function BikeStudio() {
+  const host = useRef<HTMLDivElement>(null);
+  const bike = useRef<BikeScene | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [view, setView] = useState<ViewId>("hero");
+  const [apart, setApart] = useState(false);
+  const [turning, setTurning] = useState(false);
+  const [visible, setVisible] = useState<Record<PartId, boolean>>({
+    headlight: true,
+    silencers: true,
+    headers: true,
+    wheels: true,
+  });
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const abort = new AbortController();
+    let made: BikeScene | null = null;
+    import("./scene")
+      .then(({ createBikeScene }) => createBikeScene(el, (p) => !abort.signal.aborted && setProgress(p), abort.signal))
+      .then((s) => {
+        if (!s) return;
+        if (abort.signal.aborted) return s.dispose();
+        made = s;
+        bike.current = s;
+        setStatus("ready");
+      })
+      .catch(() => !abort.signal.aborted && setStatus("error"));
+    return () => {
+      abort.abort();
+      made?.dispose();
+      bike.current = null;
+    };
+  }, []);
+
+  const ready = status === "ready";
+
+  return (
+    <div className="mx-auto max-w-[1320px] px-4 py-8 md:px-6 lg:px-8">
+      <p className="eyebrow">Configurator preview</p>
+      <h1 className="mt-2 text-2xl sm:text-3xl">Continental GT 650</h1>
+      <p className="mt-2 max-w-2xl text-ink-2">
+        Drag to turn the bike. The headlight, exhaust and wheels are separate parts, ready for swaps.
+      </p>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="relative overflow-hidden border border-line bg-sunken">
+          <div aria-hidden className="bg-tech-grid absolute inset-0" />
+          <div
+            ref={host}
+            data-bike-canvas
+            data-status={status}
+            role="img"
+            aria-label="3D model of a red Royal Enfield Continental GT 650"
+            className="relative h-[62vw] max-h-[720px] min-h-[300px] w-full cursor-grab active:cursor-grabbing"
+          />
+          {!ready && (
+            <div className="absolute inset-0 grid place-items-center p-6 text-center" role="status">
+              {status === "error" ? (
+                <p className="max-w-sm text-ink-2">
+                  The 3D model could not load. Reload the page, or try a browser with WebGL turned on.
+                </p>
+              ) : (
+                <div className="w-56">
+                  <p className="font-tech text-xs font-semibold">Loading model {Math.round(progress * 100)}%</p>
+                  <div className="mt-3 h-1 bg-line-strong">
+                    <div className="h-full bg-brand-signal" style={{ width: `${progress * 100}%` }} />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <aside className="space-y-6">
+          <section>
+            <h2 className="text-base">Parts</h2>
+            <ul className="mt-3 divide-y divide-line border-y border-line">
+              {PARTS.map((p) => (
+                <li key={p.id}>
+                  <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-2">
+                    <span>
+                      <span className="block font-semibold">{p.label}</span>
+                      <span className="block text-sm text-ink-3">{p.note}</span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      className="size-5 accent-brand"
+                      disabled={!ready}
+                      checked={visible[p.id]}
+                      onChange={(e) => {
+                        const show = e.target.checked;
+                        setVisible((v) => ({ ...v, [p.id]: show }));
+                        bike.current?.setVisible(p.id, show);
+                      }}
+                    />
+                  </label>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                disabled={!ready}
+                aria-pressed={apart}
+                className={`${chip} flex-1 ${apart ? on : off}`}
+                onClick={() => {
+                  setApart(!apart);
+                  bike.current?.setApart(apart ? 0 : 1);
+                }}
+              >
+                Pull apart
+              </button>
+              <button
+                type="button"
+                disabled={!ready}
+                aria-pressed={turning}
+                className={`${chip} flex-1 ${turning ? on : off}`}
+                onClick={() => {
+                  setTurning(!turning);
+                  bike.current?.setAutoTurn(!turning);
+                }}
+              >
+                Turntable
+              </button>
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-base">View</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {VIEWS.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  disabled={!ready}
+                  aria-pressed={view === v.id}
+                  className={`${chip} ${view === v.id ? on : off}`}
+                  onClick={() => {
+                    setView(v.id);
+                    bike.current?.goTo(v.id);
+                  }}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}

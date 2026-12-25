@@ -1,0 +1,24 @@
+import bpy,sys,math
+from mathutils import Vector
+a=sys.argv[sys.argv.index("--")+1:]; blend,pre,names=a[0],a[1],a[2].split(",")
+bpy.ops.wm.open_mainfile(filepath=blend); sc=bpy.context.scene
+V={"lamp":((-1.5,-.45,.4),(-.6,0,.2),70),"dials":((.2,0,.95),(-.5,0,.3),75),"eng":((-.1,-2,.0),(-.05,0,-.15),70),"rearL":((.9,-1.7,.1),(.55,0,-.15),60),"frontL":((-1.3,-1.6,.0),(-.65,0,-.2),65),"tank":((-.35,-.5,1.7),(-.1,0,.25),70),"hero":((-2.6,-2.3,.75),(0,0,-.03),62),"rearR":((.9,1.7,.1),(.55,0,-.15),60)}
+def aim(o,t): o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler()
+w=bpy.data.worlds.new("w"); sc.world=w; w.use_nodes=True
+bg=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=(.75,.77,.8,1); bg.inputs[1].default_value=.7
+for loc,e in (((-1.5,-2,2),60),((1.5,2,2),50),((1,-2,.6),25)):
+    l=bpy.data.lights.new("a",'AREA'); l.energy=e; l.size=1.2; o=bpy.data.objects.new("a",l); sc.collection.objects.link(o); o.location=loc; aim(o,(0,0,0))
+cam=bpy.data.cameras.new("c"); co=bpy.data.objects.new("c",cam); sc.collection.objects.link(co); sc.camera=co
+p=bpy.context.preferences.addons['cycles'].preferences; dev='CPU'
+for t in ('OPTIX','CUDA','HIP'):
+    try:
+        p.compute_device_type=t; p.get_devices()
+        if any(d.type==t for d in p.devices):
+            for d in p.devices: d.use=(d.type==t)
+            dev=t; break
+    except Exception: pass
+sc.render.engine='CYCLES'; sc.cycles.device='GPU' if dev!='CPU' else 'CPU'; sc.cycles.samples=32; sc.cycles.use_denoising=True; sc.render.use_persistent_data=True
+print("INFO device",dev)
+sc.render.resolution_x=1000; sc.render.resolution_y=750
+for n in names:
+    loc,t,le=V[n]; co.location=loc; aim(co,t); cam.lens=le; sc.render.filepath=f"{pre}{n}.png"; bpy.ops.render.render(write_still=True)

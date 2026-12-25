@@ -343,3 +343,16 @@ Open / for the owner
 - The letter reveal plays only on a hard load of the home page (not after client navigation).
 - Turbopack dev sometimes serves a stale `globals.css` after edits; restart `next dev` if CSS
   changes don't show.
+
+## d7: bike configurator, step 1 (branch `feature/configurator`)
+
+- Owner asked for a GT 650 configurator: headlight, exhaust and wheels first, then 17-inch wheels
+  with the stance to match. This step prepares the model; there are no swap options yet.
+- Model: 160 MB / 3.92M faces / one fused mesh -> 7.1 MB / 455k triangles / separate parts.
+  Pipeline and node names in `tools/bike/README.md`.
+- Rebuilt as clean geometry: hubs, spokes, drilled discs, sprocket, chain, headers, silencers,
+  headlight, dial faces. Kept from Meshy: tank, seat, frame, engine, forks, calipers, tyres.
+- Preview page `/demo/configurator` (not linked from the site), three.js, `scripts/qa-d7.mjs`.
+- Known: twin front discs and calipers, as Meshy made them; tyre lettering is not real text.
+- The SOW excludes a fitment engine. This is a visual configurator for one bike with no
+  compatibility lookup; confirm with the client that it is an addition.
