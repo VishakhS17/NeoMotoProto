@@ -433,3 +433,15 @@ Open / for the owner
 - Added what sits behind the lamp on the real bike: the frame neck with its ID plate, and the wiring.
 - Lamp size and position were checked against three photos: within about 5 mm, so unchanged.
 - Checks: `scripts/qa-d7.mjs`, tsc, eslint and build.
+
+### Configurator: both headlights rebuilt in detail (2026-12-25)
+
+- Measured from ten photos: the owner's four LED close-ups, the two headlight references and the studio shots.
+- LED: round fluted side reflectors, tiled centre blocks, ribbed corner plates, two-layer stepped crossbar, turned hub
+  with the winged R badge, daytime LEDs, toothed edge ring.
+- Halogen: clear glass, faceted mirror and a black-tipped H4 bulb. It used to look black because the glass blocked the
+  baked shading.
+- Housing: slimmer rim, black rubber seal, more domed glass, amber side reflectors, side screws.
+- Lamp mirrors have their own reflections (`LAMP_ROOM` in scene.ts). The headlight view is closer.
+- Estimated: facet depths and the halogen facet layout.
+- Checks: `scripts/qa-d7.mjs`, tsc, eslint and build.

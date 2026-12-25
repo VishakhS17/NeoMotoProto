@@ -12,8 +12,14 @@ def bakeimg(o,m,w,h,s,f):
 bd=bpy.data.objects['body']; bakeimg(bd,bd.data.materials[0],2048,2048,96,"ao.png"); sc.world.light_settings.distance=.34; bakeimg(FL,FL.data.materials[0],1024,502,256,"floor.png"); sc.world.light_settings.distance=.22; bpy.data.objects.remove(FL)
 sc.cycles.samples=48
 for o in [o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith(("paint","wheel","cylinder","shock","oil","fuel","header","fork","caliper","clocks","controls","yoke","tail_light","cover","engine","intake","front_frame","silencer","chain","headlight"))]:
-    if o.name=="headlight_led": 
-        continue
+    if o.name in("headlight","headlight_led"):      # the clear glass would count as solid in a bake, so shade the inside by depth
+        a_=o.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); o.data.color_attributes.active_color=a_; o.data.color_attributes.render_color_index=0; me_=o.data; nl=len(me_.loops)
+        co_=np.empty(len(me_.vertices)*3,np.float32); me_.vertices.foreach_get("co",co_); li_=np.empty(nl,np.int32); me_.loops.foreach_get("vertex_index",li_); co_=co_.reshape(-1,3)[li_]/.87
+        mi_=np.empty(len(me_.polygons),np.int32); me_.polygons.foreach_get("material_index",mi_); lt_=np.empty(len(me_.polygons),np.int32); me_.polygons.foreach_get("loop_total",lt_)
+        in_=np.repeat(np.isin(mi_,[i for i,m_ in enumerate(me_.materials) if m_.name.startswith(("led_reflector","led_mirror","lamp_reflector","led_board"))]),lt_)
+        k_=1-(.50 if o.name=="headlight_led" else .22)*np.clip((co_[:,0]+.036)/.046,0,1)
+        if o.name=="headlight_led": t_=np.clip((np.abs(co_[:,2]/.0894-.01)-.14)/.26,0,1); k_*=.50+.50*t_*t_*(3-2*t_)
+        q=np.ones((nl,4),np.float32); q[in_,:3]=k_[in_,None]; a_.data.foreach_set("color",q.ravel()); continue
     a_=o.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); o.data.color_attributes.active_color=a_; o.data.color_attributes.render_color_index=0; sel(o); bpy.ops.object.bake(type='AO',target='VERTEX_COLORS')
     q=np.empty(len(a_.data)*4,np.float32); a_.data.foreach_get("color",q); q=q.reshape(-1,4); q[:,:3]=.22+.78*np.clip(q[:,:3],0,1); q[:,3]=1; mi_=np.empty(len(o.data.polygons),np.int32); o.data.polygons.foreach_get('material_index',mi_); lt_=np.empty(len(o.data.polygons),np.int32); o.data.polygons.foreach_get('loop_total',lt_); ex_=[i for i,m_ in enumerate(o.data.materials) if m_ and m_.name.startswith(('polished','mirror'))]; q[np.repeat(np.isin(mi_,ex_),lt_),:3]=1; 
     if o.name.startswith("paint"):      # hidden edges under the nose skin and cap must not smudge the paint

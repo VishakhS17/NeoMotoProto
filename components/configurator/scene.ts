@@ -47,7 +47,7 @@ const VIEWS: Record<ViewId, { pos: V3; target: V3 }> = {
   front: { pos: [-3.0, 0.25, 0.01], target: [0, -0.02, 0] },
   rear: { pos: [2.5, 0.55, 1.55], target: [0.1, -0.04, 0] },
   cockpit: { pos: [0.42, 0.98, 0.2], target: [-0.42, 0.36, 0] },
-  headlight: { pos: [-1.55, 0.42, 0.55], target: [-0.55, 0.28, 0] },
+  headlight: { pos: [-1.27, 0.37, 0.37], target: [-0.56, 0.3, 0] },
   wheel: { pos: [-1.35, -0.05, 1.15], target: [-0.66, -0.22, 0] },
   exhaust: { pos: [1.25, 0.12, 1.35], target: [0.45, -0.2, 0.12] },
 };
@@ -91,16 +91,7 @@ function studioEnvironment(renderer: THREE.WebGLRenderer) {
   return target;
 }
 
-/**
- * What the paint and chrome reflect: a dark studio with a bright wall, a hard horizon and crisp soft boxes.
- * Mirror finishes only look like metal when the room has strong contrast, so they get this sharper room.
- */
-function glossEnvironment(renderer: THREE.WebGLRenderer, size: number) {
-  const geometry = new THREE.SphereGeometry(10, 64, 48);
-  const material = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    vertexShader: "varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-    fragmentShader: `varying vec3 p;
+const GLOSS_ROOM = `varying vec3 p;
       // A soft box centred on \`at\`, with a slight falloff from its middle like a real diffuser.
       float lamp(vec3 d, vec3 at, vec2 halfSize){
         vec3 n=normalize(at); vec3 r=normalize(cross(abs(n.y)>.95?vec3(0.,0.,1.):vec3(0.,1.,0.),n)); vec3 u=cross(n,r);
@@ -123,7 +114,40 @@ function glossEnvironment(renderer: THREE.WebGLRenderer, size: number) {
         c+=3.5*lamp(d,vec3(1.,.35,.4),vec2(.12,.42));
         c+=3.*lamp(d,vec3(1.,.35,-.4),vec2(.12,.42));
         gl_FragColor=vec4(c,1.);
-      }`,
+      }`;
+const LAMP_ROOM = `varying vec3 p;
+      void main(){
+        vec3 d=normalize(p); float h=d.y; float turn=atan(d.z,d.x);
+        float bars=sin(turn*3.+sin(h*3.)*1.2+.6)*.6+sin(h*6.5+turn)*.45;
+        float below=mix(.22,.92,smoothstep(-.35,.45,bars));
+        float above=mix(.02,1.5,smoothstep(.22,.55,bars))+.10*smoothstep(.2,.9,h);
+        vec3 c=mix(vec3(below)*vec3(.90,1.,1.08),vec3(above)*vec3(.98,1.,1.04),smoothstep(-.10,.14,h));
+        c+=3.*smoothstep(.90,.97,dot(d,normalize(vec3(-.8,.55,.35))))+3.*smoothstep(.93,.98,dot(d,normalize(vec3(-.7,-.5,-.5))));
+        gl_FragColor=vec4(c,1.);
+      }`;
+
+/**
+ * What the paint and chrome reflect: a dark studio with a bright wall, a hard horizon and crisp soft boxes.
+ * Mirror finishes only look like metal when the room has strong contrast, so they get this sharper room.
+ */
+function glossEnvironment(renderer: THREE.WebGLRenderer, size: number) {
+  return shaderRoom(renderer, size, GLOSS_ROOM);
+}
+
+/**
+ * What the mirrors inside the headlight reflect. In a real lamp they mostly reflect each other, so light and dark
+ * come from every side: silver-blue from below for the upper mirrors, deep black with white flashes from above.
+ */
+function lampEnvironment(renderer: THREE.WebGLRenderer) {
+  return shaderRoom(renderer, 256, LAMP_ROOM);
+}
+
+function shaderRoom(renderer: THREE.WebGLRenderer, size: number, fragmentShader: string) {
+  const geometry = new THREE.SphereGeometry(10, 64, 48);
+  const material = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    vertexShader: "varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+    fragmentShader,
   });
   const room = new THREE.Scene().add(new THREE.Mesh(geometry, material));
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -173,6 +197,8 @@ function withOwnMipmaps(map: THREE.Texture) {
 /** Bright-plated and lacquered parts, which mirror the gloss room. */
 const GLOSSY = /^(paint|decal|emblem|chrome|polished|exhaust_|mirror|black_gloss|guard_|cast_lever|lampshell|lamprim|case_|alu_cast|cast_silver|fin_alu|frame_|bolt)/;
 
+const LAMP_MIRROR = /^(led_reflector|led_mirror|lamp_reflector)/;
+
 export interface BikeScene {
   setVisible(part: PartId, visible: boolean): void;
   setHeadlight(id: HeadlightId): void;
@@ -210,6 +236,7 @@ export async function createBikeScene(
   const env = studioEnvironment(renderer);
   scene.environment = env.texture;
   const gloss = glossEnvironment(renderer, window.innerWidth < 768 ? 512 : 1024);
+  const lamp = lampEnvironment(renderer);
   const key = new THREE.DirectionalLight(0xfff4e6, 1.3);
   key.position.set(-2, 4, 3);
   scene.add(key);
@@ -221,6 +248,7 @@ export async function createBikeScene(
     if (!(o instanceof THREE.Mesh)) return;
     const m = o.material as THREE.MeshStandardMaterial;
     if (GLOSSY.test(m.name)) m.envMap = gloss.texture;
+    if (LAMP_MIRROR.test(m.name)) m.envMap = lamp.texture;
     if (m.name === "chrome") m.roughness = 0.04;
     if (m.name.startsWith("paint") && m.map && !(m.map instanceof THREE.DataTexture)) m.map = withOwnMipmaps(m.map);
     if (m.map) m.map.anisotropy = Math.min(8, maxAniso);
@@ -337,7 +365,12 @@ export async function createBikeScene(
     if (flying) {
       camera.position.lerp(wantPos, k);
       controls.target.lerp(wantTarget, k);
-      if (camera.position.distanceTo(wantPos) < 0.004) flying = false;
+      if (camera.position.distanceTo(wantPos) < 0.0004) {
+        // Land exactly on the mark, or every click on a view nudges the picture again.
+        camera.position.copy(wantPos);
+        controls.target.copy(wantTarget);
+        flying = false;
+      }
     }
     apart = reduced || Math.abs(apartGoal - apart) < 0.001 ? apartGoal : apart + (apartGoal - apart) * k;
     for (const list of Object.values(groups))
@@ -367,6 +400,7 @@ export async function createBikeScene(
       controls.dispose();
       env.dispose();
       gloss.dispose();
+      lamp.dispose();
       shadowMap.dispose();
       colours.dispose();
       scene.traverse((o) => {

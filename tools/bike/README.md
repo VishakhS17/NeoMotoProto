@@ -70,6 +70,13 @@ The handlebar pass:
 - `photo_view.py` renders the model through those same cameras, so model and photo can be compared like for like.
 - `bars.py` (run by `front.py`) models the risers, grips, switches, levers, reservoir and mirrors from those positions.
 
+The headlights:
+
+- `photo_lamp.py` flattens a photo of the lamp to a square front view with a grid, to read off positions.
+- `led.py` (run by `build.py`) models both lamps from those positions: the shared housing, the LED unit and the halogen.
+- `lamp_test.py <folder>` renders only the lamps from the photo angles, in seconds, without building the bike.
+- The clear glass would count as solid when shading is baked, so `bake.py` shades the lamp interiors by depth.
+
 For new parts only steps 6 and 7 are needed; their inputs are kept in the work folder.
 `close.py` renders close-ups for checking.
 

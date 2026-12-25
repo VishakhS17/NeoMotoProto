@@ -38,7 +38,7 @@ def mat(name,rgb,metal,rough,**k):
 CHROME=mat("chrome",(236,236,238),1,.07); STEEL=mat("steel_brushed",(205,206,210),1,.3); ALU=mat("alu_cast",(196,197,200),1,.38)
 DISC=mat("disc_steel",(178,180,184),1,.27); BLK=mat("black_satin",(20,20,22),0,.42); GLOSS=mat("black_gloss",(12,12,13),0,.2,coat=1.0,coatr=.05)
 CHAIN=mat("chain",(120,112,98),1,.36); INNER=mat("pipe_inner",(14,13,12),0,.8); EXH=mat("exhaust_steel",(226,219,211),1,.12)
-GLASS=mat("lamp_glass",(150,160,170),0,.04,alpha=.10); REFL=mat("lamp_reflector",(240,240,242),1,.13); BULB=mat("lamp_bulb",(255,244,222),0,.25)
+GLASS=mat("lamp_glass",(150,160,170),0,.04,alpha=.10); REFL=mat("lamp_reflector",(240,240,242),1,.13); BULB=mat("lamp_bulb",(232,233,230),.3,.12)
 base=bpy.data.objects['body'].data.materials[0]; nt=base.node_tree
 for n in nt.nodes:
     if n.type=='TEX_IMAGE':
@@ -156,22 +156,7 @@ for s,T in((1,'right'),(-1,'left')):
     join("silencer_"+T,g)
 # ---------- headlight
 LSHELL=mat("lampshell",(12,12,13),0,.2,coat=1.0,coatr=.05); LRIM=mat("lamprim",(236,236,238),1,.05)      # the configurator recolours these two per paint scheme
-Hc=(-.577,0,.303); hd=[]
-hd.append(lathe("bowl",[(.1035,0),(.1025,.022),(.0965,.05),(.085,.075),(.066,.098),(.04,.113),(.018,.119),(0,.12)],LSHELL,96,'x'))
-hd.append(lathe("ring",[(.1035,.002),(.1062,0),(.1066,-.012),(.1062,-.030),(.1035,-.041),(.0985,-.0465),(.0935,-.0475),(.0905,-.0455),(.0898,-.041)],LRIM,96,'x'))
-hd.append(lathe("refl",[(.0902,-.040),(.088,-.034),(.079,-.012),(.066,.012),(.048,.034),(.028,.049),(.013,.055)],REFL,96,'x'))
-hd.append(lathe("bulb",[(0,-.004),(.006,-.002),(.009,.006),(.009,.03),(.012,.034),(.012,.056)],BULB,24,'x')); hd.append(lathe("shield",[(0,-.018),(.010,-.0165),(.0135,-.012),(.0135,-.004)],CHROME,32,'x'))
-# fluted glass lens
-n=72;V=[];F=[];R=.0905
-for i in range(n+1):
-    for j in range(n*2+1):
-        r=R*i/n; a=pi*j/n; y,z=r*math.cos(a),r*math.sin(a); dome=-.049-.011*(1-(r/R)**2); fl=.0007*abs(math.sin(y*pi/.0075)) if r<R*.95 else 0
-        V.append((dome+fl,y,z))
-for i in range(n):
-    for j in range(2*n): k=2*n+1; F.append((i*k+j,(i+1)*k+j,(i+1)*k+j+1,i*k+j+1))
-hd.append(obj("lens",V,F,GLASS,sharp=180))
-for s in(-1,1): hd.append(tube("mt",[(.0305,s*.095,-.0017),(.0305,s*.1127,-.0017)],.0098,BLK,24))      # rubber bush that meets the bracket arm
-join("headlight",[mv(o,Hc[1],Hc[0],Hc[2]) for o in hd],Hc)
+Hc=(-.577,0,.303)
 exec(open("led.py").read())
 for n_ in("headlight","headlight_led"): bpy.data.objects[n_].data.transform(Matrix.Scale(.87,4))      # 7-inch lamp: 188 mm over the rim
 exec(open("front.py").read())
