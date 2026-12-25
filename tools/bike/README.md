@@ -18,5 +18,5 @@ For new parts only steps 6 and 7 are needed; their inputs are kept in the work f
 `close.py` renders close-ups for checking.
 
 Model space (glTF): 1 unit = 1.03 m (from the 1,398 mm wheelbase), bike faces -x, up is +y.
-Nodes: `body`, `wheel_front`, `wheel_rear`, `headlight`, `header_left/right`, `silencer_left/right`,
+Nodes: `headlight_led` (built by `led.py`, run from `build.py`), `body`, `wheel_front`, `wheel_rear`, `headlight`, `header_left/right`, `silencer_left/right`,
 `chain`, `dial_speedo`, `dial_tacho`.

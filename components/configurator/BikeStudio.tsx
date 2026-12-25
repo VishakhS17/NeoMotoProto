@@ -1,10 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { BikeScene, PartId, ViewId } from "./scene";
+import type { BikeScene, HeadlightId, PartId, ViewId } from "./scene";
+
+const HEADLIGHTS: { id: HeadlightId; label: string; note: string }[] = [
+  { id: "led", label: "LED", note: "7-inch LED, black rim" },
+  { id: "halogen", label: "Halogen", note: "7-inch round, chrome rim" },
+];
 
 const PARTS: { id: PartId; label: string; note: string }[] = [
-  { id: "headlight", label: "Headlight", note: "7-inch round, stock" },
+  { id: "headlight", label: "Headlight", note: "" },
   { id: "silencers", label: "Silencers", note: "Twin upswept, stock" },
   { id: "headers", label: "Header pipes", note: "Left and right, stock" },
   { id: "wheels", label: "Wheels", note: "18-inch spoked, stock" },
@@ -33,6 +38,7 @@ export function BikeStudio() {
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [view, setView] = useState<ViewId>("hero");
+  const [headlight, setHeadlight] = useState<HeadlightId>("led");
   const [apart, setApart] = useState(false);
   const [turning, setTurning] = useState(false);
   const [visible, setVisible] = useState<Record<PartId, boolean>>({
@@ -71,7 +77,7 @@ export function BikeStudio() {
       <p className="eyebrow">Configurator preview</p>
       <h1 className="mt-2 text-2xl sm:text-3xl">Continental GT 650</h1>
       <p className="mt-2 max-w-2xl text-ink-2">
-        Drag to turn the bike. The headlight, exhaust and wheels are separate parts, ready for swaps.
+        Drag to turn the bike. The headlight, exhaust and wheels are separate parts. Try the two headlights.
       </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -105,6 +111,31 @@ export function BikeStudio() {
 
         <aside className="space-y-6">
           <section>
+            <h2 className="text-base">Headlight</h2>
+            <div className="mt-3 flex gap-2">
+              {HEADLIGHTS.map((h) => (
+                <button
+                  key={h.id}
+                  type="button"
+                  disabled={!ready}
+                  aria-pressed={headlight === h.id}
+                  className={`${chip} flex-1 ${headlight === h.id ? on : off}`}
+                  onClick={() => {
+                    setHeadlight(h.id);
+                    bike.current?.setHeadlight(h.id);
+                    setVisible((v) => ({ ...v, headlight: true }));
+                    bike.current?.setVisible("headlight", true);
+                    setView("headlight");
+                    bike.current?.goTo("headlight");
+                  }}
+                >
+                  {h.label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section>
             <h2 className="text-base">Parts</h2>
             <ul className="mt-3 divide-y divide-line border-y border-line">
               {PARTS.map((p) => (
@@ -112,7 +143,7 @@ export function BikeStudio() {
                   <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-2">
                     <span>
                       <span className="block font-semibold">{p.label}</span>
-                      <span className="block text-sm text-ink-3">{p.note}</span>
+                      <span className="block text-sm text-ink-3">{p.id === "headlight" ? HEADLIGHTS.find((h) => h.id === headlight)?.note : p.note}</span>
                     </span>
                     <input
                       type="checkbox"

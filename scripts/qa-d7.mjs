@@ -25,6 +25,11 @@ async function run(width, height) {
       await page.getByRole("button", { name: v, exact: true }).click();
       await shot(`view-${v.toLowerCase().replace(" ", "-")}`);
     }
+    await page.getByRole("button", { name: "Halogen", exact: true }).click(); await shot("headlight-halogen");
+    const halogen = await pic();
+    await page.getByRole("button", { name: "LED", exact: true }).click(); await shot("headlight-led");
+    check("headlight swaps between halogen and LED", !halogen.equals(await pic()));
+    await page.getByRole("button", { name: "Three-quarter", exact: true }).click(); await page.waitForTimeout(1500);
     for (const p of ["Headlight", "Silencers", "Header pipes", "Wheels"]) {
       const a = await pic();
       await page.getByRole("checkbox", { name: new RegExp(p) }).uncheck(); await page.waitForTimeout(250);

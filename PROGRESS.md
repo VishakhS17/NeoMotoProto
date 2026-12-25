@@ -353,6 +353,8 @@ Open / for the owner
 - Rebuilt as clean geometry: hubs, spokes, drilled discs, sprocket, chain, headers, silencers,
   headlight, dial faces. Kept from Meshy: tank, seat, frame, engine, forks, calipers, tyres.
 - Preview page `/demo/configurator` (not linked from the site), three.js, `scripts/qa-d7.mjs`.
+- First swap: LED headlight (black rim, winged-R crossbar, `tools/bike/led.py`), modelled from the
+  owner's reference photo; halogen kept as the second option. LED is the default.
 - Known: twin front discs and calipers, as Meshy made them; tyre lettering is not real text.
 - The SOW excludes a fitment engine. This is a visual configurator for one bike with no
   compatibility lookup; confirm with the client that it is an addition.

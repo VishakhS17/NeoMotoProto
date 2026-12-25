@@ -186,6 +186,7 @@ for i in range(n):
 hd.append(obj("lens",V,F,GLASS,sharp=180))
 for s in(-1,1): hd.append(tube("mt",[(-.0,s*.096,0),(0,s*.112,0)],.010,STEEL,16))
 join("headlight",[mv(o,Hc[1],Hc[0],Hc[2]) for o in hd],Hc)
+exec(open("led.py").read())
 # ---------- dials
 for s,k in((1,'speedo'),(-1,'tacho')):
     m=bpy.data.materials.new("dial_"+k); m.use_nodes=True; b=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'); t=m.node_tree.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(bpy.path.abspath(f"//tex/{k}.png")); m.node_tree.links.new(t.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.35; b.inputs['Coat Weight'].default_value=1; b.inputs['Coat Roughness'].default_value=.03

@@ -6,13 +6,17 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 export const MODEL_URL = "/models/gt650-parts.glb";
 
 export type PartId = "headlight" | "silencers" | "headers" | "wheels";
+export type HeadlightId = "led" | "halogen";
 export type ViewId = "hero" | "left" | "right" | "front" | "rear" | "cockpit" | "headlight" | "wheel" | "exhaust";
 
 type V3 = [number, number, number];
 
 // Model space: 1 unit = 1.03 m, the bike faces -x, up is +y, its right-hand side is -z.
 const PARTS: Record<PartId, { node: string; pivot?: V3; out: V3 }[]> = {
-  headlight: [{ node: "headlight", pivot: [-0.585, 0.287, 0], out: [-0.34, 0.05, 0] }],
+  headlight: [
+    { node: "headlight_led", pivot: [-0.585, 0.287, 0], out: [-0.34, 0.05, 0] },
+    { node: "headlight", pivot: [-0.585, 0.287, 0], out: [-0.34, 0.05, 0] },
+  ],
   silencers: [
     { node: "silencer_left", out: [0.2, 0.02, 0.26] },
     { node: "silencer_right", out: [0.2, 0.02, -0.26] },
@@ -26,6 +30,8 @@ const PARTS: Record<PartId, { node: string; pivot?: V3; out: V3 }[]> = {
     { node: "wheel_rear", pivot: [0.6745, -0.2318, 0], out: [0.46, 0, 0] },
   ],
 };
+
+const HEADLIGHT_NODES: Record<HeadlightId, string> = { led: "headlight_led", halogen: "headlight" };
 
 const VIEWS: Record<ViewId, { pos: V3; target: V3 }> = {
   hero: { pos: [-2.15, 0.62, 2.0], target: [0, -0.04, 0] },
@@ -99,6 +105,7 @@ function shadowTexture() {
 
 export interface BikeScene {
   setVisible(part: PartId, visible: boolean): void;
+  setHeadlight(id: HeadlightId): void;
   setApart(amount: number): void;
   setAutoTurn(on: boolean): void;
   goTo(view: ViewId, instant?: boolean): void;
@@ -138,7 +145,7 @@ export async function createBikeScene(
     const m = o.material as THREE.MeshStandardMaterial;
     if (m.map) m.map.anisotropy = Math.min(8, maxAniso);
     if (m.name === "tyre") m.color.setScalar(0.5);
-    if (m.name === "lamp_glass") m.depthWrite = false;
+    if (m.name === "lamp_glass" || m.name === "led_lens") m.depthWrite = false;
   });
 
   const shadowMap = shadowTexture();
@@ -164,6 +171,14 @@ export async function createBikeScene(
       return [{ group, home: group.position.clone(), out: new THREE.Vector3(...out) }];
     });
   }
+
+  const setHeadlight = (id: HeadlightId) => {
+    for (const [key, node] of Object.entries(HEADLIGHT_NODES)) {
+      const lamp = bike.getObjectByName(node);
+      if (lamp) lamp.visible = key === id;
+    }
+  };
+  setHeadlight("led");
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 30);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -231,6 +246,7 @@ export async function createBikeScene(
 
   return {
     setVisible: (part, visible) => groups[part].forEach(({ group }) => (group.visible = visible)),
+    setHeadlight,
     setApart: (amount) => {
       apartGoal = amount;
       room = 1 + amount * 0.45;
