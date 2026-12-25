@@ -2,12 +2,15 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { DEFAULT_COLOUR, type ColourId } from "./colour-options";
+import { prepareColours } from "./colours";
 
 export const MODEL_URL = "/models/gt650-parts.glb";
 const SHADOW_URL = "/models/gt650-shadow.webp"; // contact shadow baked in Blender
 
 export type PartId = "headlight" | "silencers" | "headers" | "wheels";
 export type HeadlightId = "led" | "halogen";
+export type SeatId = "single" | "bench";
 export type ViewId = "hero" | "left" | "right" | "front" | "rear" | "cockpit" | "headlight" | "wheel" | "exhaust";
 
 type V3 = [number, number, number];
@@ -33,6 +36,9 @@ const PARTS: Record<PartId, { node: string; pivot?: V3; out: V3 }[]> = {
 };
 
 const HEADLIGHT_NODES: Record<HeadlightId, string> = { led: "headlight_led", halogen: "headlight" };
+
+// The painted hump belongs to the single seat, so it leaves with it.
+const SEAT_NODES: Record<SeatId, string[]> = { single: ["seat_stock", "cowl"], bench: ["seat_bench"] };
 
 const VIEWS: Record<ViewId, { pos: V3; target: V3 }> = {
   hero: { pos: [-2.15, 0.62, 2.0], target: [0, -0.04, 0] },
@@ -88,6 +94,8 @@ function studioEnvironment(renderer: THREE.WebGLRenderer) {
 export interface BikeScene {
   setVisible(part: PartId, visible: boolean): void;
   setHeadlight(id: HeadlightId): void;
+  setSeat(id: SeatId): void;
+  setColour(id: ColourId): void;
   setApart(amount: number): void;
   setAutoTurn(on: boolean): void;
   goTo(view: ViewId, instant?: boolean): void;
@@ -139,6 +147,23 @@ export async function createBikeScene(
       o.renderOrder = 1;
     }
   });
+
+  const colours = await prepareColours(bike, Math.min(8, maxAniso));
+  if (signal.aborted) {
+    renderer.dispose();
+    renderer.domElement.remove();
+    return null;
+  }
+  colours.setColour(DEFAULT_COLOUR);
+
+  const setSeat = (id: SeatId) => {
+    for (const [key, nodes] of Object.entries(SEAT_NODES))
+      for (const node of nodes) {
+        const part = bike.getObjectByName(node);
+        if (part) part.visible = key === id;
+      }
+  };
+  setSeat("single");
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(2.45, 1.2),
@@ -238,6 +263,8 @@ export async function createBikeScene(
   return {
     setVisible: (part, visible) => groups[part].forEach(({ group }) => (group.visible = visible)),
     setHeadlight,
+    setSeat,
+    setColour: colours.setColour,
     setApart: (amount) => {
       apartGoal = amount;
       room = 1 + amount * 0.45;
@@ -254,6 +281,7 @@ export async function createBikeScene(
       controls.dispose();
       env.dispose();
       shadowMap.dispose();
+      colours.dispose();
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return;
         o.geometry.dispose();

@@ -1,3 +1,4 @@
+GR=mat("guard_rear",(24,24,26),0,.38)
 # ---------- tail light, plate, rear indicators, undertray
 tl=[]
 def hexa(k,h): return [(-.0745*k,-.016*h),(-.0745*k,.015*h),(-.066*k,.0195*h),(-.031*k,.0295*h),(.031*k,.0295*h),(.066*k,.0195*h),(.0745*k,.015*h),(.0745*k,-.016*h),(.066*k,-.0205*h),(.031*k,-.0295*h),(-.031*k,-.0295*h),(-.066*k,-.0205*h)]
@@ -18,7 +19,7 @@ for w0,m,dz in((.040,CAST,0),(.034,BLK,-.012)):   # curved arm that carries the 
         for u,h in((-1,-.012),(-1,-.003),(-.8,.002),(0,.004),(.8,.002),(1,-.003),(1,-.012)): V.append(p+V3(0,u*w,0)+N_*h)
     F=[(i*7+j,i*7+(j+1)%7,(i+1)*7+(j+1)%7,(i+1)*7+j) for i in range(k-1) for j in range(7)]+[tuple(range(7)),tuple(range((k-1)*7,k*7))[::-1]]; tl.append(fixn(obj("arm",V,F,m,sharp=40)))
 tray=[(.74,.176),(.80,.182),(.845,.196),(.872,.203),(.895,.198),(.910,.180),(.914,.160),(.903,.148),(.921,.130),(.918,.111),(.905,.102),(.885,.098),(.868,.101),(.820,.127),(.780,.144),(.74,.156)]
-tl.append(plate("tray",[tray],.110,CASTB,.004)); 
+tl.append(plate("tray",[tray],.110,GR,.004)); 
 for s in(1,-1):
     tl.append(tube("rail",spl([(.770,s*.1010,.177),(.815,s*.1000,.1795),(.855,s*.0900,.181),(.884,s*.0660,.182),(.892,s*.030,.182)],8),.0118,CASTB,20))
     tl.append(rod(V3(.893,s*.050,.182),V3(.893,s*.098,.182),.0088,BLK,20)); tl.append(tube("coll",[V3(.893,s*.095,.182),V3(.893,s*.108,.182)],[.0105,.0135],CHROME,24))
@@ -38,7 +39,7 @@ for p in P:
 for i in range(k-1):
     for j in range(16): a_=i*34+j; F+=[(a_,a_+34,a_+35,a_+1),(a_+17,a_+18,a_+52,a_+51)]
     for j in(0,16): F.append((i*34+j,i*34+17+j,i*34+51+j,i*34+34+j))
-F+=[((k-1)*34+j,(k-1)*34+j+1,(k-1)*34+18+j,(k-1)*34+17+j) for j in range(16)]; tl.append(fixn(obj("fender",V,F,CASTB,sharp=50)))
+F+=[((k-1)*34+j,(k-1)*34+j+1,(k-1)*34+18+j,(k-1)*34+17+j) for j in range(16)]; tl.append(fixn(obj("fender",V,F,GR,sharp=50)))
 join("tail_light",tl)
 # ---------- polished engine covers laid over the soft originals
 import bisect

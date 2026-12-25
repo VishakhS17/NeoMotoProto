@@ -374,3 +374,15 @@ Open / for the owner
   soft very close up. The oil cooler has no hoses. Tyres carry a size marking only, no maker's name.
 - The SOW excludes a fitment engine. This is a visual configurator for one bike with no
   compatibility lookup; confirm with the client that it is an addition.
+
+### d7: bench seat and 12 colours
+
+- Seat picker: single seat (as before) or a one-piece bench seat traced from the owner's reference photo.
+  The painted hump leaves with the single seat.
+- Colour picker, named after the reference files: 120th Anniversary, Apex Grey, Black Magic, British Racing
+  Green, Dr. Mayhem, Dux Deluxe, Ice Queen, Mr. Clean, Rocker Red (default), Slipstream Blue, Ventura Blue,
+  Ventura Storm. Tank, seat hump, stripes, badges and both mudguards change; nothing else does.
+- Stripe edges were measured on the factory side photos. Each colour was compared side by side with its photo.
+- On desktop the bike stays pinned beside the options, because the list is now taller than the screen.
+- `scripts/qa-d7.mjs` also checks all 24 colour and seat pairs, the seat switch and the pinned bike (18 checks).
+- Not built, only listed for the owner: wheel, engine, exhaust, mirror and handlebar differences per colour.

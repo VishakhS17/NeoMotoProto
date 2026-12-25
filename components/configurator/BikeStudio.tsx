@@ -1,11 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { BikeScene, HeadlightId, PartId, ViewId } from "./scene";
+import { COLOURS, DEFAULT_COLOUR, type ColourId } from "./colour-options";
+import type { BikeScene, HeadlightId, PartId, SeatId, ViewId } from "./scene";
 
 const HEADLIGHTS: { id: HeadlightId; label: string; note: string }[] = [
   { id: "led", label: "LED", note: "7-inch LED, black rim" },
   { id: "halogen", label: "Halogen", note: "7-inch round, chrome rim" },
+];
+
+const SEATS: { id: SeatId; label: string }[] = [
+  { id: "single", label: "Single seat" },
+  { id: "bench", label: "Bench seat" },
 ];
 
 const PARTS: { id: PartId; label: string; note: string }[] = [
@@ -39,6 +45,8 @@ export function BikeStudio() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [view, setView] = useState<ViewId>("hero");
   const [headlight, setHeadlight] = useState<HeadlightId>("led");
+  const [seat, setSeat] = useState<SeatId>("single");
+  const [colour, setColour] = useState<ColourId>(DEFAULT_COLOUR);
   const [apart, setApart] = useState(false);
   const [turning, setTurning] = useState(false);
   const [visible, setVisible] = useState<Record<PartId, boolean>>({
@@ -70,6 +78,7 @@ export function BikeStudio() {
     };
   }, []);
 
+  const colourName = COLOURS.find((c) => c.id === colour)?.name;
   const ready = status === "ready";
 
   return (
@@ -77,18 +86,18 @@ export function BikeStudio() {
       <p className="eyebrow">Configurator preview</p>
       <h1 className="mt-2 text-2xl sm:text-3xl">Continental GT 650</h1>
       <p className="mt-2 max-w-2xl text-ink-2">
-        Drag to turn the bike. The headlight, exhaust and wheels are separate parts. Try the two headlights.
+        Drag to turn the bike. The headlight, exhaust and wheels are separate parts. Pick a colour, a seat and a headlight.
       </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="relative overflow-hidden border border-line bg-sunken">
+        <div className="relative self-start overflow-hidden border border-line bg-sunken lg:sticky lg:top-32">
           <div aria-hidden className="bg-tech-grid absolute inset-0" />
           <div
             ref={host}
             data-bike-canvas
             data-status={status}
             role="img"
-            aria-label="3D model of a red Royal Enfield Continental GT 650"
+            aria-label={`3D model of a Royal Enfield Continental GT 650 in ${colourName}`}
             className="relative h-[62vw] max-h-[720px] min-h-[300px] w-full cursor-grab active:cursor-grabbing"
           />
           {!ready && (
@@ -110,6 +119,51 @@ export function BikeStudio() {
         </div>
 
         <aside className="space-y-6">
+          <section>
+            <h2 className="text-base">Colour</h2>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {COLOURS.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  disabled={!ready}
+                  aria-pressed={colour === c.id}
+                  className={`${chip} flex items-center gap-2 !px-2 text-left leading-tight !tracking-normal ${colour === c.id ? on : off}`}
+                  onClick={() => {
+                    setColour(c.id);
+                    bike.current?.setColour(c.id);
+                  }}
+                >
+                  <span aria-hidden className="size-6 shrink-0 border border-line-strong" style={{ background: c.swatch }} />
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-base">Seat</h2>
+            <div className="mt-3 flex gap-2">
+              {SEATS.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  disabled={!ready}
+                  aria-pressed={seat === s.id}
+                  className={`${chip} flex-1 ${seat === s.id ? on : off}`}
+                  onClick={() => {
+                    setSeat(s.id);
+                    bike.current?.setSeat(s.id);
+                    setView("rear");
+                    bike.current?.goTo("rear");
+                  }}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </section>
+
           <section>
             <h2 className="text-base">Headlight</h2>
             <div className="mt-3 flex gap-2">

@@ -35,6 +35,17 @@ The proportions pass measured the model against a factory side photo:
   faces, ignition ring and yoke badge; it replaces the dial faces from `tex.py`.
 - `DRAFT=1` skips the baked shading for a quick look.
 
+The seat and colour pass:
+
+- `art.py <out folder>`: straightens the round badge and the 120th crest out of the owner's photos, and draws
+  the outlined lettering, the 120 side-panel graphic, the brass emblem and the leather grain.
+- `seat.py` (run by `build.py` after the baked shading): splits the single seat (`seat_stock`) and its painted
+  hump (`cowl`) from the body, builds the bench (`seat_bench`) from the factory side view, and adds the patches
+  that carry the tank badge (`mark_*`), `emblem_*`, `crest`, `panel120_*` and `guard_tag`.
+- `rect.py` / `meas.py`: scale the factory photos to the model by the wheel hubs and read stripe edges.
+- Paint schemes are drawn by a shader in `components/configurator/colours.ts`; names, badges and mudguard
+  finishes are in `colour-options.ts`. A new colour needs an entry in each, no Blender work.
+
 For new parts only steps 6 and 7 are needed; their inputs are kept in the work folder.
 `close.py` renders close-ups for checking.
 

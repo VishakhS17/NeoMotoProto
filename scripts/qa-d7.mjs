@@ -7,13 +7,16 @@ let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { if (ok) pass++; else fail++; console.log(`${ok ? "PASS" : "FAIL"} ${name} ${extra}`); };
 const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 
+// Pictures of the bike only: without this the sticky site header would cover the top of them.
+const plain = (loc) => { const take = loc.screenshot.bind(loc); loc.screenshot = (o = {}) => take({ ...o, style: "header{visibility:hidden}" }); return loc; };
+
 async function run(width, height) {
   const page = await browser.newPage({ viewport: { width, height } });
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(`${base}/demo/configurator`);
-  const canvas = page.locator("[data-bike-canvas]");
+  const canvas = plain(page.locator("[data-bike-canvas]"));
   await page.locator('[data-bike-canvas][data-status="ready"]').waitFor({ timeout: 45000 });
   await page.waitForTimeout(700);
   const shot = async (n) => { await page.waitForTimeout(1500); await canvas.screenshot({ path: `${out}/${n}-${width}.png` }); };
@@ -25,6 +28,9 @@ async function run(width, height) {
       await page.getByRole("button", { name: v, exact: true }).click();
       await shot(`view-${v.toLowerCase().replace(" ", "-")}`);
     }
+    await page.evaluate(() => scrollTo({ top: 520, behavior: "instant" })); await page.waitForTimeout(400);
+    const box = await canvas.boundingBox(); const bar = await page.evaluate(() => document.querySelector("header").getBoundingClientRect().bottom);
+    check("bike stays in view beside the options", box.y >= bar - 1 && box.y + box.height * 0.8 < 900, `top ${Math.round(box.y)}, header ends ${Math.round(bar)}`);
     await page.getByRole("button", { name: "Halogen", exact: true }).click(); await shot("headlight-halogen");
     const halogen = await pic();
     await page.getByRole("button", { name: "LED", exact: true }).click(); await shot("headlight-led");
@@ -46,7 +52,57 @@ async function run(width, height) {
   check(`${width} no console errors`, errors.length === 0, errors.slice(0, 3).join(" | "));
   await page.close();
 }
-await Promise.all([run(360, 780), run(768, 1024), run(1440, 900)]);
+// Every colour with every seat. The 24 pictures must all differ, or an option is not wired up.
+async function options() {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`${base}/demo/configurator`);
+  await page.locator('[data-bike-canvas][data-status="ready"]').waitFor({ timeout: 45000 });
+  const canvas = plain(page.locator("[data-bike-canvas]"));
+  const press = (name) => page.getByRole("button", { name, exact: true }).click();
+  const colours = await page.locator("aside section").first().getByRole("button").allTextContents();
+  check("12 colours offered", colours.length === 12, colours.join(", "));
+  check("starts on Rocker Red with the single seat", (await page.locator('aside [aria-pressed="true"]').allTextContents()).slice(0, 2).join() === "Rocker Red,Single seat");
+  const seen = new Set();
+  for (const seat of ["Single seat", "Bench seat"]) {
+    await press(seat);
+    await page.waitForTimeout(1500);
+    for (const colour of colours) {
+      await press(colour);
+      await page.waitForTimeout(150);
+      const pic = await canvas.screenshot({ path: `${out}/colour-${colour.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${seat.split(" ")[0].toLowerCase()}.png` });
+      seen.add(pic.toString("base64"));
+      if (!(await canvas.getAttribute("aria-label")).endsWith(colour)) errors.push(`label does not say ${colour}`);
+    }
+  }
+  check("all 24 colour and seat combinations look different", seen.size === 24, `${seen.size}/24`);
+  await press("Rocker Red");
+  for (let i = 0; i < 4; i++) { await press("Single seat"); await page.waitForTimeout(700); } // let the camera settle fully
+  // Share of pixels that clearly differ. The camera eases a hair closer on every click, so exact equality is not expected.
+  const differ = (a, b) => page.evaluate(async (pair) => {
+    const [p, q] = await Promise.all(pair.map(async (s) => {
+      const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob());
+      const g = new OffscreenCanvas(img.width, img.height).getContext("2d");
+      g.drawImage(img, 0, 0);
+      return g.getImageData(0, 0, img.width, img.height).data;
+    }));
+    let n = 0;
+    for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 90) n++;
+    return (n / (p.length / 4)) * 100;
+  }, [a.toString("base64"), b.toString("base64")]);
+  const single = await canvas.screenshot();
+  await press("Bench seat"); await page.waitForTimeout(700);
+  const bench = await canvas.screenshot();
+  await press("Single seat"); await page.waitForTimeout(700);
+  const swapped = await differ(single, bench);
+  const back = await differ(single, await canvas.screenshot());
+  check("bench seat switches on and off", swapped > 1 && back < 0.15, `changed ${swapped.toFixed(2)}% then back to ${back.toFixed(3)}%`);
+  check("options: no console errors or warnings", errors.length === 0, errors.slice(0, 3).join(" | "));
+  await page.close();
+}
+await Promise.all([run(360, 780), run(768, 1024), run(1440, 900), options()]);
 await browser.close();
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

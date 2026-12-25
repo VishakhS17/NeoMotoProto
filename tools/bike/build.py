@@ -186,6 +186,7 @@ cap_=lathe("cap",[(0,.0262),(.026,.0258),(.0325,.0245),(.0352,.0220),(.0362,.019
 cap_.data.transform(Matrix.Rotation(pi/2,4,'X')); cap_.data.transform(Matrix.Rotation(math.radians(-1.5),4,'Y')); mv(cap_,0.0003,-.179,.3745); lk=lathe("lk",[(0,.0285),(.0085,.0285),(.0098,.0273),(.0098,.024)],STEEL,32); lk.data.transform(Matrix.Rotation(pi/2,4,'X')); mv(lk,.0003,-.179,.3745)
 join("fuel_cap",[cap_,lk])
 exec(open("parts2.py").read())
+exec(open("seat.py").read())
 tot=0
 for o in bpy.data.objects:
     if o.type=='MESH': k=sum(len(p.vertices)-2 for p in o.data.polygons); tot+=k; print("INFO",o.name,k)

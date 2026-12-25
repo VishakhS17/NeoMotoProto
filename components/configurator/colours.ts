@@ -1,0 +1,216 @@
+import * as THREE from "three";
+import { BLACK_GUARD, COLOURS, type Art, type ColourId, type RGB } from "./colour-options";
+
+// Draws the paint schemes. Every stripe edge below was measured on the factory side photos after scaling
+// them to the model by the wheel hubs.
+
+/** sRGB 0-255 to a linear GLSL vec3. */
+const c = (...rgb: RGB) => {
+  const { r, g, b } = new THREE.Color().setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, THREE.SRGBColorSpace);
+  return `vec3(${r.toFixed(5)},${g.toFixed(5)},${b.toFixed(5)})`;
+};
+const set = (rgb: RGB, metal: number, rough: number) => `P=vec5(${c(...rgb)},${metal.toFixed(2)},${rough.toFixed(2)});`;
+const lay = (mask: string, rgb: RGB, metal: number, rough: number) =>
+  `P=over(P,vec5(${c(...rgb)},${metal.toFixed(2)},${rough.toFixed(2)}),${mask});`;
+
+const GLOSS_BLACK: [RGB, number, number] = [[7, 7, 8], 0, 0.3];
+/** A tank split by one slanted line: rear colour, line, front colour. */
+const split = (slope: number, from: number, to: number, line: [RGB, number, number], front: [RGB, number, number]) => `
+  float u=q.x+${slope.toFixed(3)}*(q.z-.205);
+  ${lay(`tank*below(${from.toFixed(4)},u)`, ...line)}
+  ${lay(`tank*below(${to.toFixed(4)},u)`, ...front)}`;
+const topStrip = (half: number, sides: string) => `
+  ${sides}
+  float h=mix(${half.toFixed(4)}+clamp(-q.x+.02,-.13,.05)*.05,.0360,cowl); float a=abs(q.y);
+  ${lay("max(cowl,tank*below(h,a))", ...GLOSS_BLACK)}`;
+
+// q = bike coordinates (x back, y right, z up). tank and cowl are 0 or 1.
+const PAINT: Record<ColourId, string> = {
+  "rocker-red": "",
+  "ventura-blue": `float s=smoothstep(.25,.6,sampledPaint.g); ${set([0, 130, 180], 0.62, 0.3)} ${lay("s", [243, 242, 238], 0, 0.3)}`,
+  "black-magic": `${set(...GLOSS_BLACK)}
+    float gap=band(.2305,.2905,q.z); float g=max(band(-.2100,-.1665,q.x),band(-.2335,-.2210,q.x))*(1.-gap)*tank;
+    ${lay("g", [205, 160, 78], 0.55, 0.32)}`,
+  "apex-grey": `${set([152, 154, 160], 0.7, 0.32)}
+    float w=(1.-band(.2620,.3120,q.z))*tank;
+    ${lay("w*band(-.2325,-.1405,q.x)", [242, 134, 30], 0, 0.28)}
+    ${lay("w*band(-.1720,-.1405,q.x)", [230, 106, 24], 0, 0.28)}
+    ${lay("w*band(-.1580,-.1405,q.x)", [192, 66, 24], 0, 0.28)}
+    ${lay("cowl", ...GLOSS_BLACK)}`,
+  "british-racing-green": `${set([6, 62, 44], 0.15, 0.2)}
+    float u=q.x+.385*(q.z-.205);
+    ${lay("tank*band(-.2040,-.1070,u)", [226, 225, 221], 0.1, 0.28)}
+    ${lay("tank*band(-.1195,-.1135,u)", [96, 95, 96], 0.2, 0.28)}
+    ${lay("tank*band(-.2040,-.1600,u)", [106, 106, 109], 0.3, 0.28)}`,
+  "dr-mayhem": set(...GLOSS_BLACK) + split(0.39, -0.158, -0.169, [[214, 222, 30], 0, 0.3], [[86, 88, 95], 0.75, 0.3]),
+  "dux-deluxe": set([232, 231, 226], 0, 0.2) + split(0.4, -0.158, -0.167, [[186, 126, 60], 0.6, 0.3], GLOSS_BLACK),
+  "ventura-storm": set([0, 116, 164], 0.62, 0.3) + split(0.385, -0.168, -0.179, [[222, 223, 225], 0.4, 0.28], GLOSS_BLACK),
+  "ice-queen": `${set([236, 238, 242], 0.05, 0.2)}
+    float u=q.x+.40*(q.z-.205);
+    ${lay("tank*band(-.2070,-.1055,u)", [30, 142, 226], 0, 0.28)}
+    ${lay("tank*band(-.1980,-.1140,u)", [64, 65, 71], 0.45, 0.32)}`,
+  "mr-clean": topStrip(0.053, set([222, 223, 226], 1, 0.16)) + lay("tank*band(h-.0016,h+.0016,a)", [206, 152, 62], 0.7, 0.3),
+  "120th-anniversary": topStrip(0.0425, set([50, 49, 50], 1, 0.2)) + lay("band(h-.0014,h+.0014,a)", [222, 158, 52], 0.5, 0.3),
+  "slipstream-blue": `${set(...GLOSS_BLACK)}
+    float v=clamp((q.z-.2000)/.0865,-1.,2.);
+    float rear=band(mix(-.0570,-.0850,v),mix(.1550,.1195,v),q.x); float front=band(mix(-.3100,-.2787,v),mix(-.0862,-.1147,v),q.x);
+    float in_=max(rear*edge(.2045+(.1535-q.x)*-.040,q.z),front*edge(.1960+(q.x+.0850)*.0385,q.z))*below(.2860,q.z)*tank;
+    ${lay("in_", [28, 66, 176], 0.1, 0.24)}
+    ${lay("in_*edge(.2430,q.z)", [28, 172, 224], 0.05, 0.24)}
+    ${lay("in_*edge(.2650,q.z)", [126, 208, 236], 0.05, 0.24)}`,
+};
+
+const GLSL_HEAD = `
+varying vec3 vBikePos; uniform int uPaint;
+struct vec5_ { vec3 rgb; float metal; float rough; };
+#define vec5 vec5_
+vec5 over(vec5 a, vec5 b, float k){ return vec5(mix(a.rgb,b.rgb,k),mix(a.metal,b.metal,k),mix(a.rough,b.rough,k)); }
+float edge(float at,float v){ return clamp((v-at)/max(fwidth(v),1e-6)+.5,0.,1.); }
+float below(float at,float v){ return 1.-edge(at,v); }
+float band(float lo,float hi,float v){ return edge(lo,v)*below(hi,v); }
+`;
+
+const branches = () =>
+  COLOURS.map(({ id }, i) => (PAINT[id] ? `if(uPaint==${i}){ ${PAINT[id]} }` : "")).filter(Boolean).join("\nelse ");
+
+/** Teaches the tank and cowl paint to draw any of the colour schemes. Rocker Red keeps the model's own texture. */
+function addPaintSchemes(material: THREE.MeshStandardMaterial, uniform: { value: number }, frame = false) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uPaint = uniform;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vBikePos;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvBikePos=(modelMatrix*vec4(transformed,1.)).xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\n${GLSL_HEAD}`)
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        vec3 sampledPaint=diffuseColor.rgb; vec5 P=vec5(diffuseColor.rgb,-1.,-1.);
+        ${
+          frame // the frame scan carries a little red paint along the tank seam: recolour only that
+            ? `vec3 raw=diffuseColor.rgb; float seam=smoothstep(1.5,2.4,raw.r/max(max(raw.g,raw.b),.002))*step(.02,raw.r)*step(.11,vBikePos.y)*step(-.42,vBikePos.x)*step(vBikePos.x,.68);`
+            : ""
+        }
+        { vec3 q=vec3(vBikePos.x,-vBikePos.z,vBikePos.y); float cowl=step(.38,q.x); float tank=1.-cowl; ${branches()} }
+        ${frame ? "P=vec5(mix(raw,P.rgb*clamp(raw.r/.4,.2,1.),seam),seam>.5?P.metal:-1.,seam>.5?P.rough:-1.);" : ""}
+        diffuseColor.rgb=P.rgb;`,
+      )
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif(P.rough>=0.) roughnessFactor=P.rough;")
+      .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nif(P.metal>=0.) metalnessFactor=P.metal;")
+      // A slightly softer lacquer hides the small ripples of the scanned tank under dark paint.
+      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nif(P.rough>=0.){ material.clearcoatRoughness=max(material.clearcoatRoughness,.16); material.clearcoat*=.75; }\n#endif");
+  };
+  material.customProgramCacheKey = () => (frame ? "gt650-frame" : "gt650-paint");
+  material.needsUpdate = true;
+}
+
+const ART_URL = "/models/gt650-art/";
+// The patch on the tank that carries the lettering or round badge (centre and size, set in tools/bike/seat.py).
+const PATCH = { x: -0.19, z: 0.256, w: 0.17, h: 0.116 };
+const linear = ([r, g, b]: RGB) => new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+
+/** Wires paint, tank graphics, side-panel badges and mudguards to one setter. */
+export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
+  const uniform = { value: 0 };
+  const names: Art[] = ["lettering", "lettering-outline", "badge-silver", "badge-gold"];
+  const loader = new THREE.TextureLoader();
+  const loaded = await Promise.all(names.map((n) => loader.loadAsync(`${ART_URL}${n}.webp`)));
+  const art = Object.fromEntries(names.map((n, i) => [n, loaded[i]])) as Record<Art, THREE.Texture>;
+  const painted = new Set<THREE.Material>();
+  const guards = new Set<THREE.MeshStandardMaterial>();
+  bike.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const m = o.material as THREE.MeshStandardMaterial;
+    if (m.name.startsWith("paint") && !painted.has(m)) {
+      painted.add(m);
+      addPaintSchemes(m, uniform);
+    }
+    if (m.name === "guard_black" || m.name === "guard_rear") guards.add(m);
+  });
+  for (const name of ["body", "seat_stock"])
+    bike.getObjectByName(name)?.traverse((o) => {
+      if (!(o instanceof THREE.Mesh) || painted.has(o.material)) return;
+      painted.add(o.material);
+      addPaintSchemes(o.material, uniform, true);
+    });
+  const guardHome = new Map([...guards].map((m) => [m, { color: m.color.clone(), metalness: m.metalness, roughness: m.roughness }]));
+
+  const place = (tex: THREE.Texture, u: number, v: number, w: number, h: number) => {
+    const t = tex.clone();
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.flipY = false;
+    t.anisotropy = anisotropy;
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    t.repeat.set(1 / w, 1 / h);
+    t.offset.set(0.5 - u / w, 0.5 - v / h);
+    t.needsUpdate = true;
+    return t;
+  };
+  const show = (name: string, visible: boolean) => {
+    const o = bike.getObjectByName(name);
+    if (o) o.visible = visible;
+  };
+  const meshOf = (name: string) => {
+    let found: THREE.Mesh | undefined;
+    bike.getObjectByName(name)?.traverse((o) => { if (o instanceof THREE.Mesh) found ??= o; });
+    return found;
+  };
+  // Each side needs its own material because the same offset runs the other way on the far flank.
+  const sides = (["left", "right"] as const).flatMap((side) => {
+    const mesh = meshOf(`mark_${side}`);
+    if (!mesh) return [];
+    const material = (mesh.material as THREE.MeshPhysicalMaterial).clone();
+    mesh.material = material;
+    return [{ dir: side === "left" ? 1 : -1, material }];
+  });
+  const tag = meshOf("guard_tag");
+  if (tag) {
+    const m = (tag.material as THREE.MeshPhysicalMaterial).clone();
+    const { width, height } = art.lettering.image as { width: number; height: number };
+    m.map = place(art.lettering, 0.5, 0.5, 0.95, (0.95 * height) / width);
+    m.color = linear([222, 158, 52]);
+    tag.material = m;
+  }
+
+  const setColour = (id: ColourId) => {
+    const index = COLOURS.findIndex((k) => k.id === id);
+    const { mark, guard } = COLOURS[index];
+    uniform.value = index;
+    const stock = id === "rocker-red";
+    const anniversary = id === "120th-anniversary";
+    for (const side of ["left", "right"]) {
+      show(`logo_${side}`, stock);
+      show(`mark_${side}`, !!mark);
+      show(`badge_${side}`, !anniversary);
+      show(`panel120_${side}`, anniversary);
+      show(`emblem_${side}`, anniversary);
+    }
+    show("crest", anniversary);
+    show("guard_tag", anniversary);
+    if (mark) {
+      const { width, height } = art[mark.art].image as { width: number; height: number };
+      const w = mark.w / PATCH.w;
+      const h = (mark.w * height) / width / PATCH.h;
+      for (const { dir, material } of sides) {
+        material.map?.dispose();
+        material.map = place(art[mark.art], 0.5 + (dir * (mark.x - PATCH.x)) / PATCH.w, 0.5 + (PATCH.z - mark.z) / PATCH.h, w, h);
+        material.color = mark.tint ? linear(mark.tint) : new THREE.Color(1, 1, 1);
+        material.metalness = mark.metal ?? 0;
+      }
+    }
+    for (const m of guards) {
+      const home = guardHome.get(m)!;
+      if (guard === BLACK_GUARD) {
+        m.color.copy(home.color);
+        m.metalness = home.metalness;
+        m.roughness = home.roughness;
+      } else {
+        m.color.copy(linear(guard.rgb));
+        m.metalness = guard.metal;
+        m.roughness = guard.rough;
+      }
+    }
+  };
+  const dispose = () => Object.values(art).forEach((t) => t.dispose());
+  return { setColour, dispose };
+}
