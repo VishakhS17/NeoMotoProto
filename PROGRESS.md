@@ -397,3 +397,14 @@ Open / for the owner
 - Paint, chrome and exhaust reflect a new high-contrast studio. The model is 13.8 MB (was 12.2 MB): glossy
   parts need finer surface directions.
 - Checks: `scripts/qa-d7.mjs` 27/27, tsc, eslint and build clean.
+
+### Configurator: engine and foot controls rebuilt (2026-12-25)
+
+- Replaced the scan's melted engine with modelled parts, positioned from the owner's side photos: crankcase, head and
+  barrel fins, twin-dome rocker cover, plug leads, throttle covers, exhaust clamps, oil filter and hoses, horn,
+  front frame tubes, heel plates, pegs, brake pedal and gear lever. Left and right covers were reshaped.
+- Hidden or unclear areas (between the engine and frame, the underside) are simplified. No side stand is modelled.
+- Checks: `scripts/qa-d7.mjs`, tsc, eslint and build.
+- Found while checking: on one page load the red tank showed black, because the graphics card had left the small copies
+  of its texture empty. The page now makes those copies itself (`withOwnMipmaps` in `scene.ts`), and
+  `qa-d7.mjs` checks that the red tank is red.

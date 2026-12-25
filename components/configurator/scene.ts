@@ -134,8 +134,44 @@ function glossEnvironment(renderer: THREE.WebGLRenderer, size: number) {
   return target;
 }
 
+/**
+ * The tank strip with its smaller copies worked out here instead of by the graphics card. A card short of
+ * memory once left them empty, which turned the red tank black from a distance.
+ */
+function withOwnMipmaps(map: THREE.Texture) {
+  const source = map.image as CanvasImageSource & { width: number; height: number };
+  const levels: { data: Uint8ClampedArray; width: number; height: number }[] = [];
+  let from: CanvasImageSource = source;
+  for (let w = source.width, h = source.height; ; w = Math.max(1, w >> 1), h = Math.max(1, h >> 1)) {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return map;
+    ctx.drawImage(from, 0, 0, w, h);
+    levels.push({ data: ctx.getImageData(0, 0, w, h).data, width: w, height: h });
+    from = canvas;
+    if (w === 1 && h === 1) break;
+  }
+  const own = new THREE.DataTexture(new Uint8Array(levels[0].data), source.width, source.height);
+  own.mipmaps = levels.map(({ data, width, height }) => ({ data: new Uint8Array(data), width, height }));
+  own.generateMipmaps = false;
+  own.magFilter = THREE.LinearFilter;
+  own.minFilter = THREE.LinearMipmapLinearFilter;
+  own.colorSpace = map.colorSpace;
+  own.wrapS = map.wrapS;
+  own.wrapT = map.wrapT;
+  own.channel = map.channel;
+  own.offset.copy(map.offset);
+  own.repeat.copy(map.repeat);
+  own.rotation = map.rotation;
+  own.needsUpdate = true;
+  map.dispose();
+  return own;
+}
+
 /** Bright-plated and lacquered parts, which mirror the gloss room. */
-const GLOSSY = /^(paint|decal|emblem|chrome|polished|exhaust_|mirror|black_gloss|guard_)/;
+const GLOSSY = /^(paint|decal|emblem|chrome|polished|exhaust_|mirror|black_gloss|guard_|case_|alu_cast|cast_silver|fin_alu|frame_|bolt)/;
 
 export interface BikeScene {
   setVisible(part: PartId, visible: boolean): void;
@@ -186,6 +222,7 @@ export async function createBikeScene(
     const m = o.material as THREE.MeshStandardMaterial;
     if (GLOSSY.test(m.name)) m.envMap = gloss.texture;
     if (m.name === "chrome") m.roughness = 0.04;
+    if (m.name.startsWith("paint") && m.map && !(m.map instanceof THREE.DataTexture)) m.map = withOwnMipmaps(m.map);
     if (m.map) m.map.anisotropy = Math.min(8, maxAniso);
     if (m.normalMap) m.normalMap.anisotropy = Math.min(8, maxAniso);
     if (m.name === "lamp_glass" || m.name === "led_lens") m.depthWrite = false;

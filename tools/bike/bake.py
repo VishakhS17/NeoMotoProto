@@ -11,12 +11,18 @@ def bakeimg(o,m,w,h,s,f):
     t.select=True; m.node_tree.nodes.active=t; sc.cycles.samples=s; sel(o); bpy.ops.object.bake(type='AO',margin=5); im.filepath_raw=bpy.path.abspath("//tex/"+f); im.file_format='PNG'; im.save(); m.node_tree.nodes.remove(t); print("INFO baked",f,flush=True)
 bd=bpy.data.objects['body']; bakeimg(bd,bd.data.materials[0],2048,2048,96,"ao.png"); sc.world.light_settings.distance=.34; bakeimg(FL,FL.data.materials[0],1024,502,256,"floor.png"); sc.world.light_settings.distance=.22; bpy.data.objects.remove(FL)
 sc.cycles.samples=48
-for o in [o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith(("paint","wheel","cylinder","shock","oil","fuel","header","fork","caliper","clocks","controls","yoke","tail_light","cover","silencer","chain","headlight"))]:
+for o in [o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith(("paint","wheel","cylinder","shock","oil","fuel","header","fork","caliper","clocks","controls","yoke","tail_light","cover","engine","intake","front_frame","silencer","chain","headlight"))]:
     if o.name=="headlight_led": 
         continue
     a_=o.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); o.data.color_attributes.active_color=a_; o.data.color_attributes.render_color_index=0; sel(o); bpy.ops.object.bake(type='AO',target='VERTEX_COLORS')
     q=np.empty(len(a_.data)*4,np.float32); a_.data.foreach_get("color",q); q=q.reshape(-1,4); q[:,:3]=.22+.78*np.clip(q[:,:3],0,1); q[:,3]=1; mi_=np.empty(len(o.data.polygons),np.int32); o.data.polygons.foreach_get('material_index',mi_); lt_=np.empty(len(o.data.polygons),np.int32); o.data.polygons.foreach_get('loop_total',lt_); ex_=[i for i,m_ in enumerate(o.data.materials) if m_ and m_.name.startswith(('polished','mirror'))]; q[np.repeat(np.isin(mi_,ex_),lt_),:3]=1; 
     if o.name.startswith("paint"):      # hidden edges under the nose skin and cap must not smudge the paint
         li_=np.empty(len(o.data.loops),np.int32); o.data.loops.foreach_get("vertex_index",li_); cz_=np.empty(len(o.data.vertices)*3,np.float32); o.data.vertices.foreach_get("co",cz_); cz_=cz_.reshape(-1,3)[li_]; s_=lambda a,b_,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b_-a),0,1)); w_=(s_(.30,.335,cz_[:,2])*(1-s_(.06,.115,np.abs(cz_[:,1])))*(1-s_(-.11,-.05,cz_[:,0])))[:,None]; q[:,:3]=q[:,:3]*(1-w_)+w_; q[:,:3]=.35+.65*q[:,:3]
+    if o.name in("engine","controls_foot","front_frame"):      # flat side plates: one even tone each, or the long triangles show as streaks
+        grp={}
+        for p_ in o.data.polygons:
+            if abs(p_.normal.y)>.985: grp.setdefault((p_.material_index,round(p_.center.y,3),p_.normal.y>0),[]).append(p_.index)
+        for ids in grp.values():
+            li=np.concatenate([np.arange(o.data.polygons[i].loop_start,o.data.polygons[i].loop_start+o.data.polygons[i].loop_total) for i in ids]); wt=np.concatenate([np.full(o.data.polygons[i].loop_total,o.data.polygons[i].area) for i in ids]); q[li,:3]=(q[li,:3]*wt[:,None]).sum(0)/max(wt.sum(),1e-12)
     a_.data.foreach_set("color",q.ravel())
 print("INFO vertex AO done")

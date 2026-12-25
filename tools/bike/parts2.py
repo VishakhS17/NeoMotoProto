@@ -8,12 +8,7 @@ def slab(w,hx,hy,t,m,inset=.0011,e=2.6,n=112):
     for k in range(3):
         for i in range(n): j=(i+1)%n; F.append((k*n+i,k*n+j,(k+1)*n+j,(k+1)*n+i))
     F+=[tuple(range(n))[::-1],tuple(range(3*n,4*n))]; return fixn(obj("fin",V,F,m,sharp=40))
-fn=[slab(-.086,.074,.092,.050,FBLK),slab(-.031,.080,.096,.078,FBLK),slab(.044,.096,.128,.072,FALU)]
-for i in range(10):      # black barrel fins, tapering in towards the crankcase
-    k=max(0,(4-i)/4)**1.6; fn.append(slab(-.0665+i*.0075,.1070-.034*k,.1240-.022*k,.0026,FBLK))
-for i in range(9): q=min(1,(8-i)/1.5+.35); fn.append(slab(.0090+i*.0082,.1055+.003*q,.150+.010*q,.0026,FALU))
-fn.append(slab(.0815,.098,.134,.0045,FALU))
-join("cylinder",fn)
+exec(open("engine.py").read())
 # ---------- rear shocks: black springs, cast bodies, gold canisters
 for s,T_ in((1,"right"),(-1,"left")):
     T0=Vector((.500,s*.133,.124)); B0=Vector((.652,s*.152,-.187)); d=(B0-T0).normalized(); Lh=(B0-T0).length; at=lambda t:T0+d*t; pv=Vector((-d.z,0,d.x)); pv=(pv-d*pv.dot(d)).normalized(); Y=Vector((0,1,0)); g=[]

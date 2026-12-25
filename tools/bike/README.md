@@ -56,6 +56,13 @@ The gloss pass (mirror finishes show every ripple of the scan):
   `meshopt --level high`: it forces 8 bits everywhere and puts saw-teeth in the reflections.
 - The room the paint and chrome reflect is `glossEnvironment` in `components/configurator/scene.ts`.
 
+The engine pass (the scan's engine, intake, pegs and heel plates were one melted lump):
+
+- `cut_engine()` in `build.py` removes them from the scan by place and by texture colour (silver goes, black frame stays).
+- `engine.py` (run by `parts2.py`) models them again as `cylinder`, `engine`, `intake`, `front_frame` and
+  `controls_foot`. The polished covers are still in `rear.py`.
+- `eg.py` puts the model and the owner's side photos on one measuring grid; every position was read from it.
+
 For new parts only steps 6 and 7 are needed; their inputs are kept in the work folder.
 `close.py` renders close-ups for checking.
 

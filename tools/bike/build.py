@@ -15,6 +15,18 @@ def cutfaces(f):      # delete leftover Meshy scraps by position
     import bmesh; me_=bpy.data.objects["body"].data; bm=bmesh.new(); bm.from_mesh(me_); d_=[p for p in bm.faces if f(p.calc_center_median())]; bmesh.ops.delete(bm,geom=d_,context='FACES'); bm.to_mesh(me_); bm.free(); print("INFO scraps",len(d_))
 cutfaces(lambda c:c.x<-.180 and .068<abs(c.y)<.160 and -.045<c.z<.050)
 cutfaces(lambda c:-.24<c.x<.008 and -.068<c.z-(c.x+.102)*.1763<.062 and (abs(c.x+.102)/.108)**2.6+(abs(c.y)/.150)**2.6<1.35 and (abs(c.x+.102)/.090)**2.6+(abs(c.y)/.118)**2.6>1)
+def cut_engine():      # the scan's engine, intake, pegs and heel plates are one melted lump: remove them, keep the black frame behind
+    import bmesh; me_=bpy.data.objects["body"].data; im=bpy.data.images.load(bpy.path.abspath("//tex/color.png")); W,H=im.size; px=np.empty(W*H*4,np.float32); im.pixels.foreach_get(px); px=px.reshape(H,W,4)[:,:,:3].mean(2); bpy.data.images.remove(im)
+    bm=bmesh.new(); bm.from_mesh(me_); uv=bm.loops.layers.uv.active; d_=[]
+    for f in bm.faces:
+        c=f.calc_center_median(); x,y,z=c; ay=abs(y)
+        if x<-.28: d_.append(f); continue
+        if x>.60 or z>.200: continue
+        u=sum((l[uv].uv for l in f.loops),Vector((0,0)))/len(f.loops); silver=px[int(u.y%1*H)%H,int(u.x%1*W)%W]>.22
+        panel=.20<x<.40 and -.10<z<.16 and ay>.115
+        if (silver and not panel and z<.165) or x<min(.165,.105+.3*(.14-z)) or (z<-.262 and .10<x<.48) or (x>.24 and z<-.17 and ay>.142) or (x>.26 and z<-.19 and ay>.105 and x<.40): d_.append(f)
+    bmesh.ops.delete(bm,geom=d_,context='FACES'); bm.to_mesh(me_); bm.free(); print("INFO engine cut",len(d_))
+cut_engine()
 # ---------- materials
 def mat(name,rgb,metal,rough,**k):
     m=bpy.data.materials.new(name); m.use_nodes=True; b=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')

@@ -1,6 +1,7 @@
 // d7 configurator preview: loads the 3D page, checks every control and saves screenshots.
 // Usage: node scripts/qa-d7.mjs [baseUrl]
 import { chromium } from "playwright";
+import sharp from "sharp";
 const base = process.argv[2] ?? "http://localhost:3000";
 const out = "screenshots/d7-configurator";
 let pass = 0, fail = 0;
@@ -28,6 +29,11 @@ async function run(width, height) {
       await page.getByRole("button", { name: v, exact: true }).click();
       await shot(`view-${v.toLowerCase().replace(" ", "-")}`);
     }
+    // The stock tank must be red from a distance: a texture fault once turned it black and nothing else noticed.
+    const { data, info } = await sharp(await pic()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    let red = 0;
+    for (let i = 0; i < data.length; i += info.channels) if (data[i] > 120 && data[i + 1] < 90 && data[i + 2] < 90) red++;
+    check("red tank is red", red > 8500, `${red} red pixels`);
     await page.evaluate(() => scrollTo({ top: 520, behavior: "instant" })); await page.waitForTimeout(400);
     const box = await canvas.boundingBox(); const bar = await page.evaluate(() => document.querySelector("header").getBoundingClientRect().bottom);
     check("bike stays in view beside the options", box.y >= bar - 1 && box.y + box.height * 0.8 < 900, `top ${Math.round(box.y)}, header ends ${Math.round(bar)}`);
