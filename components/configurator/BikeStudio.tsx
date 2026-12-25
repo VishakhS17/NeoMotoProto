@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { COLOURS, DEFAULT_COLOUR, type ColourId } from "./colour-options";
 import { OptionCard, OptionTiles } from "./OptionCard";
-import type { BikeScene, HeadlightId, PartId, SeatId, ViewId, WheelId } from "./scene";
+import type { BikeScene, HeadlightId, MirrorId, PartId, ProtectionId, SeatId, ViewId, WheelId, WindshieldId } from "./scene";
 
 const HEADLIGHTS: { id: HeadlightId; label: string; note: string }[] = [
   { id: "led", label: "LED", note: "7-inch LED, black rim" },
@@ -13,6 +13,22 @@ const HEADLIGHTS: { id: HeadlightId; label: string; note: string }[] = [
 const SEATS: { id: SeatId; label: string; note: string }[] = [
   { id: "single", label: "Single seat", note: "Ribbed, with a painted hump" },
   { id: "bench", label: "Bench seat", note: "Room for a passenger" },
+  { id: "diamond", label: "Diamond-stitched seat", note: "Bench seat, quilted for the rider" },
+];
+
+const MIRRORS: { id: MirrorId; label: string; note: string }[] = [
+  { id: "stock", label: "Stock mirrors", note: "Round, on stalks above the bars" },
+  { id: "bar-end", label: "Bar-end mirrors", note: "Slim and round, clamped to the bar ends" },
+];
+
+const WINDSHIELDS: { id: WindshieldId; label: string; note: string }[] = [
+  { id: "none", label: "No windshield", note: "As it leaves the factory" },
+  { id: "flyscreen", label: "Flyscreen", note: "Dark smoked screen above the headlight" },
+];
+
+const PROTECTION: { id: ProtectionId; label: string; note: string }[] = [
+  { id: "crash-guard", label: "Crash guard", note: "Black steel loops on both sides of the engine" },
+  { id: "sump-guard", label: "Sump guard", note: "Aluminium plate under the engine" },
 ];
 
 // All are the same size, so tyres and brakes stay as they are.
@@ -42,7 +58,7 @@ const VIEWS: { id: ViewId; label: string }[] = [
   { id: "exhaust", label: "Exhaust" },
 ];
 
-type CardId = "colour" | "wheels" | "seat" | "headlight" | "parts" | "view";
+type CardId = "colour" | "wheels" | "seat" | "headlight" | "parts" | "view" | "mirrors" | "windshield" | "protection";
 const COLOUR_TILES = COLOURS.map(({ id, name }) => ({ id, label: name }));
 
 const chip =
@@ -58,6 +74,9 @@ export function BikeStudio() {
   const [view, setView] = useState<ViewId>("hero");
   const [headlight, setHeadlight] = useState<HeadlightId>("led");
   const [seat, setSeat] = useState<SeatId>("single");
+  const [mirrors, setMirrors] = useState<MirrorId>("stock");
+  const [windshield, setWindshield] = useState<WindshieldId>("none");
+  const [protection, setProtection] = useState<ProtectionId[]>([]);
   const [colour, setColour] = useState<ColourId>(DEFAULT_COLOUR);
   // Empty until the visitor picks: until then each colour shows its factory wheels.
   const [wheelPick, setWheelPick] = useState<WheelId | null>(null);
@@ -109,7 +128,7 @@ export function BikeStudio() {
       <p className="eyebrow">Configurator</p>
       <h1 className="mt-2 text-2xl sm:text-3xl">Continental GT 650</h1>
       <p className="mt-2 max-w-2xl text-ink-2">
-        Drag to turn the bike. The headlight, exhaust and wheels are separate parts. Open a card to change it.
+        Drag to turn the bike. Open a card to change the colour, wheels, seat, mirrors and more.
       </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -203,6 +222,53 @@ export function BikeStudio() {
                 bike.current?.setVisible("headlight", true);
                 setView("headlight");
                 bike.current?.goTo("headlight");
+              }}
+            />
+          </OptionCard>
+
+          <OptionCard title="Mirrors" count={1} {...cardProps("mirrors")}>
+            <OptionTiles
+              options={MIRRORS}
+              value={mirrors}
+              folder="mirrors"
+              disabled={!ready}
+              onPick={(id) => {
+                setMirrors(id);
+                bike.current?.setMirrors(id);
+                setView("hero");
+                bike.current?.goTo("hero");
+              }}
+            />
+          </OptionCard>
+
+          <OptionCard title="Windshield" count={windshield === "none" ? 0 : 1} {...cardProps("windshield")}>
+            <OptionTiles
+              options={WINDSHIELDS}
+              value={windshield}
+              folder="windshield"
+              disabled={!ready}
+              onPick={(id) => {
+                setWindshield(id);
+                bike.current?.setWindshield(id);
+                setView("hero");
+                bike.current?.goTo("hero");
+              }}
+            />
+          </OptionCard>
+
+          <OptionCard title="Protection" count={protection.length} {...cardProps("protection")}>
+            <OptionTiles
+              options={PROTECTION}
+              value={protection}
+              folder="protection"
+              extra="Fit either one, or both"
+              disabled={!ready}
+              onPick={(id) => {
+                const fitted = !protection.includes(id);
+                setProtection(fitted ? [...protection, id] : protection.filter((p) => p !== id));
+                bike.current?.setProtection(id, fitted);
+                setView("hero");
+                bike.current?.goTo("hero");
               }}
             />
           </OptionCard>

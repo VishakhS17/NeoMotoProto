@@ -11,7 +11,7 @@ def bakeimg(o,m,w,h,s,f):
     t.select=True; m.node_tree.nodes.active=t; sc.cycles.samples=s; sel(o); bpy.ops.object.bake(type='AO',margin=5); im.filepath_raw=bpy.path.abspath("//tex/"+f); im.file_format='PNG'; im.save(); m.node_tree.nodes.remove(t); print("INFO baked",f,flush=True)
 sc.world.light_settings.distance=.34; bakeimg(FL,FL.data.materials[0],1024,502,256,"floor.png"); sc.world.light_settings.distance=.22; bpy.data.objects.remove(FL)
 sc.cycles.samples=48
-for o in [o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith(("paint","wheel","cylinder","shock","oil","fuel","header","fork","caliper","swingarm","clocks","controls","yoke","tail_light","cover","engine","intake","front_frame","frame","panels","silencer","chain","headlight"))]:
+for o in [o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith(("paint","wheel","cylinder","shock","oil","fuel","header","fork","caliper","swingarm","clocks","controls","mirrors","yoke","tail_light","cover","engine","intake","front_frame","frame","panels","silencer","chain","headlight"))]:
     if o.name in("headlight","headlight_led"):      # the clear glass would count as solid in a bake, so shade the inside by depth
         a_=o.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); o.data.color_attributes.active_color=a_; o.data.color_attributes.render_color_index=0; me_=o.data; nl=len(me_.loops)
         co_=np.empty(len(me_.vertices)*3,np.float32); me_.vertices.foreach_get("co",co_); li_=np.empty(nl,np.int32); me_.loops.foreach_get("vertex_index",li_); co_=co_.reshape(-1,3)[li_]/.87

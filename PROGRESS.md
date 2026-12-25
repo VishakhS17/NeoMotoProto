@@ -519,3 +519,10 @@ Open / for the owner
 - Still simplified: number plate, filler cap, rear caliper; depth behind the panels is estimated.
 - Colour tiles re-rendered. Checks: 37 of 37, tsc, eslint and build clean.
 - Listed 20 parts seen in the reference photos that our bike lacks: `tools/bike/DIFFERENT-PARTS.md`.
+
+### Configurator: bolt-on options (2026-12-26)
+
+- New cards: Mirrors (stock, bar-end), Windshield (none, flyscreen), Protection (crash guard, sump guard, either or both). Seat gains
+  the diamond-stitched bench. All modelled from the reference photos; the bike still starts stock.
+- Download is 13.59 MB (limit we set: 14). The next added part needs savings elsewhere, or parts that load only when picked.
+- Checks: 44 of 44, tsc, eslint and build clean.

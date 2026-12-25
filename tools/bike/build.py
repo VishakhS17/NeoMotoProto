@@ -191,6 +191,7 @@ cap_.data.transform(Matrix.Rotation(pi/2,4,'X')); cap_.data.transform(Matrix.Rot
 join("fuel_cap",[cap_,lk])
 exec(open("parts2.py").read())
 exec(open("seat.py").read())
+exec(open("extras.py").read())
 tot=0
 for o in bpy.data.objects:
     if o.type=='MESH': k=sum(len(p.vertices)-2 for p in o.data.polygons); tot+=k; print("INFO",o.name,k)

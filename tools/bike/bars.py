@@ -13,7 +13,7 @@ def swp(P,sec,up,m,seg=28,e=2.6,cap=True,mod=None):      # sweep a flattened rou
 def lerps(K,n):      # K=[(s,values...)] sampled evenly with a smooth curve through the values
     K=np.array(K,float); s=np.linspace(K[0,0],K[-1,0],n); from_=[np.interp(s,K[:,0],K[:,j]) for j in range(1,K.shape[1])]
     ker=np.array([1,2,3,2,1.])/9; return s,np.stack([np.convolve(np.pad(v,2,mode="edge"),ker,"valid") for v in from_],1)
-GREYC=mat("cable_grey",(120,120,122),0,.45); LEV=mat("cast_lever",(202,202,203),1,.26); hb=[]
+GREYC=mat("cable_grey",(120,120,122),0,.45); LEV=mat("cast_lever",(202,202,203),1,.26); hb=[]; mst=[]
 for s in(1,-1):
     C=V3(-.3825,s*.1384,.4430); b=V3(-.2790,s*.3600,.3715); d=(b-C).normalized(); L0=(b-C).length
     up_=(V3(0,0,1)-d*d.z).normalized(); fw=d.cross(up_); fw=fw if fw.x<0 else -fw; on=lambda k:C+d*k; loc=lambda t,f,u:C+d*t+fw*f+up_*u
@@ -68,8 +68,8 @@ for s in(1,-1):
     # mirror: thin bent stem on a boss, round shallow shell, stem joining it inboard of the middle
     hd_=V3(-.2580,s*.3490,.5220); nm=Vector((.915,-s*.40,-.02)).normalized(); inn=Vector((-.40,-s*.915,0)).normalized(); bs=hd_-nm*.0290+inn*.0210
     S0=loc(.0410,-.0040,.0120); S1=V3(-.3582,s*.1761,.4547); S2=V3(-.3484,s*.1997,.4931); w=(bs-S2).normalized()
-    hb.append(rb(loc(.0410,-.0020,.0130),(.0180,.0200,.0150),.0040,BM if s<0 else CASTB,RB)); ups=V3(.12,s*.10,1).normalized(); hb.append(tube("nut",[S0,S0+ups*.0090],.0086,BLK,6)); hb.append(tube("bt",[S0+ups*.008,S0+ups*.012,S0+ups*.026,S0+ups*.028],[.0072,.0078,.0062,.0048],CASTB,24))
-    q0,qk,q1=S0+ups*.0240,S2-w*.0100,S2+w*.0260; st=spl([S0+ups*.010]+[q0*(1-k)**2+qk*2*k*(1-k)+q1*k*k for k in np.linspace(0,1,9)]+[S2+w*.080,bs-w*.022,bs],4); hb.append(tube("stem",st,.0046,CASTB,20)); hb.append(tube("sock",[bs-w*.026,bs-w*.024,bs-w*.006,bs],[.0050,.0060,.0088,.0100],CASTB,28)); hb.append(turned([(0,-.0105),(.0060,-.0088),(.0098,-.0040),(.0105,0),(.0105,.012)],bs,nm,CASTB,32))
-    prof=[(.0555*math.sin(a),-.0365*math.cos(a)**1.25) for a in np.linspace(0,pi/2*.985,26)]; hb.append(turned(prof+[(.0555,.0010),(.0552,.0030),(.0540,.0040),(.0528,.0034)],hd_,nm,CASTB,96)); hb.append(turned([(.0530,.0032),(.03,.0036),(0,.0038)],hd_,nm,MIR,96))
-join("controls",hb)
+    hb.append(rb(loc(.0410,-.0020,.0130),(.0180,.0200,.0150),.0040,BM if s<0 else CASTB,RB)); ups=V3(.12,s*.10,1).normalized(); mst.append(tube("nut",[S0,S0+ups*.0090],.0086,BLK,6)); mst.append(tube("bt",[S0+ups*.008,S0+ups*.012,S0+ups*.026,S0+ups*.028],[.0072,.0078,.0062,.0048],CASTB,24))
+    q0,qk,q1=S0+ups*.0240,S2-w*.0100,S2+w*.0260; st=spl([S0+ups*.010]+[q0*(1-k)**2+qk*2*k*(1-k)+q1*k*k for k in np.linspace(0,1,9)]+[S2+w*.080,bs-w*.022,bs],4); mst.append(tube("stem",st,.0046,CASTB,20)); mst.append(tube("sock",[bs-w*.026,bs-w*.024,bs-w*.006,bs],[.0050,.0060,.0088,.0100],CASTB,28)); mst.append(turned([(0,-.0105),(.0060,-.0088),(.0098,-.0040),(.0105,0),(.0105,.012)],bs,nm,CASTB,32))
+    prof=[(.0555*math.sin(a),-.0365*math.cos(a)**1.25) for a in np.linspace(0,pi/2*.985,26)]; mst.append(turned(prof+[(.0555,.0010),(.0552,.0030),(.0540,.0040),(.0528,.0034)],hd_,nm,CASTB,96)); mst.append(turned([(.0530,.0032),(.03,.0036),(0,.0038)],hd_,nm,MIR,96))
+join("mirrors_stock",mst); join("controls",hb)
 for s in(1,-1): C=V3(-.3825,s*.1384,.4430); d=(V3(-.2790,s*.3600,.3715)-C).normalized(); face_disc("clamp_badge","yoke_badge.png",C-d*.0198,-d,(0,0,1),.0118)

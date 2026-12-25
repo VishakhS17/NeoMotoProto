@@ -57,7 +57,7 @@ export function OptionCard({
   );
 }
 
-/** The chosen option in words, then every option as a picture tile. */
+/** What is chosen in words, then every option as a picture tile. */
 export function OptionTiles<T extends string>({
   options,
   value,
@@ -68,7 +68,7 @@ export function OptionTiles<T extends string>({
   onPick,
 }: {
   options: { id: T; label: string; note?: string }[];
-  value: T;
+  value: T | T[];
   /** Start of the picture name in public/configurator. */
   folder: string;
   wide?: boolean;
@@ -76,11 +76,17 @@ export function OptionTiles<T extends string>({
   disabled: boolean;
   onPick: (id: T) => void;
 }) {
-  const chosen = options.find((o) => o.id === value);
+  // One choice normally. A list means any number can be picked together.
+  const picked = options.filter((o) => (typeof value === "string" ? value === o.id : value.includes(o.id)));
   return (
     <>
-      <p className="font-semibold">{chosen?.label}</p>
-      {chosen?.note && <p className="text-sm text-ink-2">{chosen.note}</p>}
+      {picked.length === 0 && <p className="font-semibold">None fitted</p>}
+      {picked.map((o) => (
+        <div key={o.id}>
+          <p className="font-semibold">{o.label}</p>
+          {o.note && <p className="text-sm text-ink-2">{o.note}</p>}
+        </div>
+      ))}
       {extra && <p className="text-sm text-ink-3">{extra}</p>}
       <div className="mt-3 grid grid-cols-3 gap-2">
         {options.map((o) => (
@@ -89,11 +95,11 @@ export function OptionTiles<T extends string>({
             type="button"
             title={o.label}
             aria-label={o.label}
-            aria-pressed={value === o.id}
+            aria-pressed={picked.includes(o)}
             disabled={disabled}
             className={cn(
               "overflow-hidden rounded-lg border-2 bg-white transition-colors disabled:opacity-50",
-              value === o.id ? "border-ink" : "border-line hover:border-ink-3",
+              picked.includes(o) ? "border-ink" : "border-line hover:border-ink-3",
             )}
             onClick={() => onPick(o.id)}
           >

@@ -10,7 +10,10 @@ const SHADOW_URL = "/models/gt650-shadow.webp"; // contact shadow baked in Blend
 
 export type PartId = "headlight" | "silencers" | "headers" | "wheels";
 export type HeadlightId = "led" | "halogen";
-export type SeatId = "single" | "bench";
+export type SeatId = "single" | "bench" | "diamond";
+export type MirrorId = "stock" | "bar-end";
+export type WindshieldId = "none" | "flyscreen";
+export type ProtectionId = "crash-guard" | "sump-guard";
 export type WheelId = "spoked" | "spoked-silver" | "alloy";
 export type ViewId = "hero" | "left" | "right" | "front" | "rear" | "cockpit" | "headlight" | "wheel" | "exhaust";
 
@@ -40,7 +43,11 @@ const PARTS: Record<PartId, { node: string; pivot?: V3; out: V3 }[]> = {
 const HEADLIGHT_NODES: Record<HeadlightId, string> = { led: "headlight_led", halogen: "headlight" };
 
 // The painted hump belongs to the single seat, so it leaves with it.
-const SEAT_NODES: Record<SeatId, string[]> = { single: ["seat_stock", "cowl"], bench: ["seat_bench"] };
+const SEAT_NODES: Record<SeatId, string[]> = { single: ["seat_stock", "cowl"], bench: ["seat_bench"], diamond: ["seat_diamond"] };
+
+const MIRROR_NODES: Record<MirrorId, string> = { stock: "mirrors_stock", "bar-end": "mirrors_bar_end" };
+
+const PROTECTION_NODES: Record<ProtectionId, string> = { "crash-guard": "crash_guard", "sump-guard": "sump_guard" };
 
 const VIEWS: Record<ViewId, { pos: V3; target: V3 }> = {
   hero: { pos: [-2.15, 0.62, 2.0], target: [0, -0.04, 0] },
@@ -197,7 +204,7 @@ function withOwnMipmaps(map: THREE.Texture) {
 }
 
 /** Bright-plated and lacquered parts, which mirror the gloss room. */
-const GLOSSY = /^(paint|decal|emblem|chrome|polished|exhaust_|mirror|black_gloss|guard_|cast_lever|lampshell|lamprim|case_|alu_cast|cast_silver|fin_alu|frame_|panel_|bolt|rim_|caliper_gold|disc_steel2)/;
+const GLOSSY = /^(paint|decal|emblem|chrome|polished|exhaust_|mirror|black_gloss|guard_|cast_lever|lampshell|lamprim|case_|alu_cast|cast_silver|fin_alu|frame_|panel_|bolt|screen_|rim_|caliper_gold|disc_steel2)/;
 
 const LAMP_MIRROR = /^(led_reflector|led_mirror|lamp_reflector)/;
 
@@ -206,6 +213,9 @@ export interface BikeScene {
   setHeadlight(id: HeadlightId): void;
   setSeat(id: SeatId): void;
   setWheels(id: WheelId): void;
+  setMirrors(id: MirrorId): void;
+  setWindshield(id: WindshieldId): void;
+  setProtection(id: ProtectionId, fitted: boolean): void;
   setColour(id: ColourId): void;
   setApart(amount: number): void;
   setAutoTurn(on: boolean): void;
@@ -256,7 +266,7 @@ export async function createBikeScene(
     if (m.name.startsWith("paint") && m.map && !(m.map instanceof THREE.DataTexture)) m.map = withOwnMipmaps(m.map);
     if (m.map) m.map.anisotropy = Math.min(8, maxAniso);
     if (m.normalMap) m.normalMap.anisotropy = Math.min(8, maxAniso);
-    if (m.name === "lamp_glass" || m.name === "led_lens") m.depthWrite = false;
+    if (m.name === "lamp_glass" || m.name === "led_lens" || m.name === "screen_smoke") m.depthWrite = false;
     if (m.name.startsWith("decal")) {
       m.depthWrite = false;
       m.polygonOffset = true;
@@ -273,14 +283,27 @@ export async function createBikeScene(
   }
   colours.setColour(DEFAULT_COLOUR);
 
+  const showNode = (node: string, visible: boolean) => {
+    const part = bike.getObjectByName(node);
+    if (part) part.visible = visible;
+  };
+
   const setSeat = (id: SeatId) => {
     for (const [key, nodes] of Object.entries(SEAT_NODES))
-      for (const node of nodes) {
-        const part = bike.getObjectByName(node);
-        if (part) part.visible = key === id;
-      }
+      for (const node of nodes) showNode(node, key === id);
   };
   setSeat("single");
+
+  // Bolt-on options. The bike starts as it leaves the factory.
+  const setMirrors = (id: MirrorId) => {
+    for (const [key, node] of Object.entries(MIRROR_NODES)) showNode(node, key === id);
+  };
+  const setWindshield = (id: WindshieldId) => showNode("flyscreen", id === "flyscreen");
+  const setProtection = (id: ProtectionId, fitted: boolean) => showNode(PROTECTION_NODES[id], fitted);
+  setMirrors("stock");
+  setWindshield("none");
+  setProtection("crash-guard", false);
+  setProtection("sump-guard", false);
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(2.45, 1.2),
@@ -411,6 +434,9 @@ export async function createBikeScene(
     setHeadlight,
     setSeat,
     setWheels,
+    setMirrors,
+    setWindshield,
+    setProtection,
     setColour: colours.setColour,
     setApart: (amount) => {
       apartGoal = amount;

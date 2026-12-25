@@ -12,7 +12,7 @@ const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gp
 const plain = (loc) => { const take = loc.screenshot.bind(loc); loc.screenshot = (o = {}) => take({ ...o, style: "header{visibility:hidden}" }); return loc; };
 
 // The options sit in cards and one is open at a time, so open the right card before pressing something in it.
-const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Bench seat"], Headlight: ["LED", "Halogen"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
+const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Bench seat", "Diamond-stitched seat"], Headlight: ["LED", "Halogen"], Mirrors: ["Stock mirrors", "Bar-end mirrors"], Windshield: ["No windshield", "Flyscreen"], Protection: ["Crash guard", "Sump guard"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
 const heading = (page, card) => page.locator("aside h2 button").filter({ hasText: new RegExp(`^${card}`) });
 const openCard = async (page, card) => { const h = heading(page, card); if ((await h.getAttribute("aria-expanded")) !== "true") await h.click(); };
 const pressIn = async (page, name) => { await openCard(page, Object.keys(CARDS).find((c) => CARDS[c]?.includes(name)) ?? "Exterior colours"); await page.locator("aside").getByRole("button", { name, exact: true }).click(); };
@@ -31,13 +31,13 @@ async function run(width, height) {
   check(`${width} no sideways scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const state = () => page.locator("aside h2 button").evaluateAll((l) => l.map((e) => e.getAttribute("aria-expanded") === "true" ? 1 : 0).join(""));
   const first = await state(), jumps = [], opened = [];
-  for (const card of ["Wheels", "Seat", "Headlight", "Parts shown", "View"]) {
+  for (const card of ["Wheels", "Seat", "Headlight", "Mirrors", "Windshield", "Protection", "Parts shown", "View"]) {
     const h = heading(page, card); await h.scrollIntoViewIfNeeded(); const y = (await h.boundingBox()).y; await h.click(); await page.waitForTimeout(150);
     jumps.push(Math.round(Math.abs((await h.boundingBox()).y - y))); opened.push(await state());
     await page.locator("aside").screenshot({ path: `${out}/card-${card.toLowerCase().replace(" ", "-")}-${width}.png`, style: "header,a[href*='wa.me']{visibility:hidden}" });
   }
   await heading(page, "View").click(); const closed = await state();
-  check(`${width} every card opens on its own and closes`, [first, ...opened, closed].join() === "100000,010000,001000,000100,000010,000001,000000", [first, ...opened, closed].join());
+  check(`${width} every card opens on its own and closes`, [first, ...opened, closed].join() === [...Array(10).keys()].slice(0, 9).map((i) => "0".repeat(i) + "1" + "0".repeat(8 - i)).concat("000000000").join(), [first, ...opened, closed].join());
   // On desktop the page is too short to scroll, so there the headings simply move up.
   if (width < 1024) check(`${width} pressed heading stays put`, Math.max(...jumps) <= 2, jumps.join());
   await openCard(page, "Exterior colours");
@@ -79,7 +79,7 @@ async function run(width, height) {
   check(`${width} no console errors`, errors.length === 0, errors.slice(0, 3).join(" | "));
   await page.close();
 }
-// Every colour with every seat. The 24 pictures must all differ, or an option is not wired up.
+// Every colour with every seat. The 36 pictures must all differ, or an option is not wired up.
 async function options() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [];
@@ -91,9 +91,9 @@ async function options() {
   const press = (name) => pressIn(page, name);
   const colours = await page.locator("aside section").first().locator("[aria-pressed]").evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")));
   check("12 colours offered", colours.length === 12, colours.join(", "));
-  check("starts on Rocker Red with the single seat", (await page.locator('aside [aria-label][aria-pressed="true"]').evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")))).join() === 'Rocker Red,Stock 18" spokes,Single seat,LED');
+  check("starts on Rocker Red with the single seat", (await page.locator('aside [aria-label][aria-pressed="true"]').evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")))).join() === 'Rocker Red,Stock 18" spokes,Single seat,LED,Stock mirrors,No windshield');
   const seen = new Set();
-  for (const seat of ["Single seat", "Bench seat"]) {
+  for (const seat of ["Single seat", "Bench seat", "Diamond-stitched seat"]) {
     await press(seat);
     await page.waitForTimeout(1500);
     for (const colour of colours) {
@@ -104,7 +104,7 @@ async function options() {
       if (!(await canvas.getAttribute("aria-label")).endsWith(colour)) errors.push(`label does not say ${colour}`);
     }
   }
-  check("all 24 colour and seat combinations look different", seen.size === 24, `${seen.size}/24`);
+  check("all 36 colour and seat combinations look different", seen.size === 36, `${seen.size}/36`);
   await press("Rocker Red");
   for (let i = 0; i < 4; i++) { await press("Single seat"); await page.waitForTimeout(700); } // let the camera settle fully
   // Share of pixels that clearly differ. The camera eases a hair closer on every click, so exact equality is not expected.
@@ -152,6 +152,33 @@ async function options() {
   check("options: no console errors or warnings", errors.length === 0, errors.slice(0, 3).join(" | "));
   await page.close();
 }
+// Mirrors, windshield and protection: each goes on, comes off again and leaves the others alone.
+async function boltOns() {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`${base}/configurator`);
+  await page.locator('[data-bike-canvas][data-status="ready"]').waitFor({ timeout: 45000 });
+  const canvas = plain(page.locator("[data-bike-canvas]"));
+  const picked = () => page.locator('aside [aria-label][aria-pressed="true"]').evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")).slice(4).join());
+  const pixels = async () => sharp(await canvas.screenshot()).removeAlpha().raw().toBuffer();
+  const share = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 3) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 90) n++; return (n / (a.length / 3)) * 100; };
+  await pressIn(page, "Stock mirrors"); await page.waitForTimeout(2500);
+  for (const [fit, undo, says] of [["Bar-end mirrors", "Stock mirrors", "Bar-end mirrors,No windshield"], ["Flyscreen", "No windshield", "Stock mirrors,Flyscreen"], ["Crash guard", "Crash guard", "Stock mirrors,No windshield,Crash guard"], ["Sump guard", "Sump guard", "Stock mirrors,No windshield,Sump guard"]]) {
+    const before = await pixels();
+    await pressIn(page, fit); await page.waitForTimeout(1200); const fitted = await pixels(), now = await picked();
+    await pressIn(page, undo); await page.waitForTimeout(1200); const after = await pixels();
+    check(`${fit} goes on and comes off`, share(before, fitted) > 0.15 && share(before, after) < 0.05 && now === says, `changed ${share(before, fitted).toFixed(2)}% then back to ${share(before, after).toFixed(3)}%, ${now}`);
+  }
+  for (const n of ["Bar-end mirrors", "Flyscreen", "Crash guard", "Sump guard", "Diamond-stitched seat"]) await pressIn(page, n);
+  check("both guards fit together", (await picked()) === "Bar-end mirrors,Flyscreen,Crash guard,Sump guard", await picked());
+  await openCard(page, "View"); const badge = await heading(page, "Protection").textContent();
+  check("protection badge counts two", badge.includes("2"), badge);
+  await pressIn(page, "Three-quarter"); await page.waitForTimeout(1500); await canvas.screenshot({ path: `${out}/all-options-1440.png` });
+  check("bolt-ons: no console errors or warnings", errors.length === 0, errors.slice(0, 3).join(" | "));
+  await page.close();
+}
 // The way in: top bar, phone menu and the old address.
 async function entrances() {
   const errors = [];
@@ -175,7 +202,7 @@ async function entrances() {
   }
   check("entrances: no console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 }
-await Promise.all([entrances(), run(360, 780), run(768, 1024), run(1440, 900), options()]);
+await Promise.all([entrances(), run(360, 780), run(768, 1024), run(1440, 900), options(), boltOns()]);
 await browser.close();
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
