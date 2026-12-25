@@ -85,6 +85,13 @@ The part-by-part pass:
   Keep grooves at least 3 mm inside the edge of the pattern, or they smear down the sidewall.
 - `wheels2.py` holds the wheels and disc; the front caliper is in `front.py`, placed by its angle around the hub.
 
+- `photo_render.py` renders the model through the solved photo cameras; `photo_grid.py` then lays photo and model side by
+  side on any flat plane with a grid in model units, so positions are read straight off the photo.
+- `swing.py` (run at the end of `engine.py`): swingarm, rear caliper, chain guard, footrest hangers. `build.py` cuts the
+  scanned body away behind the frame tube.
+- Engine covers are in `rear.py`: `pillow` shapes them, `shoulder` gives a flat face with rounded edges, `carve` cuts the
+  bolt scoops.
+
 For new parts only steps 6 and 7 are needed; their inputs are kept in the work folder.
 `close.py` renders close-ups for checking.
 

@@ -27,6 +27,9 @@ def cut_engine():      # the scan's engine, intake, pegs and heel plates are one
         if (silver and not panel and z<.165) or x<min(.165,.105+.3*(.14-z)) or (z<-.262 and .10<x<.48) or (x>.24 and z<-.17 and ay>.142) or (x>.26 and z<-.19 and ay>.105 and x<.40): d_.append(f)
     bmesh.ops.delete(bm,geom=d_,context='FACES'); bm.to_mesh(me_); bm.free(); print("INFO engine cut",len(d_))
 cut_engine()
+edge_=lambda z:float(np.interp(z,[-.18,-.15,-.10,-.05,-.03],[.292,.322,.360,.388,.398]))      # everything behind the frame tube is modelled in swing.py
+cutfaces(lambda c:c.z<-.030 and c.x>edge_(c.z)+.002)
+cutfaces(lambda c:c.z<-.250 and c.x>.15)
 # ---------- materials
 def mat(name,rgb,metal,rough,**k):
     m=bpy.data.materials.new(name); m.use_nodes=True; b=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
@@ -37,7 +40,7 @@ def mat(name,rgb,metal,rough,**k):
     return m
 CHROME=mat("chrome",(236,236,238),1,.07); STEEL=mat("steel_brushed",(205,206,210),1,.3); ALU=mat("alu_cast",(196,197,200),1,.38)
 DISC=mat("disc_steel",(178,180,184),1,.27); BLK=mat("black_satin",(20,20,22),0,.42); GLOSS=mat("black_gloss",(12,12,13),0,.2,coat=1.0,coatr=.05)
-CHAIN=mat("chain",(120,112,98),1,.36); INNER=mat("pipe_inner",(14,13,12),0,.8); EXH=mat("exhaust_steel",(226,219,211),1,.12)
+CHAIN=mat("chain",(84,84,87),1,.38); INNER=mat("pipe_inner",(14,13,12),0,.8); EXH=mat("exhaust_steel",(226,219,211),1,.12)
 GLASS=mat("lamp_glass",(150,160,170),0,.04,alpha=.10); REFL=mat("lamp_reflector",(240,240,242),1,.13); BULB=mat("lamp_bulb",(232,233,230),.3,.12)
 base=bpy.data.objects['body'].data.materials[0]; nt=base.node_tree
 for n in nt.nodes:

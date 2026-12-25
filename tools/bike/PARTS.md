@@ -2,16 +2,16 @@
 
 Compared with the owner's photos through the same cameras (2026-12-25). Work from the top. The most visible gaps come first.
 Weight is the share of the model before compression. The list started at 40 MB, 887,000 triangles and a 14.95 MB download.
-After part 1 it is 35 MB, 802,000 triangles and 13.63 MB. Measure it again with `cost.mjs`.
+After part 1 it is 35 MB, 802,000 triangles and 13.63 MB. After parts 2 to 5 it is still 13.63 MB (797,000 triangles). Measure it again with `cost.mjs`.
 Budget: the download must not grow past 14 MB, so new detail is paid for by trimming parts that are heavier than they look.
 
 | # | Part | What is off against the photos | Weight |
 |---|------|--------------------------------|--------|
 | 1 | Wheels, tyres, front brake | **Done 2026-12-25.** Real tread shapes front and rear, raised lettering, floating disc and carrier, new caliper | 5.2 MB (was 5.8) |
-| 2 | Rear brake, swingarm, hub | Caliper is a flat shape; brake fluid pot missing; chain adjusters simplified | in 1 and frame |
-| 3 | Engine left side | Covers too matt and thin-edged; crankcase bolts, hoses and starter detail missing | 1.7 MB |
-| 4 | Engine right cover | Chrome dome reads flat; lettering too thin. Hidden faces in its lettering already removed | 0.8 MB (was 5.2) |
-| 5 | Cylinder and head | Fins too thin and even; exhaust collar and plug leads simplified | 2.0 MB |
+| 2 | Rear brake, swingarm, hub | **Done 2026-12-26.** New swingarm, axle, caliper, chain guard, brake fluid pot, hanger loops and passenger footrests; the melted scan pieces are gone | 1.1 MB |
+| 3 | Engine left side | **Done 2026-12-26.** Deep polished covers with bolts sunk in scoops, round boss, gear lever, bolts on the casing | 2.1 MB |
+| 4 | Engine right cover | **Done 2026-12-26.** True egg shape, clutch release column, sight glass, bolts, clearer lettering | 1.0 MB |
+| 5 | Cylinder and head | **Done 2026-12-26.** 16 fins at the photographed spacing, taller rocker covers, intake covers leaning the right way | 1.8 MB |
 | 6 | Oil cooler, horn, hoses | Mesh guard reads as a flat sheet; frame, horn face and hose fittings missing | 0.7 MB |
 | 7 | Rear shocks | Top mount, reservoir neck, spring seats and lower clevis simplified | 0.6 MB |
 | 8 | Exhaust | Heat-shield seam, step in the silencer and end cone missing | 0.8 MB |
@@ -23,3 +23,6 @@ Budget: the download must not grow past 14 MB, so new detail is paid for by trim
 | 14 | Tank and filler cap | Shape good; seam and lower lip soft. Heavier than needed | 5.3 MB |
 | - | Headlights | Done | 2.9 MB |
 | - | Handlebars, levers, mirrors | Done; could be trimmed | 4.3 MB |
+
+Also seen, not on the list: the photos of Apex Grey, Slipstream Blue and 120th Anniversary show a blacked-out engine and exhaust.
+Ours is silver on every colour.

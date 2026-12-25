@@ -456,3 +456,16 @@ Open / for the owner
 - Tread is drawn by eye from the photos, not from a tyre data sheet. The rear caliper is still the old one (part 2).
 - Checks: 28 of 28 configurator checks, tsc, eslint and build clean.
 - Next on the list: part 2, rear brake, swingarm and hub.
+
+### Configurator: parts 2 to 5, rear brake and engine (2026-12-26)
+
+- Rear: new swingarm, axle, caliper, hub drum, chain guard, brake fluid pot, hanger loops and folded passenger footrests.
+  The last melted scan pieces behind the frame are gone. The chain is dark steel, not bronze.
+- Engine: deeper left covers with bolts sunk in scoops, an egg-shaped right cover with its clutch column and sight glass,
+  16 cylinder fins at the photographed spacing, taller rocker covers, intake covers leaning the right way.
+- Positions read from the owner's photos on a grid in model units (`photo_grid.py`).
+- Size unchanged: 13.63 MB, 797,000 triangles.
+- Simplified: the rear caliper casting is plainer than the real one; the casing behind the left cover is estimated.
+- Checks: 28 of 28 configurator checks, tsc, eslint and build clean.
+- Seen in the photos, not changed: Apex Grey, Slipstream Blue and 120th Anniversary have a black engine and exhaust.
+- Next on the list: parts 6 to 10 (oil cooler and horn, rear shocks, exhaust, seat, tail light and indicators).

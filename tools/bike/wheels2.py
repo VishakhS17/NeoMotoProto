@@ -9,7 +9,7 @@ def texmat(name,color,rough,metal=0,normal=None,ns=1,alpha=False,ext='REPEAT',co
     if normal: q=nt.nodes.new('ShaderNodeTexImage'); q.image=teximg(normal,True); k=nt.nodes.new('ShaderNodeNormalMap'); k.inputs[0].default_value=ns; nt.links.new(q.outputs[0],k.inputs[1]); nt.links.new(k.outputs[0],b.inputs['Normal'])
     if coat: b.inputs['Coat Weight'].default_value=coat; b.inputs['Coat Roughness'].default_value=.04
     return m
-TYRE=texmat("tyre","tread_c.png",.62,0,"tread_n.png",1.0); TYRER=texmat("tyre_rear","treadr_c.png",.62,0,"treadr_n.png",1.0); TXT=mat("tyre_text",(72,72,74),0,.40); CARR=mat("carrier_black",(44,44,47),.35,.40); RIM=mat("rim_black",(46,46,49),.62,.27); HUBB=mat("hub_black",(20,20,22),.3,.38); BOLT=mat("bolt",(150,150,154),1,.3); PDISC=mat("disc_steel2",(226,226,228),.62,.34); SPR=mat("spring_black",(18,18,19),0,.3); GOLD=mat("canister_gold",(192,166,116),.92,.3); FALU=mat("fin_alu",(204,203,201),1,.27); FBLK=mat("fin_black",(17,17,18),0,.4)
+TYRE=texmat("tyre","tread_c.png",.62,0,"tread_n.png",1.0); TYRER=texmat("tyre_rear","treadr_c.png",.62,0,"treadr_n.png",1.0); TXT=mat("tyre_text",(72,72,74),0,.40); CARR=mat("carrier_black",(44,44,47),.35,.40); RIM=mat("rim_black",(46,46,49),.62,.27); HUBB=mat("hub_black",(20,20,22),.3,.38); BOLT=mat("bolt",(188,188,191),.80,.42); PDISC=mat("disc_steel2",(226,226,228),.62,.34); SPR=mat("spring_black",(18,18,19),0,.3); GOLD=mat("canister_gold",(192,166,116),.92,.3); FALU=mat("fin_alu",(204,203,201),1,.27); FBLK=mat("fin_black",(17,17,18),0,.4)
 def tyre(R,hw,rep,txt,tm):
     from math import pi
     pr=[(.2235,-.0335),(.2300,-.0385),(.2400,hw*-.90),(.2560,-hw*.985),(.2720,-hw),(R-.030,-hw*.975),(R-.0215,-hw*.90)]
@@ -97,4 +97,6 @@ for i in range(5):
 f+=[lathe("cover",[(.0105,.0540),(.0200,.0535),(.0260,.0490),(.0300,.0465),(.0560,.0440),(.0680,.0415),(.0760,.0370),(.0805,.0300),(.0820,.0220),(.0815,.0140),(.0700,.0110),(.0200,.0110)],HUBB,96)]
 for i in range(20): a=2*pi*i/20; f.append(tube("rb",[(.034*math.cos(a),.0452,.034*math.sin(a)),(.056*math.cos(a),.0438,.056*math.sin(a)),(.071*math.cos(a),.0390,.071*math.sin(a)),(.0790*math.cos(a),.0318,.0790*math.sin(a))],[.0022,.0026,.0026,.0018],HUBB,8))
 r=[hub(.044,.027,.074,.03,HUBB),rimring(.0335),*spokes(.0445,.027,.2050),*tyre(.3120,.0620,14,(("VREDESTEIN",pi*.5,.0200),("CENTAURO",-pi*.5,.0200),("130/70-18  M/C 63H",0,.0085),("TUBE TYPE",pi,.0085)),TYRER)]
-r+=[rotor(.1165,.0800,.0046,.0655,[(.0885,0),(.0980,.34),(.1075,.67)],6,.0036,22),*spider(.0790,.024,.0045,.0655,6,GLOSS),absring(.036,.045,.0700,38)]
+r+=[rotor(.1165,.0800,.0046,.0675,[(.0925,0),(.1020,.36),(.1095,.68)],0,.0030,14),*spider(.0790,.024,.0045,.0675,6,GLOSS),absring(.036,.045,.0715,38)]
+r.append(lathe("drum",[(.030,-.0530),(.0555,-.0530),(.0585,-.0500),(.0585,-.0130),(.0555,-.0090),(.030,-.0090)],HUBB,64))
+r.append(mv(plate("ringc",[circ(.0850,96),circ(.0660,72)],.0042,CARR,.0005),.0675))
