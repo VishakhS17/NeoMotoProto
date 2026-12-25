@@ -83,7 +83,7 @@ export function BikeStudio() {
 
   return (
     <div className="mx-auto max-w-[1320px] px-4 py-8 md:px-6 lg:px-8">
-      <p className="eyebrow">Configurator preview</p>
+      <p className="eyebrow">Configurator</p>
       <h1 className="mt-2 text-2xl sm:text-3xl">Continental GT 650</h1>
       <p className="mt-2 max-w-2xl text-ink-2">
         Drag to turn the bike. The headlight, exhaust and wheels are separate parts. Pick a colour, a seat and a headlight.

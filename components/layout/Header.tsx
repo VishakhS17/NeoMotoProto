@@ -134,12 +134,14 @@ export function Header({ data }: { data: ShellData }) {
       )}
 
       <nav aria-label="Main" className="relative hidden border-t border-line lg:block">
-        <div className="mx-auto flex max-w-[1320px] items-center gap-5 px-8 xl:gap-8">
+        <div className="mx-auto flex max-w-[1320px] items-center gap-3.5 px-8 xl:gap-8">
           <MegaMenu label="Categories" data={{ collections: data.collections, brands: data.brands, featured: data.featured }} />
           {navLink("/products?sort=new", "New Launch")}
           <BikeMenu />
+          {navLink("/configurator", "Configurator")}
           {navLink("/brands/neomoto", "Neomoto parts")}
-          {navLink("/wholesale", "Wholesale")}
+          {/* Small laptops: the strip above already links to Wholesale, so the row can fit. */}
+          <div className="hidden xl:block">{navLink("/wholesale", "Wholesale")}</div>
           {navLink("/#our-projects", "#OurProjects")}
           {navLink("/contact", "Contact")}
           <span className="ml-auto hidden items-center gap-2 whitespace-nowrap text-sm text-ink-2 min-[1600px]:inline-flex">

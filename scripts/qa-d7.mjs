@@ -15,7 +15,7 @@ async function run(width, height) {
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(String(e)));
-  await page.goto(`${base}/demo/configurator`);
+  await page.goto(`${base}/configurator`);
   const canvas = plain(page.locator("[data-bike-canvas]"));
   await page.locator('[data-bike-canvas][data-status="ready"]').waitFor({ timeout: 45000 });
   await page.waitForTimeout(700);
@@ -58,7 +58,7 @@ async function options() {
   const errors = [];
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(String(e)));
-  await page.goto(`${base}/demo/configurator`);
+  await page.goto(`${base}/configurator`);
   await page.locator('[data-bike-canvas][data-status="ready"]').waitFor({ timeout: 45000 });
   const canvas = plain(page.locator("[data-bike-canvas]"));
   const press = (name) => page.getByRole("button", { name, exact: true }).click();
@@ -102,7 +102,30 @@ async function options() {
   check("options: no console errors or warnings", errors.length === 0, errors.slice(0, 3).join(" | "));
   await page.close();
 }
-await Promise.all([run(360, 780), run(768, 1024), run(1440, 900), options()]);
+// The way in: top bar, phone menu and the old address.
+async function entrances() {
+  const errors = [];
+  const open = async (width) => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    await page.goto(base, { waitUntil: "load" });
+    await page.waitForTimeout(1500); // let React finish before any screenshot touches the page
+    return page;
+  };
+  const lands = (page) => page.waitForURL(/\/configurator$/, { timeout: 20000 }).then(() => true, () => false);
+  for (const width of [360, 768, 1024, 1280, 1440]) {
+    const page = await open(width);
+    const fits = await page.evaluate(() => [...document.querySelectorAll("nav[aria-label=Main] a, nav[aria-label=Main] button")].filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map((e) => { const r = e.getBoundingClientRect(); return !r.width || (r.right <= innerWidth - 16 && r.height <= 50) ? "" : `${e.textContent.trim().slice(0, 20)} right ${Math.round(r.right)} height ${Math.round(r.height)}`; }).filter(Boolean).join("; "));
+    check(`${width} top bar fits`, fits === "", fits);
+    if (width === 1024 || width === 1440) await page.screenshot({ path: `${out}/menu-${width}.png`, clip: { x: 0, y: 0, width, height: 170 } });
+    if (width === 360) { await page.getByRole("button", { name: "Open menu" }).click(); await page.getByRole("dialog").getByRole("link", { name: "Bike configurator" }).click(); check("phone menu opens the configurator", await lands(page)); }
+    if (width === 1440) { await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Configurator" }).click(); check("top bar opens the configurator", await lands(page)); }
+    if (width === 1024) { await page.goto(`${base}/demo/configurator`); check("old address still works", new URL(page.url()).pathname === "/configurator"); }
+    await page.close();
+  }
+  check("entrances: no console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
+}
+await Promise.all([entrances(), run(360, 780), run(768, 1024), run(1440, 900), options()]);
 await browser.close();
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

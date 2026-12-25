@@ -74,6 +74,7 @@ export function MobileNav({ open, onClose, data }: { open: boolean; onClose: () 
               ]}
             />
           </div>
+          <Link href="/configurator" onClick={onClose} className={row}>Bike configurator <ChevronRight className="size-4 text-ink-3" /></Link>
           <Link href="/wholesale" onClick={onClose} className={row}>Wholesale &amp; trade <ChevronRight className="size-4 text-ink-3" /></Link>
           <Link href="/#our-projects" onClick={onClose} className={row}>#OurProjects <ChevronRight className="size-4 text-ink-3" /></Link>
           <Link href="/contact" onClick={onClose} className={row}>Contact <ChevronRight className="size-4 text-ink-3" /></Link>

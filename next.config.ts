@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The configurator used to live under /demo.
+  async redirects() {
+    return [{ source: "/demo/configurator", destination: "/configurator", permanent: false }];
+  },
   // Design prototype: keep it out of search engines everywhere.
   async headers() {
     return [

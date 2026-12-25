@@ -386,3 +386,5 @@ Open / for the owner
 - On desktop the bike stays pinned beside the options, because the list is now taller than the screen.
 - `scripts/qa-d7.mjs` also checks all 24 colour and seat pairs, the seat switch and the pinned bike (18 checks).
 - Not built, only listed for the owner: wheel, engine, exhaust, mirror and handlebar differences per colour.
+- The configurator now has its own page, `/configurator`, linked from the top bar and the phone menu. The old
+  `/demo/configurator` address redirects there. There is no homepage section, by the owner's choice.
