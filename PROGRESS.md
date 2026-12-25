@@ -367,6 +367,9 @@ Open / for the owner
 - Cockpit rebuilt from the owner's close-ups: speedometer now on the left, new dial faces with raised
   needles, chrome bezels, shaped clock bracket with wiring, sculpted top yoke with ignition, fork caps
   and badge, silver clip-on bars. Torn tank nose repaired. 712k triangles, 11 MB.
+- Cockpit position corrected against the factory side and front photos: top yoke raised 24 mm, clocks
+  tucked in to the ignition and tilted 5 degrees further to the rider, handlebars rebuilt as clip-ons
+  (cast riser, split clamp with badge, straight bar, smooth grips).
 - Known: foot controls, rear caliper and the crankcase around the covers are still Meshy's and look
   soft very close up. The oil cooler has no hoses. Tyres carry a size marking only, no maker's name.
 - The SOW excludes a fitment engine. This is a visual configurator for one bike with no
