@@ -36,6 +36,7 @@ coil=black&(x<-.24)&(x>-.40)&(z<.14)&(z>-.07)&(ay<.06); put(coil,(20,20,21),0,.5
 seat=ok&(x>.150)&(x<.60)&(z>.168)&~red&(lum<110); put(seat,(40,40,42),0,.56,.18); g_=(1+.03*mid+.02*big+.05*fine)[seat]; C[seat]*=g_[:,None]; R[seat]=np.clip(.56+.02*mid[seat]+.03*fine[seat],.4,.8)
 leg=ok&(np.abs((x+.69)*.914-(z+.25)*.405)<.036)&(ay>.062)&(ay<.128)&(z<.05)&(z>-.262)&~((np.hypot(x+.69,z+.25)<.020)&(ay>.105)); put(leg,(17,17,18),0,.33)
 rf=np.hypot(x+.6833,z+.2384); put(ok&(rf>.323)&(rf<.37)&(ay<.078)&(z>-.13)&(x<-.36)&(z<.10)&~leg,(11,11,12),0,.16)
+mount=ok&(x<-.225)&(x>-.42)&(ay<.10)&(z<.02)&(z>-.40)&~cover; put(mount,(20,20,21),0,.40)
 # --- red: painted reflections on the switchgear go black; bodywork gets one even colour
 put(red&(x<-.28)&(z>.33)&(ay>.09),(20,20,21),0,.45); put(red&~((x>-.42)&(x<.74)&(z>.13))&(x<.85)&(x>-.42),(24,24,25),0,.42); put(red&(x<-.40)&(x>-.6),(200,200,202),1,.25)
 pods=ok&(x<-.27)&(x>-.42)&(z>.335)&(z<.44)&(ay>.150)&(lum<140)&~(metal&(fr>.85)); put(pods,(22,22,23),0,.45)
@@ -74,12 +75,13 @@ for k in range(-1,4):
     for s in(0,1):
         X=k*W+s*W/2; pts=[]
         for t in np.linspace(0,1,40): pts.append((X+210*t**1.6,(V/2-26-395*t) if s==0 else (V/2+26+395*t)))
-        d.line(pts,fill=0,width=27,joint="curve"); d.ellipse([pts[-1][0]-13,pts[-1][1]-13,pts[-1][0]+13,pts[-1][1]+13],fill=0)
-        q=[(px+W*.27,py) for px,py in pts[13:]]; d.line(q,fill=0,width=19,joint="curve")
-        e=[(px+W*.12,py) for px,py in pts[27:]]; d.line(e,fill=0,width=12,joint="curve")
+        d.line(pts,fill=0,width=38,joint="curve"); d.ellipse([pts[-1][0]-19,pts[-1][1]-19,pts[-1][0]+19,pts[-1][1]+19],fill=0)
+        q=[(px+W*.27,py) for px,py in pts[13:]]; d.line(q,fill=0,width=27,joint="curve")
+        e=[(px+W*.12,py) for px,py in pts[27:]]; d.line(e,fill=0,width=17,joint="curve")
 h=np.asarray(h.filter(ImageFilter.GaussianBlur(2)).crop((W,0,2*W,V))).astype(np.float32)/255
 gx=(np.roll(h,-1,1)-np.roll(h,1,1)); gy=(np.roll(h,-1,0)-np.roll(h,1,0)); ns=rng.normal(size=h.shape)*.05
-nn=np.stack([-gx*2.2+ns,gy*2.2+ns.T[:1].mean(),np.ones_like(h)],-1); nn/=np.linalg.norm(nn,axis=-1,keepdims=True); Image.fromarray(((nn*.5+.5)*255).astype(np.uint8)).save("tex/tread_n.png")
+nn=np.stack([-gx*3+ns,gy*3+ns.T[:1].mean(),np.ones_like(h)],-1); nn/=np.linalg.norm(nn,axis=-1,keepdims=True); Image.fromarray(((nn*.5+.5)*255).astype(np.uint8)).save("tex/tread_n.png")
+ao_=np.clip(.10+.90*h,0,1); Image.fromarray((np.repeat(ao_[...,None],3,-1)*255).astype(np.uint8)).save("tex/tread_ao.png")
 t=(50*(.16+.84*h)+rng.normal(size=h.shape)*1.5)[...,None]*np.array([1,.99,.985]); Image.fromarray(np.clip(t,0,255).astype(np.uint8)).save("tex/tread_c.png")
 # --- cooler mesh tile
 g2=Image.new("L",(256,256),16); d=ImageDraw.Draw(g2)

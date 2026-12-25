@@ -359,7 +359,12 @@ Open / for the owner
   lettering, single left front disc with ABS ring, new tyres with tread, black-spring shocks with
   gold canisters, separate cooling fins, oil cooler, fuel cap, GT badge, colours and finishes per
   part, baked shading and floor shadow, new studio lighting. 533k triangles, 8.7 MB.
-- Known: switchgear, cables, calipers and foot controls are still Meshy's and look soft very close
-  up. The oil cooler has no hoses. Tyres carry a size marking only, no maker's name.
+- Proportions pass against the owner's reference folder, measured on a factory side photo scaled by
+  the wheel hubs: headlight 13% smaller, tyres about 5% smaller, bodywork 17 mm higher, tail 18 mm
+  shorter, oil cooler moved back. New to measure: six-sided tail light, plate, indicators, fork,
+  yokes, clocks, bars, levers, mirrors, mudguard, front caliper, engine side covers. Front wheel has
+  one disc on the left and a closed black hub on the right. 688k triangles, 10.6 MB.
+- Known: foot controls, rear caliper and the crankcase around the covers are still Meshy's and look
+  soft very close up. The oil cooler has no hoses. Tyres carry a size marking only, no maker's name.
 - The SOW excludes a fitment engine. This is a visual configurator for one bike with no
   compatibility lookup; confirm with the client that it is an addition.

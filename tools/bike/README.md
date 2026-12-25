@@ -24,6 +24,15 @@ The realism pass (from the owner's reference photos) replaced or extended some s
   cooler, decals, baked shading) and `led.py`.
 - `pack.sh <repo>` replaces step 7: packs the shading (`finish.mjs`), compresses, writes the shadow.
 
+The proportions pass measured the model against a factory side photo:
+
+- `align.py` / `zoomgrid.py`: scale a photo to the model by its two wheel hubs, with a grid in model units.
+- `seg3.py` (reads the labels from `seg2.py`, kept as `v3bak/lab.npy`): drops the Meshy fork, lamps,
+  clocks, bars, mirrors, mudguard, cooler and tail. Then `body2.py -- body` and `simplify.mjs` again.
+- `build.py` lifts the bodywork 17 mm and runs `front.py` (whole front end), `rear.py` (tail light,
+  plate, indicators, engine covers) and `bake.py`. `lens.py` draws the lens and plate textures.
+- `DRAFT=1` skips the baked shading for a quick look.
+
 For new parts only steps 6 and 7 are needed; their inputs are kept in the work folder.
 `close.py` renders close-ups for checking.
 

@@ -1,0 +1,19 @@
+p_=bpy.context.preferences.addons['cycles'].preferences; p_.compute_device_type='OPTIX'; p_.get_devices()
+for d_ in p_.devices: d_.use=d_.type=='OPTIX'
+sc.render.engine='CYCLES'; sc.cycles.device='GPU'; sc.world=sc.world or bpy.data.worlds.new("w"); sc.world.light_settings.distance=.22
+for o in bpy.data.objects: o.hide_render=o.type!='MESH' or o.name.startswith(("logo","badge","dial","headlight_led")) or o.name=="tmp"
+def sel(o): bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o
+FL=obj("floor",[(-1.225,-.6,-.5470),(1.225,-.6,-.5470),(1.225,.6,-.5470),(-1.225,.6,-.5470)],[(0,1,2,3)],BLK.copy(),False); FL.data.materials[0].name="floor"; L=FL.data.uv_layers.new(name="UVMap")
+for l,uv_ in zip(L.data,((0,0),(1,0),(1,1),(0,1))): l.uv=uv_
+def bakeimg(o,m,w,h,s,f):
+    im=bpy.data.images.new("ao",w,h); im.colorspace_settings.name='Non-Color'; t=m.node_tree.nodes.new('ShaderNodeTexImage'); t.image=im
+    for n_ in m.node_tree.nodes: n_.select=False
+    t.select=True; m.node_tree.nodes.active=t; sc.cycles.samples=s; sel(o); bpy.ops.object.bake(type='AO',margin=5); im.filepath_raw=bpy.path.abspath("//tex/"+f); im.file_format='PNG'; im.save(); m.node_tree.nodes.remove(t); print("INFO baked",f,flush=True)
+bd=bpy.data.objects['body']; bakeimg(bd,bd.data.materials[0],2048,2048,96,"ao.png"); sc.world.light_settings.distance=.34; bakeimg(FL,FL.data.materials[0],1024,502,256,"floor.png"); sc.world.light_settings.distance=.22; bpy.data.objects.remove(FL)
+sc.cycles.samples=48
+for o in [o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith(("paint","wheel","cylinder","shock","oil","fuel","header","fork","caliper","clocks","controls","tail_light","cover","silencer","chain","headlight"))]:
+    if o.name=="headlight_led": 
+        continue
+    a_=o.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); o.data.color_attributes.active_color=a_; o.data.color_attributes.render_color_index=0; sel(o); bpy.ops.object.bake(type='AO',target='VERTEX_COLORS')
+    q=np.empty(len(a_.data)*4,np.float32); a_.data.foreach_get("color",q); q=q.reshape(-1,4); q[:,:3]=.22+.78*np.clip(q[:,:3],0,1); q[:,3]=1; mi_=np.empty(len(o.data.polygons),np.int32); o.data.polygons.foreach_get('material_index',mi_); lt_=np.empty(len(o.data.polygons),np.int32); o.data.polygons.foreach_get('loop_total',lt_); ex_=[i for i,m_ in enumerate(o.data.materials) if m_ and m_.name.startswith(('polished','mirror'))]; q[np.repeat(np.isin(mi_,ex_),lt_),:3]=1; a_.data.foreach_set("color",q.ravel())
+print("INFO vertex AO done")

@@ -1,4 +1,4 @@
-cd gt && node finish.mjs ../bike-parts.glb ../tex/ao.png o.glb && npx gltf-transform webp o.glb a.glb --quality 84 | tail -1 && npx gltf-transform meshopt a.glb ../bike-web.glb --level high | tail -1 && cp ../bike-web.glb "$1/public/models/gt650-parts.glb"
+cd gt && node finish.mjs ../bike-parts.glb ../tex/ao.png o.glb ../tex/tread_ao.png && npx gltf-transform webp o.glb a.glb --quality 82 | tail -1 && npx gltf-transform meshopt a.glb ../bike-web.glb --level high | tail -1 && cp ../bike-web.glb "$1/public/models/gt650-parts.glb"
 cd .. && py3d/Scripts/python.exe - "$1" <<'P'
 import sys,numpy as np
 from PIL import Image,ImageFilter

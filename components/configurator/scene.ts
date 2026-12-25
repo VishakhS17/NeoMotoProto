@@ -15,8 +15,8 @@ type V3 = [number, number, number];
 // Model space: 1 unit = 1.03 m, the bike faces -x, up is +y, its right-hand side is -z.
 const PARTS: Record<PartId, { node: string; pivot?: V3; out: V3 }[]> = {
   headlight: [
-    { node: "headlight_led", pivot: [-0.585, 0.287, 0], out: [-0.34, 0.05, 0] },
-    { node: "headlight", pivot: [-0.585, 0.287, 0], out: [-0.34, 0.05, 0] },
+    { node: "headlight_led", pivot: [-0.577, 0.303, 0], out: [-0.34, 0.05, 0] },
+    { node: "headlight", pivot: [-0.577, 0.303, 0], out: [-0.34, 0.05, 0] },
   ],
   silencers: [
     { node: "silencer_left", out: [0.2, 0.02, 0.26] },
@@ -28,7 +28,7 @@ const PARTS: Record<PartId, { node: string; pivot?: V3; out: V3 }[]> = {
   ],
   wheels: [
     { node: "wheel_front", pivot: [-0.6833, -0.2384, 0], out: [-0.42, 0, 0] },
-    { node: "wheel_rear", pivot: [0.6745, -0.2318, 0], out: [0.46, 0, 0] },
+    { node: "wheel_rear", pivot: [0.6745, -0.235, 0], out: [0.46, 0, 0] },
   ],
 };
 
@@ -40,8 +40,8 @@ const VIEWS: Record<ViewId, { pos: V3; target: V3 }> = {
   right: { pos: [0, 0.05, -3.05], target: [0, -0.02, 0] },
   front: { pos: [-3.0, 0.25, 0.01], target: [0, -0.02, 0] },
   rear: { pos: [2.5, 0.55, 1.55], target: [0.1, -0.04, 0] },
-  cockpit: { pos: [0.42, 0.98, 0.2], target: [-0.42, 0.33, 0] },
-  headlight: { pos: [-1.55, 0.42, 0.55], target: [-0.55, 0.26, 0] },
+  cockpit: { pos: [0.42, 0.98, 0.2], target: [-0.42, 0.36, 0] },
+  headlight: { pos: [-1.55, 0.42, 0.55], target: [-0.55, 0.28, 0] },
   wheel: { pos: [-1.35, -0.05, 1.15], target: [-0.66, -0.22, 0] },
   exhaust: { pos: [1.25, 0.12, 1.35], target: [0.45, -0.2, 0.12] },
 };
@@ -145,7 +145,7 @@ export async function createBikeScene(
     new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false }),
   );
   floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.561;
+  floor.position.y = -0.5475;
   scene.add(floor);
 
   // Put every swappable part in its own group (at its axle or mount), so it can move, spin or be replaced.

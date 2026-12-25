@@ -2,7 +2,7 @@ import bpy,sys,math
 from mathutils import Vector
 a=sys.argv[sys.argv.index("--")+1:]; blend,pre,names=a[0],a[1],a[2].split(",")
 bpy.ops.wm.open_mainfile(filepath=blend); sc=bpy.context.scene
-V={"ledf":((-2.2,0,.287),(-.6,0,.287),200),"led34":((-1.25,-.42,.42),(-.6,0,.28),95),"lamp":((-1.5,-.45,.4),(-.6,0,.2),70),"dials":((.2,0,.95),(-.5,0,.3),75),"eng":((-.1,-2,.0),(-.05,0,-.15),70),"rearL":((.9,-1.7,.1),(.55,0,-.15),60),"frontL":((-1.3,-1.6,.0),(-.65,0,-.2),65),"tank":((-.35,-.5,1.7),(-.1,0,.25),70),"hero":((-2.6,-2.3,.75),(0,0,-.03),62),"rearR":((.9,1.7,.1),(.55,0,-.15),60)}
+V={"tail":((1.9,.75,.45),(.80,0,.12),95),"front3":((-1.9,.95,.45),(-.52,0,.2),75),"right":((-.1,2.4,.0),(-.02,0,-.08),75),"ledf":((-2.2,0,.287),(-.6,0,.287),200),"led34":((-1.25,-.42,.42),(-.6,0,.28),95),"lamp":((-1.5,-.45,.4),(-.6,0,.2),70),"dials":((.2,0,.95),(-.5,0,.3),75),"eng":((-.1,-2,.0),(-.05,0,-.15),70),"rearL":((.9,-1.7,.1),(.55,0,-.15),60),"frontL":((-1.3,-1.6,.0),(-.65,0,-.2),65),"tank":((-.35,-.5,1.7),(-.1,0,.25),70),"hero":((-2.6,-2.3,.75),(0,0,-.03),62),"rearR":((.9,1.7,.1),(.55,0,-.15),60)}
 def aim(o,t): o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler()
 w=bpy.data.worlds.new("w"); sc.world=w; w.use_nodes=True
 bg=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=(.75,.77,.8,1); bg.inputs[1].default_value=.7
@@ -17,7 +17,7 @@ for t in ('OPTIX','CUDA','HIP'):
             for d in p.devices: d.use=(d.type==t)
             dev=t; break
     except Exception: pass
-sc.render.engine='CYCLES'; sc.cycles.device='GPU' if dev!='CPU' else 'CPU'; sc.cycles.samples=32; sc.cycles.use_denoising=True; sc.render.use_persistent_data=True
+sc.render.engine='CYCLES'; sc.cycles.device='GPU' if dev!='CPU' else 'CPU'; sc.cycles.samples=16; sc.cycles.use_denoising=True; sc.render.use_persistent_data=True
 print("INFO device",dev)
 sc.render.resolution_x=1000; sc.render.resolution_y=750
 for o in bpy.data.objects:   # hide_halogen: the two headlights share one mount
