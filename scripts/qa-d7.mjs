@@ -11,6 +11,12 @@ const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gp
 // Pictures of the bike only: without this the sticky site header would cover the top of them.
 const plain = (loc) => { const take = loc.screenshot.bind(loc); loc.screenshot = (o = {}) => take({ ...o, style: "header{visibility:hidden}" }); return loc; };
 
+// The options sit in cards and one is open at a time, so open the right card before pressing something in it.
+const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Bench seat"], Headlight: ["LED", "Halogen"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
+const heading = (page, card) => page.locator("aside h2 button").filter({ hasText: new RegExp(`^${card}`) });
+const openCard = async (page, card) => { const h = heading(page, card); if ((await h.getAttribute("aria-expanded")) !== "true") await h.click(); };
+const pressIn = async (page, name) => { await openCard(page, Object.keys(CARDS).find((c) => CARDS[c]?.includes(name)) ?? "Exterior colours"); await page.locator("aside").getByRole("button", { name, exact: true }).click(); };
+
 async function run(width, height) {
   const page = await browser.newPage({ viewport: { width, height } });
   const errors = [];
@@ -23,25 +29,40 @@ async function run(width, height) {
   const shot = async (n) => { await page.waitForTimeout(1500); await canvas.screenshot({ path: `${out}/${n}-${width}.png` }); };
   await page.screenshot({ path: `${out}/page-${width}.png`, fullPage: true });
   check(`${width} no sideways scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const state = () => page.locator("aside h2 button").evaluateAll((l) => l.map((e) => e.getAttribute("aria-expanded") === "true" ? 1 : 0).join(""));
+  const first = await state(), jumps = [], opened = [];
+  for (const card of ["Wheels", "Seat", "Headlight", "Parts shown", "View"]) {
+    const h = heading(page, card); await h.scrollIntoViewIfNeeded(); const y = (await h.boundingBox()).y; await h.click(); await page.waitForTimeout(150);
+    jumps.push(Math.round(Math.abs((await h.boundingBox()).y - y))); opened.push(await state());
+    await page.locator("aside").screenshot({ path: `${out}/card-${card.toLowerCase().replace(" ", "-")}-${width}.png`, style: "header,a[href*='wa.me']{visibility:hidden}" });
+  }
+  await heading(page, "View").click(); const closed = await state();
+  check(`${width} every card opens on its own and closes`, [first, ...opened, closed].join() === "100000,010000,001000,000100,000010,000001,000000", [first, ...opened, closed].join());
+  // On desktop the page is too short to scroll, so there the headings simply move up.
+  if (width < 1024) check(`${width} pressed heading stays put`, Math.max(...jumps) <= 2, jumps.join());
+  await openCard(page, "Exterior colours");
   if (width === 1440) {
     const pic = () => canvas.screenshot();
     for (const v of ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"]) {
-      await page.getByRole("button", { name: v, exact: true }).click();
+      await pressIn(page, v);
       await shot(`view-${v.toLowerCase().replace(" ", "-")}`);
     }
     // The stock tank must be red from a distance: a texture fault once turned it black and nothing else noticed.
     const { data, info } = await sharp(await pic()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     let red = 0;
     for (let i = 0; i < data.length; i += info.channels) if (data[i] > 120 && data[i + 1] < 90 && data[i + 2] < 90) red++;
-    check("red tank is red", red > 8500, `${red} red pixels`);
-    await page.evaluate(() => scrollTo({ top: 520, behavior: "instant" })); await page.waitForTimeout(400);
+    const share = (red / (info.width * info.height)) * 100; // a share, so it holds whatever the panel width
+    check("red tank is red", share > 1.25, `${share.toFixed(2)}% red`);
+    // Longest card open, page scrolled until the last heading is on screen.
+    await openCard(page, "Parts shown"); await heading(page, "View").evaluate((e) => scrollBy({ top: e.getBoundingClientRect().bottom - innerHeight + 20, behavior: "instant" })); await page.waitForTimeout(400);
     const box = await canvas.boundingBox(); const bar = await page.evaluate(() => document.querySelector("header").getBoundingClientRect().bottom);
     check("bike stays in view beside the options", box.y >= bar - 1 && box.y + box.height * 0.8 < 900, `top ${Math.round(box.y)}, header ends ${Math.round(bar)}`);
-    await page.getByRole("button", { name: "Halogen", exact: true }).click(); await shot("headlight-halogen");
+    await pressIn(page, "Halogen"); await shot("headlight-halogen");
     const halogen = await pic();
-    await page.getByRole("button", { name: "LED", exact: true }).click(); await shot("headlight-led");
+    await pressIn(page, "LED"); await shot("headlight-led");
     check("headlight swaps between halogen and LED", !halogen.equals(await pic()));
-    await page.getByRole("button", { name: "Three-quarter", exact: true }).click(); await page.waitForTimeout(1500);
+    await pressIn(page, "Three-quarter"); await page.waitForTimeout(1500);
+    await openCard(page, "Parts shown");
     for (const p of ["Headlight", "Silencers", "Header pipes", "Wheels"]) {
       const a = await pic();
       await page.getByRole("checkbox", { name: new RegExp(p) }).uncheck(); await page.waitForTimeout(250);
@@ -49,8 +70,8 @@ async function run(width, height) {
     }
     await shot("bare");
     for (const p of ["Headlight", "Silencers", "Header pipes", "Wheels"]) await page.getByRole("checkbox", { name: new RegExp(p) }).check();
-    await page.getByRole("button", { name: "Pull apart" }).click(); await shot("apart");
-    await page.getByRole("button", { name: "Pull apart" }).click(); await page.waitForTimeout(1200);
+    await pressIn(page, "Pull apart"); await shot("apart");
+    await pressIn(page, "Pull apart"); await page.waitForTimeout(1200);
     const b = await pic(); const r = await canvas.boundingBox();
     await page.mouse.move(r.x + 400, r.y + 300); await page.mouse.down(); await page.mouse.move(r.x + 650, r.y + 300, { steps: 6 }); await page.mouse.up();
     check("drag turns the bike", !b.equals(await pic()));
@@ -67,10 +88,10 @@ async function options() {
   await page.goto(`${base}/configurator`);
   await page.locator('[data-bike-canvas][data-status="ready"]').waitFor({ timeout: 45000 });
   const canvas = plain(page.locator("[data-bike-canvas]"));
-  const press = (name) => page.getByRole("button", { name, exact: true }).click();
-  const colours = await page.locator("aside section").first().getByRole("button").allTextContents();
+  const press = (name) => pressIn(page, name);
+  const colours = await page.locator("aside section").first().locator("[aria-pressed]").evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")));
   check("12 colours offered", colours.length === 12, colours.join(", "));
-  check("starts on Rocker Red with the single seat", (await page.locator('aside [aria-pressed="true"]').allTextContents()).slice(0, 2).join() === "Rocker Red,Single seat");
+  check("starts on Rocker Red with the single seat", (await page.locator('aside [aria-label][aria-pressed="true"]').evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")))).join() === 'Rocker Red,Stock 18" spokes,Single seat,LED');
   const seen = new Set();
   for (const seat of ["Single seat", "Bench seat"]) {
     await press(seat);
@@ -106,7 +127,7 @@ async function options() {
   const back = await differ(single, await canvas.screenshot());
   check("bench seat switches on and off", swapped > 1 && back < 0.15, `changed ${swapped.toFixed(2)}% then back to ${back.toFixed(3)}%`);
   // Wheels follow the colour until the visitor picks a pair. After that the pick stays.
-  const wheels = async () => (await page.locator("section", { has: page.getByRole("heading", { name: "Wheels", exact: true }) }).locator('[aria-pressed="true"]').allTextContents()).join();
+  const wheels = () => page.locator('aside img[src*="wheels-"]').evaluateAll((l) => l.map((e) => e.closest("button")).filter((e) => e.getAttribute("aria-pressed") === "true").map((e) => e.getAttribute("aria-label")).join());
   const spokes = 'Stock 18" spokes', alloys = 'OEM 18" alloys', chosen = [];
   for (const colour of ["Rocker Red", "Apex Grey", "Slipstream Blue", "120th Anniversary"]) { await press(colour); chosen.push(await wheels()); }
   check("each colour starts on its factory wheels", chosen.join() === [spokes, alloys, alloys, spokes].join(), chosen.join());

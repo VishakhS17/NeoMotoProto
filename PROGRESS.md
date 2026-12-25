@@ -495,3 +495,11 @@ Open / for the owner
 - Each colour starts on its factory wheels (alloys on Apex Grey and Slipstream Blue). Once the visitor picks a pair, it stays
   when the colour changes.
 - Three new checks cover this: 31 of 31 pass, with tsc, eslint and build clean. The 3D file is unchanged.
+
+### Configurator: collapsible option cards (2026-12-26)
+
+- Every option now sits in a collapsible card: Exterior colours, Wheels, Seat, Headlight, Parts shown, View. One is open at a
+  time. A closed card shows how many things are chosen; an open one names the choice above picture tiles.
+- Tile pictures are renders of our own 3D bike in `public/configurator/` (18 files, 134 KB). Re-render them if the model changes.
+- Code: `components/configurator/OptionCard.tsx`. Arrangement follows the owner's reference screenshots, in Neomoto styling.
+- The scripted checks in `scripts/qa-d7.mjs` open the right card first, and also test the cards at 360, 768 and 1440 px.

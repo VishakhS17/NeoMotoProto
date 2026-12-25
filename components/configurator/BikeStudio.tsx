@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { COLOURS, DEFAULT_COLOUR, type ColourId } from "./colour-options";
+import { OptionCard, OptionTiles } from "./OptionCard";
 import type { BikeScene, HeadlightId, PartId, SeatId, ViewId, WheelId } from "./scene";
 
 const HEADLIGHTS: { id: HeadlightId; label: string; note: string }[] = [
@@ -9,9 +10,9 @@ const HEADLIGHTS: { id: HeadlightId; label: string; note: string }[] = [
   { id: "halogen", label: "Halogen", note: "7-inch round, chrome rim" },
 ];
 
-const SEATS: { id: SeatId; label: string }[] = [
-  { id: "single", label: "Single seat" },
-  { id: "bench", label: "Bench seat" },
+const SEATS: { id: SeatId; label: string; note: string }[] = [
+  { id: "single", label: "Single seat", note: "Ribbed, with a painted hump" },
+  { id: "bench", label: "Bench seat", note: "Room for a passenger" },
 ];
 
 // Both are the same size, so tyres and brakes stay as they are.
@@ -40,8 +41,11 @@ const VIEWS: { id: ViewId; label: string }[] = [
   { id: "exhaust", label: "Exhaust" },
 ];
 
+type CardId = "colour" | "wheels" | "seat" | "headlight" | "parts" | "view";
+const COLOUR_TILES = COLOURS.map(({ id, name }) => ({ id, label: name }));
+
 const chip =
-  "font-tech min-h-11 border px-3 text-xs font-semibold tracking-wide transition-colors";
+  "font-tech min-h-11 rounded-lg border px-3 text-xs font-semibold tracking-wide transition-colors";
 const on = "border-ink bg-ink text-white";
 const off = "border-line-strong bg-surface text-ink hover:border-ink";
 
@@ -56,6 +60,8 @@ export function BikeStudio() {
   const [colour, setColour] = useState<ColourId>(DEFAULT_COLOUR);
   // Empty until the visitor picks: until then each colour shows its factory wheels.
   const [wheelPick, setWheelPick] = useState<WheelId | null>(null);
+  // One card is open at a time, so the panel stays short.
+  const [card, setCard] = useState<CardId | null>("colour");
   const [apart, setApart] = useState(false);
   const [turning, setTurning] = useState(false);
   const [visible, setVisible] = useState<Record<PartId, boolean>>({
@@ -90,6 +96,7 @@ export function BikeStudio() {
   const colourName = COLOURS.find((c) => c.id === colour)?.name;
   const ready = status === "ready";
   const wheels = wheelPick ?? factoryWheels(colour);
+  const cardProps = (id: CardId) => ({ open: card === id, onToggle: () => setCard(card === id ? null : id) });
   const noteOf = (id: PartId, note: string) => {
     if (id === "headlight") return HEADLIGHTS.find((h) => h.id === headlight)?.note;
     if (id === "wheels") return WHEELS.find((w) => w.id === wheels)?.note;
@@ -101,11 +108,11 @@ export function BikeStudio() {
       <p className="eyebrow">Configurator</p>
       <h1 className="mt-2 text-2xl sm:text-3xl">Continental GT 650</h1>
       <p className="mt-2 max-w-2xl text-ink-2">
-        Drag to turn the bike. The headlight, exhaust and wheels are separate parts. Pick a colour, a seat, a headlight and wheels.
+        Drag to turn the bike. The headlight, exhaust and wheels are separate parts. Open a card to change it.
       </p>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="relative self-start overflow-hidden border border-line bg-sunken lg:sticky lg:top-32">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="relative self-start overflow-hidden rounded-xl border border-line bg-sunken lg:sticky lg:top-32">
           <div aria-hidden className="bg-tech-grid absolute inset-0" />
           <div
             ref={host}
@@ -133,106 +140,74 @@ export function BikeStudio() {
           )}
         </div>
 
-        <aside className="space-y-6">
-          <section>
-            <h2 className="text-base">Colour</h2>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {COLOURS.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  disabled={!ready}
-                  aria-pressed={colour === c.id}
-                  className={`${chip} flex items-center gap-2 !px-2 text-left leading-tight !tracking-normal ${colour === c.id ? on : off}`}
-                  onClick={() => {
-                    setColour(c.id);
-                    bike.current?.setColour(c.id);
-                    bike.current?.setWheels(wheelPick ?? factoryWheels(c.id));
-                  }}
-                >
-                  <span aria-hidden className="size-6 shrink-0 border border-line-strong" style={{ background: c.swatch }} />
-                  {c.name}
-                </button>
-              ))}
-            </div>
-          </section>
+        <aside className="space-y-3 [overflow-anchor:none]">
+          <OptionCard title="Exterior colours" count={1} {...cardProps("colour")}>
+            <OptionTiles
+              options={COLOUR_TILES}
+              value={colour}
+              folder="colour"
+              wide
+              disabled={!ready}
+              onPick={(id) => {
+                setColour(id);
+                bike.current?.setColour(id);
+                bike.current?.setWheels(wheelPick ?? factoryWheels(id));
+              }}
+            />
+          </OptionCard>
 
-          <section>
-            <h2 className="text-base">Seat</h2>
-            <div className="mt-3 flex gap-2">
-              {SEATS.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  disabled={!ready}
-                  aria-pressed={seat === s.id}
-                  className={`${chip} flex-1 ${seat === s.id ? on : off}`}
-                  onClick={() => {
-                    setSeat(s.id);
-                    bike.current?.setSeat(s.id);
-                    setView("rear");
-                    bike.current?.goTo("rear");
-                  }}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          </section>
+          <OptionCard title="Wheels" count={1} {...cardProps("wheels")}>
+            <OptionTiles
+              options={WHEELS}
+              value={wheels}
+              folder="wheels"
+              extra={wheels === factoryWheels(colour) ? `Standard on ${colourName}` : `Optional on ${colourName}`}
+              disabled={!ready}
+              onPick={(id) => {
+                setWheelPick(id);
+                bike.current?.setWheels(id);
+                setVisible((v) => ({ ...v, wheels: true }));
+                bike.current?.setVisible("wheels", true);
+                setView("right");
+                bike.current?.goTo("right");
+              }}
+            />
+          </OptionCard>
 
-          <section>
-            <h2 className="text-base">Headlight</h2>
-            <div className="mt-3 flex gap-2">
-              {HEADLIGHTS.map((h) => (
-                <button
-                  key={h.id}
-                  type="button"
-                  disabled={!ready}
-                  aria-pressed={headlight === h.id}
-                  className={`${chip} flex-1 ${headlight === h.id ? on : off}`}
-                  onClick={() => {
-                    setHeadlight(h.id);
-                    bike.current?.setHeadlight(h.id);
-                    setVisible((v) => ({ ...v, headlight: true }));
-                    bike.current?.setVisible("headlight", true);
-                    setView("headlight");
-                    bike.current?.goTo("headlight");
-                  }}
-                >
-                  {h.label}
-                </button>
-              ))}
-            </div>
-          </section>
+          <OptionCard title="Seat" count={1} {...cardProps("seat")}>
+            <OptionTiles
+              options={SEATS}
+              value={seat}
+              folder="seat"
+              disabled={!ready}
+              onPick={(id) => {
+                setSeat(id);
+                bike.current?.setSeat(id);
+                setView("rear");
+                bike.current?.goTo("rear");
+              }}
+            />
+          </OptionCard>
 
-          <section>
-            <h2 className="text-base">Wheels</h2>
-            <div className="mt-3 flex gap-2">
-              {WHEELS.map((w) => (
-                <button
-                  key={w.id}
-                  type="button"
-                  disabled={!ready}
-                  aria-pressed={wheels === w.id}
-                  className={`${chip} flex-1 ${wheels === w.id ? on : off}`}
-                  onClick={() => {
-                    setWheelPick(w.id);
-                    bike.current?.setWheels(w.id);
-                    setVisible((v) => ({ ...v, wheels: true }));
-                    bike.current?.setVisible("wheels", true);
-                    setView("right");
-                    bike.current?.goTo("right");
-                  }}
-                >
-                  {w.label}
-                </button>
-              ))}
-            </div>
-          </section>
+          <OptionCard title="Headlight" count={1} {...cardProps("headlight")}>
+            <OptionTiles
+              options={HEADLIGHTS}
+              value={headlight}
+              folder="headlight"
+              disabled={!ready}
+              onPick={(id) => {
+                setHeadlight(id);
+                bike.current?.setHeadlight(id);
+                setVisible((v) => ({ ...v, headlight: true }));
+                bike.current?.setVisible("headlight", true);
+                setView("headlight");
+                bike.current?.goTo("headlight");
+              }}
+            />
+          </OptionCard>
 
-          <section>
-            <h2 className="text-base">Parts</h2>
-            <ul className="mt-3 divide-y divide-line border-y border-line">
+          <OptionCard title="Parts shown" count={PARTS.filter((p) => visible[p.id]).length} {...cardProps("parts")}>
+            <ul className="divide-y divide-line border-y border-line">
               {PARTS.map((p) => (
                 <li key={p.id}>
                   <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-2">
@@ -281,11 +256,10 @@ export function BikeStudio() {
                 Turntable
               </button>
             </div>
-          </section>
+          </OptionCard>
 
-          <section>
-            <h2 className="text-base">View</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
+          <OptionCard title="View" {...cardProps("view")}>
+            <div className="flex flex-wrap gap-2">
               {VIEWS.map((v) => (
                 <button
                   key={v.id}
@@ -302,7 +276,7 @@ export function BikeStudio() {
                 </button>
               ))}
             </div>
-          </section>
+          </OptionCard>
         </aside>
       </div>
     </div>
