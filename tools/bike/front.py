@@ -15,6 +15,14 @@ def planar(me,k,ax=(1,2)):
 def basis(n,up=(0,0,1)):      # columns: x->n
     n=Vector(n).normalized(); y=Vector(up).cross(n).normalized(); z=n.cross(y); return Matrix((n,y,z)).transposed()
 def turned(prof,c,n,m,seg=72): o=lathe("t",prof,m,seg,'x'); o.data.transform(Matrix.Translation(c)@basis(n).to_4x4()); return o
+def pod(c,fx,s):      # indicator: chrome bullet with a domed amber lens; fx is the way it shines
+    def lf(st,m,uv=None):
+        V=[];F=[];n=44
+        for dx,ky,kz,dy in st:
+            for i in range(n): a=2*pi*(i+.5)/n; x,y=math.cos(a),math.sin(a); V.append((c[0]+fx*dx,c[1]+s*dy+.0322*ky*math.copysign(abs(x)**(2/3.6),x),c[2]+.0174*kz*math.copysign(abs(y)**(2/3.0),y)))
+        for i in range(len(st)-1): F+=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for j in range(n)]
+        F+=[tuple(range(n))[::-1],tuple(range((len(st)-1)*n,len(st)*n))]; o=fixn(obj("pod",V,F,m,sharp=48)); uv and planar(o.data,uv); return o
+    return [lf([(-.0240,.30,.34,-.012),(-.0225,.48,.56,-.010),(-.0180,.70,.78,-.006),(-.0110,.88,.92,-.002),(-.0030,.98,1.0,0),(.0060,1,1,0),(.0066,.985,.97,0)],CHROME),lf([(.0062,.96,.94,0),(.0068,.985,.975,0),(.0160,.97,.955,0),(.0215,.925,.90,0),(.0245,.85,.78,0),(.0256,.72,.58,0)],AMB,.026)]
 def spl(P,n=10):
     P=[Vector(p) for p in P]; Q=[P[0]*2-P[1]]+P+[P[-1]*2-P[-2]]; out=[]
     for i in range(1,len(Q)-2):
@@ -44,7 +52,7 @@ for s in(1,-1):
     for v in ar.data.vertices: t_=(-.432-v.co.x)/.1185; v.co.y=v.co.y*(1-.3*t_)-s*.011*t_
     fk.append(mv(ar,s*.1130))
     fk.append(rod(V3(-.5505,s*.104,.3015),V3(-.5505,s*.1080,.3015),.0088,STEEL,28)); fk.append(rod(V3(-.5505,s*.107,.3015),V3(-.5505,s*.1125,.3015),.0062,BOLT,6)); fk.append(rod(V3(-.525,s*.103,.288),V3(-.525,s*.160,.288),.0088,BLK,20)); fk.append(tube("coll",[V3(-.523,s*.158,.288),V3(-.523,s*.172,.288)],[.0105,.0135],CHROME,24))
-    fk.append(rb((-.5145,s*.2010,.288),(.034,.064,.0350),.0115,CHROME)); fk.append(rb((-.5360,s*.2010,.288),(.0220,.0645,.0355),.0100,AMB,uv=.026))
+    fk+=pod((-.5200,s*.2010,.288),-1,s)
     for dx in(-.033,.033): fk.append(rb(fp(.062,s,dx)+V3(0,-s*.006,0),(.044,.022,.015),.004,CAST,Rf))
     for z in(.200,.184): fk.append(rod(fp(z,s,-.036)+V3(0,-s*.004,0),fp(z,s,-.036)+V3(0,s*.012,0),.0052,BOLT,6))
 # yokes, steering head, stem nut

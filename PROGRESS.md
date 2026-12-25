@@ -469,3 +469,14 @@ Open / for the owner
 - Checks: 28 of 28 configurator checks, tsc, eslint and build clean.
 - Seen in the photos, not changed: Apex Grey, Slipstream Blue and 120th Anniversary have a black engine and exhaust.
 - Next on the list: parts 6 to 10 (oil cooler and horn, rear shocks, exhaust, seat, tail light and indicators).
+
+### Configurator: black engines, and parts 6 to 10 (2026-12-26)
+
+- Apex Grey and Slipstream Blue now have a satin black engine and exhaust. 120th Anniversary also has black shocks, calipers,
+  heel plates and intake covers, and a brown seat. All read from the owner's colour photos; the other nine colours stay silver.
+- New rear shocks (reservoirs were 5 cm too high), oil cooler and horn, silencer end cones, single seat with real pleats and
+  stitching, ringed tail lens and domed indicators.
+- Size 13.87 MB, 807,000 triangles (was 13.63 MB; limit 14 MB).
+- Not changed: number plate, painted seat cowl. Apex Grey and Slipstream Blue wear alloy wheels in the photos, ours have spokes.
+- Checks: 28 of 28 configurator checks, tsc, eslint and build clean.
+- Next on the list: parts 11 to 14 (clocks, side panels and frame, fork and mudguard, tank).

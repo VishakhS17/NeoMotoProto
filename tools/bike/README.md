@@ -89,6 +89,8 @@ The part-by-part pass:
   side on any flat plane with a grid in model units, so positions are read straight off the photo.
 - `swing.py` (run at the end of `engine.py`): swingarm, rear caliper, chain guard, footrest hangers. `build.py` cuts the
   scanned body away behind the frame tube.
+- `shock.py` (run from `parts2.py`): rear shocks and oil cooler. `seat1.py` (run from `seat.py`): the single seat, whose outline
+  is ray-cast from the scan. Run `tail_tex.py` once first: it draws the tail lens and the cooler grille.
 - Engine covers are in `rear.py`: `pillow` shapes them, `shoulder` gives a flat face with rounded edges, `carve` cuts the
   bolt scoops.
 

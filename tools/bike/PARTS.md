@@ -2,7 +2,7 @@
 
 Compared with the owner's photos through the same cameras (2026-12-25). Work from the top. The most visible gaps come first.
 Weight is the share of the model before compression. The list started at 40 MB, 887,000 triangles and a 14.95 MB download.
-After part 1 it is 35 MB, 802,000 triangles and 13.63 MB. After parts 2 to 5 it is still 13.63 MB (797,000 triangles). Measure it again with `cost.mjs`.
+After part 1 it is 35 MB, 802,000 triangles and 13.63 MB. After parts 2 to 5 it is still 13.63 MB (797,000 triangles). After parts 6 to 10 it is 13.87 MB (807,000 triangles). Measure it again with `cost.mjs`.
 Budget: the download must not grow past 14 MB, so new detail is paid for by trimming parts that are heavier than they look.
 
 | # | Part | What is off against the photos | Weight |
@@ -12,11 +12,11 @@ Budget: the download must not grow past 14 MB, so new detail is paid for by trim
 | 3 | Engine left side | **Done 2026-12-26.** Deep polished covers with bolts sunk in scoops, round boss, gear lever, bolts on the casing | 2.1 MB |
 | 4 | Engine right cover | **Done 2026-12-26.** True egg shape, clutch release column, sight glass, bolts, clearer lettering | 1.0 MB |
 | 5 | Cylinder and head | **Done 2026-12-26.** 16 fins at the photographed spacing, taller rocker covers, intake covers leaning the right way | 1.8 MB |
-| 6 | Oil cooler, horn, hoses | Mesh guard reads as a flat sheet; frame, horn face and hose fittings missing | 0.7 MB |
-| 7 | Rear shocks | Top mount, reservoir neck, spring seats and lower clevis simplified | 0.6 MB |
-| 8 | Exhaust | Heat-shield seam, step in the silencer and end cone missing | 0.8 MB |
-| 9 | Seat and cowl | Quilting soft, no stitched border, leather patchy | 4.3 MB |
-| 10 | Tail light, indicators, plate | Lens has no reflector rings; plate has square corners and no raised rim | 0.4 MB |
+| 6 | Oil cooler, horn, hoses | **Done 2026-12-26.** Right length and tilt, expanded-metal grille in a grey frame, ribbed hose guards, hex unions, ringed horn face | 0.6 MB |
+| 7 | Rear shocks | **Done 2026-12-26.** Reservoirs were 5 cm too high; new top casting, neck, preload ring, chrome rod, spring that tightens at the ends | 1.0 MB |
+| 8 | Exhaust | **Done 2026-12-26.** Thin seam and short flat-faced end cone instead of the chrome band, dark recess, step at the front | 0.8 MB |
+| 9 | Seat and cowl | **Single seat done 2026-12-26.** Modelled pleats, seam loop and stitching replace the scan; bench trimmed. Cowl unchanged | not re-measured |
+| 10 | Tail light, indicators, plate | **Light and indicators done 2026-12-26.** Ringed lens, fuller housing, black arm, domed indicators. Plate unchanged | 0.5 MB |
 | 11 | Clocks and top yoke | Ignition key and switch missing; glass and dial depth weak | 1.2 MB |
 | 12 | Side panels, frame, footrests | Panel edges soft, badge wreath simplified, bolts missing | 3.0 MB |
 | 13 | Fork and mudguard | Lower yoke bolts, brake hose guide, mudguard stays | 1.0 MB |
@@ -24,5 +24,5 @@ Budget: the download must not grow past 14 MB, so new detail is paid for by trim
 | - | Headlights | Done | 2.9 MB |
 | - | Handlebars, levers, mirrors | Done; could be trimmed | 4.3 MB |
 
-Also seen, not on the list: the photos of Apex Grey, Slipstream Blue and 120th Anniversary show a blacked-out engine and exhaust.
-Ours is silver on every colour.
+Colours: Apex Grey, Slipstream Blue and 120th Anniversary wear a black engine and exhaust (`BLACKED` in `colours.ts`).
+The Apex Grey and Slipstream Blue photos also show alloy wheels; ours still have spokes.

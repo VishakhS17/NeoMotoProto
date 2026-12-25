@@ -145,16 +145,16 @@ for s,T in((1,'right'),(-1,'left')):
     join("header_"+T,h)
     a=Vector((.6036,s*.2299,-.1826)); b=Vector((.8230,s*.2594,-.0869)); ax=(b-a)/(b.x-a.x)
     P0=[(Vector((x,s*y,z)),rr) for x,y,z,rr in zip(A[:,0],A[:,1],A[:,2],np.minimum(A[:,3],A[:,4])) if .335<x<.50]
-    xs=[x for x in np.arange(.53,.835,.03)]; rx=lambda x:np.interp(x,[.33,.352,.387,.4227,.459,.495,.531,.567,.604,.64,.676,.713,.75,.786,.823,.84],[.0232,.0238,.0258,.0308,.0385,.0452,.0493,.0520,.0537,.0545,.0552,.0558,.0564,.0570,.0578,.0581])
+    xs=[x for x in np.arange(.53,.850,.03)]; rx=lambda x:np.interp(x,[.33,.352,.387,.4227,.459,.495,.531,.567,.604,.64,.676,.713,.75,.786,.823,.84],[.0232,.0238,.0258,.0308,.0385,.0452,.0493,.0520,.0537,.0545,.0552,.0558,.0562,.0565,.0566,.0566])
     ln=lambda x:a+ax*(x-a.x)
-    pp=[p for p,_ in P0]+[ln(x) for x in xs]+[ln(.838)]; rrr=[float(rx(p.x)) for p in pp]
+    pp=[p for p,_ in P0]+[ln(x) for x in xs]+[ln(.8630)]; rrr=[float(rx(p.x)) for p in pp]
     # smooth the join of measured curve and straight axis
     for _ in range(4): pp=[pp[0]]+[(pp[i-1]+pp[i]*2+pp[i+1])/4 for i in range(1,len(pp)-1)]+[pp[-1]]
     g=[tube("sb",pp,rrr,EXH,56,cap=False)]
-    g.append(tube("band",[ln(.834),ln(.8345),ln(.8365),ln(.842),ln(.844),ln(.8445)],[.0578,.0592,.0600,.0600,.0592,.0570],CHROME,56,cap=False))
-    e=[(.8445,.0572),(.875,.0535),(.905,.0480),(.925,.0432),(.930,.0412),(.931,.0385),(.929,.0360),(.924,.0345)]
+    e=[(.8630,.0566),(.8634,.0555),(.8646,.0555),(.8650,.0565),(.8800,.0528),(.9000,.0473),(.9150,.0428),(.9180,.0415),(.9192,.0398),(.9194,.0380),(.9188,.0345),(.9170,.0330)]      # a thin seam, then a short flat-faced cone
     g.append(tube("cap",[ln(x) for x,_ in e],[r for _,r in e],EXH,56,cap=False,axis=ax))
-    g.append(tube("in",[ln(.924),ln(.9235),ln(.80)],[.0345,.0225,.0215],INNER,40,cap="end",axis=ax)); g.append(tube("tip",[ln(.80),ln(.934),ln(.9345),ln(.934),ln(.80)],[.0235,.0235,.0225,.0212,.0212],STEEL,40,cap=False,axis=ax))
+    g.append(tube("in",[ln(.9172),ln(.9130),ln(.9120)],[.0332,.0300,.0195],INNER,48,cap=False,axis=ax)); g.append(tube("tip",[ln(.80),ln(.9180),ln(.9188),ln(.9180),ln(.80)],[.0205,.0205,.0194,.0180,.0180],STEEL,40,cap=False,axis=ax)); g.append(tube("bore",[ln(.9100),ln(.80)],[.0179,.0178],INNER,32,cap="end",axis=ax))
+    k5=min(range(len(pp)),key=lambda i:abs(pp[i].x-.497)); q5=pp[k5]; t5=(pp[k5+1]-pp[k5-1]).normalized(); r5=rrr[k5]; g.append(tube("lip",[q5-t5*.0030,q5-t5*.0022,q5+t5*.0022,q5+t5*.0030],[r5-.0006,r5+.0011,r5+.0016,r5+.0004],EXH,56,cap=False))
     c1=pp[1]; t1=(pp[3]-pp[0]).normalized(); g.append(tube("cl",[c1-t1*.012,c1-t1*.0115,c1+t1*.0115,c1+t1*.012],[.0238,.0262,.0262,.0238],STEEL,36)); g.append(tube("bolt",[c1+Vector((0,-.012,.028)),c1+Vector((0,.012,.028))],.0042,STEEL,6))
     join("silencer_"+T,g)
 # ---------- headlight

@@ -9,7 +9,7 @@ def texmat(name,color,rough,metal=0,normal=None,ns=1,alpha=False,ext='REPEAT',co
     if normal: q=nt.nodes.new('ShaderNodeTexImage'); q.image=teximg(normal,True); k=nt.nodes.new('ShaderNodeNormalMap'); k.inputs[0].default_value=ns; nt.links.new(q.outputs[0],k.inputs[1]); nt.links.new(k.outputs[0],b.inputs['Normal'])
     if coat: b.inputs['Coat Weight'].default_value=coat; b.inputs['Coat Roughness'].default_value=.04
     return m
-TYRE=texmat("tyre","tread_c.png",.62,0,"tread_n.png",1.0); TYRER=texmat("tyre_rear","treadr_c.png",.62,0,"treadr_n.png",1.0); TXT=mat("tyre_text",(72,72,74),0,.40); CARR=mat("carrier_black",(44,44,47),.35,.40); RIM=mat("rim_black",(46,46,49),.62,.27); HUBB=mat("hub_black",(20,20,22),.3,.38); BOLT=mat("bolt",(188,188,191),.80,.42); PDISC=mat("disc_steel2",(226,226,228),.62,.34); SPR=mat("spring_black",(18,18,19),0,.3); GOLD=mat("canister_gold",(192,166,116),.92,.3); FALU=mat("fin_alu",(204,203,201),1,.27); FBLK=mat("fin_black",(17,17,18),0,.4)
+TYRE=texmat("tyre","tread_c.png",.62,0,"tread_n.png",1.0); TYRER=texmat("tyre_rear","treadr_c.png",.62,0,"treadr_n.png",1.0); TXT=mat("tyre_text",(72,72,74),0,.40); CARR=mat("carrier_black",(44,44,47),.35,.40); RIM=mat("rim_black",(46,46,49),.62,.27); HUBB=mat("hub_black",(20,20,22),.3,.38); BOLT=mat("bolt",(188,188,191),.80,.42); PDISC=mat("disc_steel2",(226,226,228),.62,.34); SPR=mat("spring_black",(18,18,19),0,.3); GOLD=mat("canister_gold",(206,184,138),.92,.3); FALU=mat("fin_alu",(204,203,201),1,.27); FBLK=mat("fin_black",(17,17,18),0,.4)
 def tyre(R,hw,rep,txt,tm):
     from math import pi
     pr=[(.2235,-.0335),(.2300,-.0385),(.2400,hw*-.90),(.2560,-hw*.985),(.2720,-hw),(R-.030,-hw*.975),(R-.0215,-hw*.90)]

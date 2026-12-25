@@ -1,6 +1,6 @@
 GR=mat("guard_rear",(24,24,26),0,.38)
 # ---------- tail light, plate, rear indicators, undertray
-tl=[]
+tl=[]; TAILR=texmat("lens_red","tail_c.png",.10,0,"tail_n.png",.7,coat=1)
 def hexa(k,h): return [(-.0745*k,-.016*h),(-.0745*k,.015*h),(-.066*k,.0195*h),(-.031*k,.0295*h),(.031*k,.0295*h),(.066*k,.0195*h),(.0745*k,.015*h),(.0745*k,-.016*h),(.066*k,-.0205*h),(.031*k,-.0295*h),(-.031*k,-.0295*h),(-.066*k,-.0205*h)]
 zc=.2215
 def loft(rings,m,name="loft",cap=True,sharp=32,uv=None):      # rings: (x, k, h, dz)
@@ -9,10 +9,11 @@ def loft(rings,m,name="loft",cap=True,sharp=32,uv=None):      # rings: (x, k, h,
     for i in range(len(rings)-1): F+=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for j in range(n)]
     if cap: F+=[tuple(range(n))[::-1],tuple(range((len(rings)-1)*n,len(rings)*n))]
     o=fixn(obj(name,V,F,m,sharp=sharp)); uv and planar(o.data,uv); return o
-tl.append(loft([(.9195,.985,.98,0),(.9560,.965,.95,0),(.9620,.945,.90,0),(.9655,.900,.80,0),(.9665,.84,.68,0)],RED,"lens",uv=.030))
+tl.append(loft([(.9195,.985,.98,0),(.9560,.965,.95,0),(.9620,.945,.90,0),(.9655,.900,.80,0),(.9665,.84,.68,0)],TAILR,"lens")); U_=tl[-1].data.uv_layers.new(name="UVMap")
+for l in tl[-1].data.loops: v=tl[-1].data.vertices[l.vertex_index].co; U_.data[l.index].uv=(v.y/.160+.5+(v.x-.9665)*.9*(1 if v.y>0 else -1),(v.z-zc)/.068+.5)
 tl.append(loft([(.9030,.93,.90,0),(.9060,1.0,1.0,0),(.9190,1.025,1.04,0),(.9205,1.010,1.02,0)],CHROME,"collar"))
-tl.append(loft([(.8860,.60,.72,0),(.8960,.80,.84,0),(.9035,.94,.92,0)],CAST,"shell"))
-for w0,m,dz in((.040,CAST,0),(.034,BLK,-.012)):   # curved arm that carries the lamp
+tl.append(loft([(.8800,.55,.62,0),(.8835,.78,.82,0),(.8900,.90,.93,0),(.9035,.975,.985,0)],CAST,"shell"))
+for w0,m,dz in((.040,GLOSS,0),(.034,BLK,-.012)):   # curved arm that carries the lamp
     P=spl([(.8960,0,.2300+dz),(.8720,0,.2290+dz),(.8500,0,.2180+dz),(.8300,0,.2000+dz)],8); V=[];F=[]; k=len(P)
     for i,p in enumerate(P):
         w=w0*(1.15-.5*i/k); T=(P[min(i+1,k-1)]-P[max(i-1,0)]).normalized(); N_=Vector((T.z,0,-T.x)); N_=N_ if N_.z>0 else -N_
@@ -23,7 +24,7 @@ tl.append(plate("tray",[tray],.110,GR,.004));
 for s in(1,-1):
     tl.append(tube("rail",spl([(.770,s*.1010,.177),(.815,s*.1000,.1795),(.855,s*.0900,.181),(.884,s*.0660,.182),(.892,s*.030,.182)],8),.0118,CASTB,20))
     tl.append(rod(V3(.893,s*.050,.182),V3(.893,s*.098,.182),.0088,BLK,20)); tl.append(tube("coll",[V3(.893,s*.095,.182),V3(.893,s*.108,.182)],[.0105,.0135],CHROME,24))
-    tl.append(rb((.8915,s*.1370,.182),(.0320,.064,.0340),.0115,CHROME)); tl.append(rb((.9120,s*.1370,.182),(.0215,.0645,.0345),.0100,AMB,uv=.026)); tl.append(rod(V3(.883,s*.054,.116),V3(.883,s*.0585,.116),.0050,BOLT,12))
+    tl+=pod((.8960,s*.1370,.182),1,s); tl.append(tube('grom',[V3(.8965,s*.0650,.2235),V3(.8965,s*.0735,.2235)],.0068,BLK,20)); tl.append(rod(V3(.883,s*.054,.116),V3(.883,s*.0585,.116),.0050,BOLT,12))
 pc=V3(.9415,0,.1310); pd=Vector((.055,0,-.080)).normalized(); Rp=basis(Vector((.080,0,.055)))      # number plate with the winged R
 tl.append(rb(pc,(.0030,.194,.097),.0014,CASTB,Rp)); PL=texmat("plate","plate.png",.35,0)
 q=[pc+Rp@Vector((.0017,a*.0955,b*.047)) for a,b in((-1,-1),(1,-1),(1,1),(-1,1))]; o=obj("pl",q,[(0,1,2,3)],PL,False); U=o.data.uv_layers.new(name="UVMap")

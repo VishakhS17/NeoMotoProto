@@ -10,6 +10,7 @@ def split(src,name,f):      # move the faces chosen by f(centre) into a new obje
     print("INFO split",name,int(pick.sum())); return b
 split("body","seat_stock",lambda x,y,z:(x>.140)&(x<.625)&(z>.187)&((np.abs(y)<.1035)|(z>.2005)))
 split("paint","cowl",lambda x,y,z:x>.40)
+SC_=bpy.data.objects['seat_stock']; SC_.name='seat_scan'
 # ---------- one-piece bench seat, traced from the factory side view
 LTH=texmat("bench_leather","leather.png",.52,0,"leather_n.png",.55); THR=mat("bench_thread",(128,128,130),0,.7); SBASE=mat("bench_base",(15,15,16),0,.6)
 _i=lambda x,P:np.interp(x,[p[0] for p in P],[p[1] for p in P]); from numpy import convolve
@@ -26,7 +27,7 @@ def sect(x):       # half section: bottom edge, side wall, seam, crown to the ce
     for u in np.linspace(0,1,nS): P.append((w+(ws-w)*u**2.4+.0022*math.sin(pi*u)*q,b+(s-b)*u))
     for u in np.linspace(0,1,nC+1)[1:]: y=ws*math.cos(u*pi/2)**.92 if u<1 else 0; P.append((y,s+(t-s)*(1-(y/max(ws,1e-6))**2.5)))
     return P
-xs=np.r_[np.linspace(.140,.40,66),np.linspace(.40,.56,56)[1:],np.linspace(.56,.70,34)[1:],.70+(.8033-.70)*np.sin(np.linspace(0,pi/2,40))[1:]]; V=[];F=[];UVs=[]; iS=2+nS-1
+xs=np.r_[np.linspace(.140,.40,36),np.linspace(.40,.56,44)[1:],np.linspace(.56,.70,20)[1:],.70+(.8033-.70)*np.sin(np.linspace(0,pi/2,30))[1:]]; V=[];F=[];UVs=[]; iS=2+nS-1
 for x in xs:
     P=sect(x); full=[(-y,z) for y,z in P]+[(y,z) for y,z in P[-2::-1]]; n=len(full); g=np.r_[0,np.cumsum(np.hypot(*np.diff(np.array(full),axis=0).T))]; g-=g[n//2]
     for k,(y,z) in enumerate(full):
@@ -46,8 +47,8 @@ def stitches(P,pitch=.0046,ln=.0030,r=.00042):
     a=arclen(P); A=np.array(P); m_=int(a[-1]/pitch); V=[];F=[]
     for i in range(m_):
         s0=i*pitch+.0008; q=[Vector([np.interp(s0+d,a,A[:,c]) for c in range(3)]) for d in(0,ln/2,ln)]; d=(q[2]-q[0]).normalized(); u=d.orthogonal().normalized(); w=d.cross(u); b=len(V)
-        for p,k in((q[0],.5),(q[1],1),(q[2],.5)): V+=[p+(u*math.cos(2*pi*j/5)+w*math.sin(2*pi*j/5))*r*k for j in range(5)]
-        F+=[(b+5*c+j,b+5*c+(j+1)%5,b+5*c+5+(j+1)%5,b+5*c+5+j) for c in(0,1) for j in range(5)]
+        for p,k in((q[0],.5),(q[1],1),(q[2],.5)): V+=[p+(u*math.cos(2*pi*j/4)+w*math.sin(2*pi*j/4))*r*k for j in range(4)]
+        F+=[(b+4*c+j,b+4*c+(j+1)%4,b+4*c+4+(j+1)%4,b+4*c+4+j) for c in(0,1) for j in range(4)]
     return fixn(obj("st",V,F,THR,sharp=180))
 X=np.linspace(.142,.7900,230)
 for s in(1,-1):
@@ -61,6 +62,7 @@ rx=np.linspace(.146,.794,70); q=[(float(x),-float(HW(x))*.965) for x in rx]; q=q
 if any(o.data.color_attributes for o in bpy.data.objects if o.type=='MESH'):
     pass
 SB=join("seat_bench",bn)
+exec(open("seat1.py").read())
 # ---------- decal patches for the colour options (textures are swapped in by the page)
 MK=texmat("decal_mark","lettering.png",.3,0,alpha=True,ext='EXTEND',coat=1); P12=texmat("decal_panel","panel-120.png",.35,.3,alpha=True,ext='EXTEND'); CRE=texmat("decal_crest","crest-120.png",.3,.4,alpha=True,ext='EXTEND',coat=1); EMB=texmat("emblem_brass","emblem.png",.30,.9)
 decal("paint","mark",MK,(-.190,.2560),.1700,.1160,.07); decal("body","panel120",P12,(.2850,.0800),.1330,.0944,.05,.0009)
@@ -76,4 +78,6 @@ for s,sd in((-1,"left"),(1,"right")):
     rm=turned([(.0370,-.0060),(.0385,-.0045),(.0388,.0012),(.0378,.0026),(.0362,.0030)],c,n_,mat("emblem_rim",(204,158,84),1,.26) if s<0 else bpy.data.materials["emblem_rim"],72); fd_=face_disc("ef","emblem.png",c+n_*.0028,n_,(0,0,1),.0365); fd_.data.materials.clear(); fd_.data.materials.append(EMB); join("emblem_"+sd,[rm,fd_])
 if not DRAFT:      # soft shading for the new parts, each with the seat it belongs to
     hid=lambda ns,v:[setattr(bpy.data.objects[k],"hide_render",v) for k in ns]; hid(("seat_stock","cowl","mark_left","mark_right","panel120_left","panel120_right","crest","guard_tag","emblem_left","emblem_right"),True); hid(("seat_bench",),False)
-    a_=SB.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); SB.data.color_attributes.active_color=a_; SB.data.color_attributes.render_color_index=0; sel(SB); bpy.ops.object.bake(type='AO',target='VERTEX_COLORS'); q=np.empty(len(a_.data)*4,np.float32); a_.data.foreach_get("color",q); q=q.reshape(-1,4); q[:,:3]=.30+.70*np.clip(q[:,:3],0,1); q[:,3]=1; a_.data.foreach_set("color",q.ravel()); print("INFO bench AO")
+    for SB,h_,v_ in((SB,("seat_stock","cowl"),("seat_bench",)),(S1,("seat_bench",),("seat_stock","cowl"))):
+     hid(h_,True); hid(v_,False)
+     a_=SB.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); SB.data.color_attributes.active_color=a_; SB.data.color_attributes.render_color_index=0; sel(SB); bpy.ops.object.bake(type='AO',target='VERTEX_COLORS'); q=np.empty(len(a_.data)*4,np.float32); a_.data.foreach_get("color",q); q=q.reshape(-1,4); q[:,:3]=.30+.70*np.clip(q[:,:3],0,1); q[:,3]=1; a_.data.foreach_set("color",q.ravel()); print("INFO bench AO")

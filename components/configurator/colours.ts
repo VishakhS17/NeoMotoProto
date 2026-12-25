@@ -111,6 +111,18 @@ const ART_URL = "/models/gt650-art/";
 const PATCH = { x: -0.19, z: 0.256, w: 0.17, h: 0.116 };
 const linear = ([r, g, b]: RGB) => new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
 
+// Bare metal that three of the colours wear in satin black instead: which nodes, and which of their materials.
+const CASTINGS = /^(polished|polished_cast|cast_silver|case_alu|alu_cast|fin_alu)$/;
+const EXHAUST = /^(exhaust_steel|steel_brushed|chrome)$/;
+const BLACKED: { nodes: string[]; materials: RegExp; rgb: RGB; rough: number; all?: true }[] = [
+  { nodes: ["cover_left", "cover_right", "cover_sprocket", "cylinder", "engine"], materials: CASTINGS, rgb: [23, 23, 25], rough: 0.36 },
+  { nodes: ["header_left", "header_right", "silencer_left", "silencer_right"], materials: EXHAUST, rgb: [25, 25, 26], rough: 0.46 },
+  { nodes: ["intake"], materials: CASTINGS, rgb: [23, 23, 25], rough: 0.36, all: true },
+  { nodes: ["shock_left", "shock_right"], materials: /^(alu_cast|canister_gold)$/, rgb: [21, 21, 23], rough: 0.36, all: true },
+  { nodes: ["caliper_front", "caliper_rear"], materials: /^caliper_gold$/, rgb: [21, 21, 23], rough: 0.36, all: true },
+  { nodes: ["controls_foot"], materials: /^(heel_alu|case_alu)$/, rgb: [23, 23, 25], rough: 0.4, all: true },
+];
+
 /** Wires paint, tank graphics, side-panel badges and mudguards to one setter. */
 export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
   const uniform = { value: 0 };
@@ -131,12 +143,27 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
     if (m.name === "guard_black" || m.name === "guard_rear") guards.add(m);
     if (m.name === "lampshell" || m.name === "lamprim") lamps.add(m as THREE.MeshPhysicalMaterial);
   });
-  for (const name of ["body", "seat_stock"])
-    bike.getObjectByName(name)?.traverse((o) => {
-      if (!(o instanceof THREE.Mesh) || painted.has(o.material)) return;
-      painted.add(o.material);
-      addPaintSchemes(o.material, uniform, true);
-    });
+  bike.getObjectByName("body")?.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || painted.has(o.material)) return;
+    painted.add(o.material);
+    addPaintSchemes(o.material, uniform, true);
+  });
+  // These parts share materials with the rest of the bike, so each group gets its own copy to recolour.
+  const blacked = BLACKED.flatMap((part) => {
+    const copies = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+    for (const name of part.nodes)
+      bike.getObjectByName(name)?.traverse((o) => {
+        if (!(o instanceof THREE.Mesh) || !part.materials.test(o.material.name)) return;
+        const own = copies.get(o.material) ?? (o.material as THREE.MeshStandardMaterial).clone();
+        copies.set(o.material, own);
+        o.material = own;
+      });
+    return [...copies.values()].map((m) => ({ m, part, home: { color: m.color.clone(), metalness: m.metalness, roughness: m.roughness } }));
+  });
+  const leather = new Set<THREE.MeshStandardMaterial>();
+  bike.getObjectByName("seat_stock")?.traverse((o) => {
+    if (o instanceof THREE.Mesh && o.material.name === "seat_leather") leather.add(o.material);
+  });
   const guardHome = new Map([...guards].map((m) => [m, { color: m.color.clone(), metalness: m.metalness, roughness: m.roughness }]));
 
   const place = (tex: THREE.Texture, u: number, v: number, w: number, h: number) => {
@@ -178,7 +205,7 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
 
   const setColour = (id: ColourId) => {
     const index = COLOURS.findIndex((k) => k.id === id);
-    const { mark, guard, lamp = STOCK_LAMP } = COLOURS[index];
+    const { mark, guard, lamp = STOCK_LAMP, black } = COLOURS[index];
     uniform.value = index;
     const stock = id === "rocker-red";
     const anniversary = id === "120th-anniversary";
@@ -202,6 +229,13 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
         material.metalness = mark.metal ?? 0;
       }
     }
+    for (const { m, part, home } of blacked) {
+      const on = black === "all" || (black === "engine" && !part.all);
+      m.color.copy(on ? linear(part.rgb) : home.color);
+      m.metalness = on ? 0 : home.metalness;
+      m.roughness = on ? part.rough : home.roughness;
+    }
+    for (const m of leather) m.color.setRGB(anniversary ? 2.1 : 1, anniversary ? 1.25 : 1, anniversary ? 1.05 : 1);
     for (const m of lamps) {
       const finish = m.name === "lamprim" ? lamp.rim : lamp.bowl;
       m.color.copy(linear(finish.rgb));
