@@ -20,7 +20,7 @@ Budget: the download must not grow past 14 MB, so new detail is paid for by trim
 | 11 | Clocks and top yoke | **Done 2026-12-26.** Clear glass over both dials, lower ignition barrel, key in the lock, flat stem cap | small |
 | 12 | Side panels, frame, footrests | **Done 2026-12-26.** All modelled: V tubes, rails, raised panels, key lock, engine plates, tail sheet, inner mudguard; badge redrawn. The last of the scan is gone | not re-measured |
 | 13 | Fork and mudguard | **Done 2026-12-26.** Seal cups, axle clamps, small axle nuts, wheel cable with its wire clip, mudguard rivets and length | not re-measured |
-| 14 | Tank and filler cap | **Done 2026-12-26.** Shut groove, crisp step and flat band along the bottom; a third fewer triangles. Cap unchanged | not re-measured |
+| 14 | Tank and filler cap | **Done 2026-12-26.** Shut groove, crisp step and flat band along the bottom; only slightly lighter, because thinning it more made the reflections jagged. Cap unchanged | not re-measured |
 | - | Headlights | Done | 2.9 MB |
 | - | Handlebars, levers, mirrors | Done; could be trimmed | 4.3 MB |
 
