@@ -1,7 +1,7 @@
 # ---------- front end, modelled to the factory side and front photographs
 import bmesh
 rng_=np.random.default_rng(1)
-RED=texmat("lens_red","lens_r.png",.10,0,"lens_n.png",.6,coat=1); AMB=texmat("lens_amber","lens_a.png",.10,0,"lens_n.png",.6,coat=1); CASTB=mat("cast_black",(24,24,26),0,.38); RUB=mat("rubber",(24,24,25),0,.68); MIR=mat("mirror",(225,228,232),1,.02); CAST=mat("cast_silver",(188,188,190),1,.33); REDB=mat("switch_red",(190,16,16),0,.35); CAL=mat("caliper_gold",(186,150,84),.85,.32)
+RED=texmat("lens_red","lens_r.png",.10,0,"lens_n.png",.6,coat=1); AMB=texmat("lens_amber","lens_a.png",.10,0,"lens_n.png",.6,coat=1); CASTB=mat("cast_black",(24,24,26),0,.38); RUB=mat("rubber",(24,24,25),0,.68); MIR=mat("mirror",(225,228,232),1,.02); CAST=mat("cast_silver",(188,188,190),1,.33); REDB=mat("switch_red",(190,16,16),0,.35); CAL=mat("caliper_gold",(201,170,98),.80,.34); CALT=mat("caliper_text",(236,235,230),0,.45)
 V3=lambda *a:Vector(a)
 def rb(c,sz,r,m,R=None,seg=4,uv=None):     # rounded box
     bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); bmesh.ops.scale(bm,vec=sz,verts=bm.verts); r=min(r,min(sz)*.499)
@@ -77,12 +77,43 @@ for i in(0,nA): F+=[(i*W2+j,i*W2+j+1,i*W2+nB+2+j,i*W2+nB+1+j) for j in range(nB)
 fk.append(fixn(obj("guard",V,F,mat("guard_black",(13,13,14),0,.24),sharp=60)))
 join("fork",fk)
 # ---------- front caliper (left only)
-cp=[(-.505,-.128),(-.530,-.121),(-.553,-.134),(-.565,-.160),(-.560,-.190),(-.543,-.214),(-.522,-.222),(-.505,-.212),(-.497,-.188),(-.498,-.152)]
-ca=[mv(plate("c1",[cp],.0230,CAL,.0035),-.0535),mv(plate("c2",[cp],.0130,CAL,.002),-.0215),mv(plate("c3",[[(-.499,-.150),(-.514,-.146),(-.514,-.196),(-.499,-.190)]],.040,CAL,.002),-.040)]
-for X,Z in((-.536,-.150),(-.533,-.190)): ca+=[tube("pis",[V3(X,-.064,Z),V3(X,-.0665,Z),V3(X,-.0675,Z)],[.0135,.0135,.0120],CAL,28),rod(V3(X,-.066,Z),V3(X,-.0685,Z),.0070,BLK,24)]
-for X,Z in((-.512,-.136),(-.512,-.206)): ca.append(rod(V3(X,-.064,Z),V3(X,-.069,Z),.0046,BOLT,6))
-ca.append(mv(plate("br",[[(-.545,-.112),(-.575,-.082),(-.604,-.070),(-.625,-.105),(-.625,-.150),(-.592,-.205),(-.560,-.210),(-.572,-.165)],circ(.009,18,-.590,-.112),circ(.008,18,-.590,-.152)],.008,CASTB,.001),-.0680)); ca+=[rod(V3(-.566,-.062,z),V3(-.566,-.077,z),.0060,BOLT,6) for z in(-.128,-.192)]
-ca.append(cable([(-.512,-.060,-.128),(-.500,-.066,-.085),(-.488,-.070,-.02),(-.470,-.068,.06),(-.455,-.055,.15),(-.445,-.05,.20)],.0036)); join("caliper_front",ca)
+cw=Vector((-.6833,0,-.2384)); cc_=cw+.1445*Vector((math.cos(math.radians(18.6)),0,math.sin(math.radians(18.6)))); ra=(cc_-cw).normalized(); ta=Vector((-ra.z,0,ra.x)); CP=lambda t,n,y:cc_+ta*(t*.001)+ra*(n*.001)+Vector((0,y,0))
+def cshape(k,box,n=72):      # outline of a caliper half: two piston bosses joined by a block; t along, n outwards, in mm
+    P=[]
+    for i in range(n):
+        a=2*pi*i/n; dx,dz=math.cos(a),math.sin(a); best=0
+        t0,t1,n0,n1=box; best=min([q for q in((t1/dx if dx>1e-6 else 9e9),(t0/dx if dx<-1e-6 else 9e9),(n1/dz if dz>1e-6 else 9e9),(n0/dz if dz<-1e-6 else 9e9))])
+        for tc,nc,rc in k:
+            b=dx*tc+dz*nc; q=b*b-(tc*tc+nc*nc-rc*rc)
+            if q>0: best=max(best,b+math.sqrt(q))
+        p=CP(best*dx,best*dz,0); P.append((p.x,p.z))
+    return P
+LOB=((20,-4,20),(-20,-4,20)); BX_=(-34,34,-14,17); ca=[]
+ring=lambda tc,nc,R_,n=24: [(CP(tc+R_*math.cos(q),nc+R_*math.sin(q),0).x,CP(tc+R_*math.cos(q),nc+R_*math.sin(q),0).z) for q in np.linspace(0,2*pi,n,endpoint=False)]
+ca.append(mv(plate("c1",[cshape(LOB,BX_)],.0260,CAL,.0032),-.0560)); ca.append(mv(plate("c2",[cshape(LOB,BX_),ring(20,-4,12),ring(-20,-4,12)],.0120,CAL,.0020),-.0200))
+for tc in(20,-20):
+    ca.append(tube("boss",[CP(tc,-4,-.0680),CP(tc,-4,-.0725),CP(tc,-4,-.0738),CP(tc,-4,-.0738)],[.0182,.0182,.0170,.0001],CAL,28)); ca.append(tube("pist",[CP(tc,-4,-.0225),CP(tc,-4,-.0170)],.0118,BLK,24))
+bas=Matrix((ta,ra,Vector((0,1,0)))).transposed()
+def cb(t,n,y,sz,b,m): o=rb((0,0,0),sz,b,m); o.data.transform(bas.to_4x4()); o.data.transform(Matrix.Translation(CP(t,n,y))); return o
+for t,w in((-26,.014),(0,.018),(26,.014)): ca.append(cb(t,14.5,-.0390,(w,.0095,.0440),.0018,CAL))      # bridge over the disc in three ribs
+ca.append(cb(0,-3,-.0690,(.0400,.0200,.0070),.0022,CAL)); ca.append(cb(8,13,-.0660,(.0170,.0140,.0120),.0025,CAL))
+def capsule(a,b,ra_,rb_,n=40):      # rounded arm between two points, in caliper mm
+    A_,B_=np.array(a,float),np.array(b,float); d=(B_-A_)/np.linalg.norm(B_-A_); th_=math.atan2(d[1],d[0]); O=[]
+    for c_,R_,s_ in((B_,rb_,-pi/2),(A_,ra_,pi/2)): O+=[(c_[0]+R_*math.cos(th_+s_+q),c_[1]+R_*math.sin(th_+s_+q)) for q in np.linspace(0,pi,14)]
+    return [(CP(x,z,0).x,CP(x,z,0).z) for x,z in O]
+ca.append(mv(plate("up",[capsule((26,-4),(54,-9),12,8)],.0180,CAL,.0020),-.0530))
+ca.append(mv(plate("ear",[capsule((-32,2),(-47,5),9,7),ring(-47,5,2.6,14)],.0120,CAL,.0015),-.0600))
+for i,ch_ in enumerate("BYBRE"):      # raised maker's name along the face
+    c=bpy.data.curves.new("t",'FONT'); c.body=ch_; c.font=bpy.data.fonts.load("C:/Windows/Fonts/arialbd.ttf"); c.size=.0125; c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=.0004; c.resolution_u=2
+    ob=bpy.data.objects.new("t",c); col.objects.link(ob); me=bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(ob); me.transform(Matrix.Translation(((i-2)*.0094,0,0)))
+    X_=-ta; Y_=ra; Z_=Vector((0,-1,0)); me.transform(Matrix((X_,Y_,Z_)).transposed().to_4x4()); me.transform(Matrix.Translation(CP(0,-3,-.0742))); me.materials.clear(); me.materials.append(CALT); ob=bpy.data.objects.new("t",me); col.objects.link(ob); ca.append(fixn(ob))
+# black hanger, silver bolts, bleed valve, hose union and hose
+for A_,B_ in(((-.612,-.128),(56,-14)),((-.606,-.168),(6,-24)),((-.602,-.188),(-10,-24))):
+    b_=CP(*B_,0); d_=Vector((b_.x-A_[0],0,b_.z-A_[1])); L_=d_.length; o_=rb((0,0,0),(L_,.010,.020),.003,CASTB); o_.data.transform(Matrix.Rotation(-math.atan2(d_.z,d_.x),4,'Y')); o_.data.transform(Matrix.Translation(((b_.x+A_[0])/2,-.0520,(b_.z+A_[1])/2))); ca.append(o_)
+for t,n in((55,-13),(5,-24),(-12,-23)): ca+=[tube("mb",[CP(t,n,-.0560),CP(t,n,-.0640),CP(t,n,-.0640),CP(t,n,-.0720),CP(t,n,-.0735)],[.0092,.0092,.0070,.0070,.0052],BOLT,18)]
+ca+=[tube("bleed",[CP(34,10,-.0560),CP(38,22,-.0560),CP(38,22,-.0560),CP(41,31,-.0560)],[.0046,.0040,.0028,.0024],STEEL,10),tube("banjo",[CP(8,18,-.0660),CP(8,30,-.0660)],[.0062,.0062],STEEL,16),tube("eye",[CP(8,21,-.0660),CP(8,26,-.0660)],.0086,STEEL,20)]
+ca+=[cable([tuple(CP(8,24,-.0660)),tuple(CP(18,25,-.0660)),tuple(CP(30,31,-.0660))],.0030,STEEL),tube("crimp",[CP(29,30.5,-.0660),CP(47,38,-.0660)],.0044,STEEL,12)]
+ca.append(cable([tuple(CP(46,37.5,-.0660)),tuple(CP(62,46,-.0670)),(-.492,-.070,-.04),(-.470,-.068,.05),(-.455,-.055,.15),(-.445,-.05,.20)],.0034)); join("caliper_front",ca)
 # ---------- instruments
 GN=Vector((.700,0,.714)).normalized()
 exec(open("cockpit.py").read())

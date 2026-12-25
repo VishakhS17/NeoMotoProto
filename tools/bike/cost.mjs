@@ -1,0 +1,5 @@
+import { NodeIO } from "@gltf-transform/core"; import { ALL_EXTENSIONS } from "@gltf-transform/extensions"; import fs from "node:fs";
+const d = await new NodeIO().registerExtensions(ALL_EXTENSIONS).read(process.argv[2]); const r = [];
+for (const n of d.getRoot().listNodes()) { const m = n.getMesh(); if (!m) continue; let t = 0, b = 0; const s = new Set(); for (const p of m.listPrimitives()) { t += (p.getIndices()?.getCount() ?? p.getAttribute("POSITION").getCount()) / 3; for (const a of [...p.listAttributes(), p.getIndices()]) if (a && !s.has(a)) { s.add(a); b += a.getArray().byteLength; } } r.push([n.getName(), Math.round(t), +(b / 1e6).toFixed(2), m.listPrimitives().length]); }
+r.sort((a, b) => b[2] - a[2]); console.log("total tris", r.reduce((s, x) => s + x[1], 0), "raw MB", r.reduce((s, x) => s + x[2], 0).toFixed(1), "meshes", r.reduce((s, x) => s + x[3], 0)); console.log(r.map((x) => x.join(" ")).join("\n"));
+console.log("textures", d.getRoot().listTextures().map((t) => `${t.getName() || t.getURI()} ${t.getSize()} ${(t.getImage().byteLength / 1e3).toFixed(0)}KB`).join("\n"));

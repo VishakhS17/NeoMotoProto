@@ -24,7 +24,7 @@ for o in [o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith(("
     q=np.empty(len(a_.data)*4,np.float32); a_.data.foreach_get("color",q); q=q.reshape(-1,4); q[:,:3]=.22+.78*np.clip(q[:,:3],0,1); q[:,3]=1; mi_=np.empty(len(o.data.polygons),np.int32); o.data.polygons.foreach_get('material_index',mi_); lt_=np.empty(len(o.data.polygons),np.int32); o.data.polygons.foreach_get('loop_total',lt_); ex_=[i for i,m_ in enumerate(o.data.materials) if m_ and m_.name.startswith(('polished','mirror'))]; q[np.repeat(np.isin(mi_,ex_),lt_),:3]=1; 
     if o.name.startswith("paint"):      # hidden edges under the nose skin and cap must not smudge the paint
         li_=np.empty(len(o.data.loops),np.int32); o.data.loops.foreach_get("vertex_index",li_); cz_=np.empty(len(o.data.vertices)*3,np.float32); o.data.vertices.foreach_get("co",cz_); cz_=cz_.reshape(-1,3)[li_]; s_=lambda a,b_,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b_-a),0,1)); w_=(s_(.30,.335,cz_[:,2])*(1-s_(.06,.115,np.abs(cz_[:,1])))*(1-s_(-.11,-.05,cz_[:,0])))[:,None]; q[:,:3]=q[:,:3]*(1-w_)+w_; q[:,:3]=.35+.65*q[:,:3]
-    if o.name in("engine","controls_foot","front_frame"):      # flat side plates: one even tone each, or the long triangles show as streaks
+    if o.name in("engine","controls_foot","front_frame","wheel_front","wheel_rear"):      # flat side plates: one even tone each, or the long triangles show as streaks
         grp={}
         for p_ in o.data.polygons:
             if abs(p_.normal.y)>.985: grp.setdefault((p_.material_index,round(p_.center.y,3),p_.normal.y>0),[]).append(p_.index)

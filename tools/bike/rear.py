@@ -61,7 +61,7 @@ POL=mat("polished",(222,221,219),1,.10)
 th=np.linspace(0,2*pi,120,endpoint=False); ell=np.stack([-.012+.184*np.sign(np.cos(th))*np.abs(np.cos(th))**(2/2.15),-.1925+.004*np.cos(th)+.1035*np.sign(np.sin(th))*np.abs(np.sin(th))**(2/2.15)],1)
 P,sy=pillow("cover",ell,1,.188,.0475,2.3,.62,POL,flange=(.0045,13,CAST))
 def letters(t,x0,z0,size,sd,raise_,m,bold="georgiab.ttf"):
-    cu=bpy.data.curves.new("t",'FONT'); cu.body=t; cu.font=bpy.data.fonts.load("C:/Windows/Fonts/"+bold); cu.size=size; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.extrude=raise_; cu.bevel_depth=.0003; cu.space_character=1.05; o=bpy.data.objects.new("t",cu); col.objects.link(o); me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
+    cu=bpy.data.curves.new("t",'FONT'); cu.body=t; cu.font=bpy.data.fonts.load("C:/Windows/Fonts/"+bold); cu.size=size; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.extrude=raise_; cu.bevel_depth=.0003; cu.bevel_resolution=0; cu.resolution_u=3; cu.space_character=1.05; o=bpy.data.objects.new("t",cu); col.objects.link(o); me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
     for v in me.vertices: X=x0-sd*v.co.x; Z=z0+v.co.y; v.co=(X,sd*(float(sy(np.array(X),np.array(Z)))+v.co.z),Z)
     me.materials.clear(); me.materials.append(m); o=bpy.data.objects.new("t",me); col.objects.link(o); return fixn(o)
 P.append(letters("ROYAL ENFIELD",.028,-.1830,.0205,1,.0014,CAST)); Y=float(sy(np.array(.008),np.array(-.2720)))+.0045

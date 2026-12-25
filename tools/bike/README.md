@@ -77,6 +77,14 @@ The headlights:
 - `lamp_test.py <folder>` renders only the lamps from the photo angles, in seconds, without building the bike.
 - The clear glass would count as solid when shading is baked, so `bake.py` shades the lamp interiors by depth.
 
+The part-by-part pass:
+
+- `PARTS.md` is the ranked list of parts, with what is off against the photos and what each part weighs.
+- `part_sheet.py` puts every part beside its photo; `cost.mjs <file.glb>` counts triangles and size per part.
+- `tread.py` draws the front and rear tyre patterns (`tread_*`, `treadr_*`) in millimetres. Run it before `build.py`.
+  Keep grooves at least 3 mm inside the edge of the pattern, or they smear down the sidewall.
+- `wheels2.py` holds the wheels and disc; the front caliper is in `front.py`, placed by its angle around the hub.
+
 For new parts only steps 6 and 7 are needed; their inputs are kept in the work folder.
 `close.py` renders close-ups for checking.
 

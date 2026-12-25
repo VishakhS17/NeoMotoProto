@@ -445,3 +445,14 @@ Open / for the owner
 - Lamp mirrors have their own reflections (`LAMP_ROOM` in scene.ts). The headlight view is closer.
 - Estimated: facet depths and the halogen facet layout.
 - Checks: `scripts/qa-d7.mjs`, tsc, eslint and build.
+
+### Configurator: parts list, and part 1 (wheels) rebuilt (2026-12-25)
+
+- `tools/bike/PARTS.md` ranks 14 areas of the bike by how far they are from the owner's photos, with their weight.
+- Part 1 done: long curved tread front and rear, raised tyre lettering, spoke seats, floating front disc on ten
+  buttons with its black carrier, and a new two-piston caliper with bolts, bleed valve and hose. Rims catch the light.
+- Lighter: 14.95 MB to 13.63 MB, 887,000 to 802,000 triangles. Most came from the engine cover's lettering, which had
+  about 80,000 faces nobody could see.
+- Tread is drawn by eye from the photos, not from a tyre data sheet. The rear caliper is still the old one (part 2).
+- Checks: 28 of 28 configurator checks, tsc, eslint and build clean.
+- Next on the list: part 2, rear brake, swingarm and hub.

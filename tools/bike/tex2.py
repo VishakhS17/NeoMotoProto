@@ -69,20 +69,7 @@ for s in(-1,1):
         a=math.radians(90+s*(27+i*9.5)); px,py=c+405*math.cos(a),c+405*math.sin(a); T=Image.new("RGBA",(120,120),(0,0,0,0)); ImageDraw.Draw(T).ellipse([42,8,78,112],fill=G); T=T.rotate(-math.degrees(a)+s*35,resample=Image.BICUBIC); B.alpha_composite(T,(int(px-60),int(py-60)))
 d=ImageDraw.Draw(B); d.ellipse([190,190,n-190,n-190],outline=G,width=16); d.text((c,c-12),"GT",font=F(390,"georgiab.ttf"),fill=G,anchor="mm")
 d.rounded_rectangle([c-150,n-205,c+150,n-95],18,fill=G); d.text((c,n-150),"TWIN",font=F(92),fill=K,anchor="mm"); B2=Image.new("RGBA",(1160,1160),(16,17,20,0)); B2.paste(B,(68,68)); B2.resize((640,640),Image.LANCZOS).save("tex/badge.png")
-# --- tyre tread tile (u = around, v = across): height map -> normal, colour
-W,V=512,1024; h=Image.new("L",(W*3,V),255); d=ImageDraw.Draw(h)
-for k in range(-1,4):
-    for s in(0,1):
-        X=k*W+s*W/2; pts=[]
-        for t in np.linspace(0,1,40): pts.append((X+210*t**1.6,(V/2-26-395*t) if s==0 else (V/2+26+395*t)))
-        d.line(pts,fill=0,width=38,joint="curve"); d.ellipse([pts[-1][0]-19,pts[-1][1]-19,pts[-1][0]+19,pts[-1][1]+19],fill=0)
-        q=[(px+W*.27,py) for px,py in pts[13:]]; d.line(q,fill=0,width=27,joint="curve")
-        e=[(px+W*.12,py) for px,py in pts[27:]]; d.line(e,fill=0,width=17,joint="curve")
-h=np.asarray(h.filter(ImageFilter.GaussianBlur(2)).crop((W,0,2*W,V))).astype(np.float32)/255
-gx=(np.roll(h,-1,1)-np.roll(h,1,1)); gy=(np.roll(h,-1,0)-np.roll(h,1,0)); ns=rng.normal(size=h.shape)*.05
-nn=np.stack([-gx*3+ns,gy*3+ns.T[:1].mean(),np.ones_like(h)],-1); nn/=np.linalg.norm(nn,axis=-1,keepdims=True); Image.fromarray(((nn*.5+.5)*255).astype(np.uint8)).save("tex/tread_n.png")
-ao_=np.clip(.10+.90*h,0,1); Image.fromarray((np.repeat(ao_[...,None],3,-1)*255).astype(np.uint8)).save("tex/tread_ao.png")
-t=(50*(.16+.84*h)+rng.normal(size=h.shape)*1.5)[...,None]*np.array([1,.99,.985]); Image.fromarray(np.clip(t,0,255).astype(np.uint8)).save("tex/tread_c.png")
+# --- the tyre tread tiles are made by tread.py
 # --- cooler mesh tile
 g2=Image.new("L",(256,256),16); d=ImageDraw.Draw(g2)
 for i in range(-8,24): d.line([(i*32,0),(i*32+256,256)],fill=225,width=9); d.line([(i*32,0),(i*32-256,256)],fill=225,width=9)
