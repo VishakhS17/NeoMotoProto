@@ -518,3 +518,4 @@ Open / for the owner
 - Download is 11.69 MB (was 13.80). The realism list in `tools/bike/PARTS.md` is now complete.
 - Still simplified: number plate, filler cap, rear caliper; depth behind the panels is estimated.
 - Colour tiles re-rendered. Checks: 37 of 37, tsc, eslint and build clean.
+- Listed 20 parts seen in the reference photos that our bike lacks: `tools/bike/DIFFERENT-PARTS.md`.
