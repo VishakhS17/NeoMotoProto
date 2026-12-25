@@ -32,9 +32,9 @@ def fixf(o):   # make the front face the viewer (-x)
 bowl=lambda front,deep,ex=2:(lambda s,t:front+deep*(1-abs(s)**ex)*(1-abs(t)**ex))
 def flutes(base,n,amp): return lambda s,t:base(s,t)-amp*abs(math.sin((s+1)/2*n*pi))
 led=[]
-led.append(lathe("bowl",[(.1035,0),(.1025,.022),(.0965,.05),(.085,.075),(.066,.098),(.04,.113),(.018,.119),(0,.12)],BLK,96,'x'))
-led.append(lathe("ring",[(.1035,.002),(.1062,0),(.1068,-.012),(.1068,-.030),(.1056,-.040),(.1030,-.0465),(.0985,-.0495),(.0955,-.0490),(.0938,-.0465),(.0930,-.041)],BLK,128,'x'))
-led.append(lathe("groove",[(.1069,-.0135),(.1078,-.015),(.1078,-.019),(.1069,-.0205)],GLOSS,128,'x'))
+led.append(lathe("bowl",[(.1035,0),(.1025,.022),(.0965,.05),(.085,.075),(.066,.098),(.04,.113),(.018,.119),(0,.12)],LSHELL,96,'x'))
+led.append(lathe("ring",[(.1035,.002),(.1062,0),(.1068,-.012),(.1068,-.030),(.1056,-.040),(.1030,-.0465),(.0985,-.0495),(.0955,-.0490),(.0938,-.0465),(.0930,-.041)],LRIM,128,'x'))
+led.append(lathe("groove",[(.1069,-.0135),(.1078,-.015),(.1078,-.019),(.1069,-.0205)],LRIM,128,'x'))
 led.append(lathe("sidewall",[(.0932,-.042),(.0922,-.034),(.0915,-.012),(.0915,.016)],CHR,128,'x')); led.append(lathe("back",[(.0915,.014),(.05,.018),(0,.02)],BACK,64,'x'))
 # upper reflectors: one wide bowl, smooth in the middle and fluted towards the sides
 DCHR=mat("led_mirror_dark",(120,124,130),1,.06)
@@ -89,5 +89,5 @@ led.append(lathe("lens",[(.0936*i/n,-.0465-.0115*(1-(i/n)**2.4)) for i in range(
 led.append(tube("scr",[(-.017,.012,-.1118),(-.017,-.018,-.1118)],.0019,STEEL,12)); 
 for y in(.0045,-.0045): led.append(tube("tab",[(-.017,y-.0012,-.1105),(-.017,y+.0012,-.1105)],.0052,BLK,16))
 led.append(tube("nut",[(-.017,-.0085,-.1118),(-.017,-.0125,-.1118)],.0036,BLK,6))
-for s in(-1,1): led.append(tube("lug",[(.012,s*.050,-.082),(.012,s*.054,-.098)],.0095,BLK,18)); led.append(tube("mt",[(0,s*.096,0),(0,s*.112,0)],.010,STEEL,16))
+for s in(-1,1): led.append(tube("lug",[(.012,s*.050,-.0820),(.012,s*.0522,-.0905),(.012,s*.0525,-.0915)],[.0062,.0062,.0050],STEEL,24)); led.append(tube("mt",[(0,s*.096,0),(0,s*.112,0)],.010,STEEL,16))
 join("headlight_led",[mv(o,Hc[1],Hc[0],Hc[2]) for o in led],Hc)

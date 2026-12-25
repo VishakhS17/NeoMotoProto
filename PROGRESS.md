@@ -418,3 +418,10 @@ Open / for the owner
   fork caps and cables.
 - Simplified: switch markings and the ignition key are not modelled; both mirrors sit at the same angle.
 - Checks: `scripts/qa-d7.mjs`, tsc, eslint and build.
+
+### Configurator: headlight finish per colour (2026-12-25)
+
+- Read from the owner's colour photos. Chrome bowl: Black Magic, Mr. Clean, Ventura Blue. All black, rim included:
+  120th Anniversary. Every other colour: black bowl with a chrome rim. Applies to the LED and halogen lamps.
+- Set with `lamp` in `components/configurator/colour-options.ts`.
+- Checks: `scripts/qa-d7.mjs`, tsc, eslint and build.

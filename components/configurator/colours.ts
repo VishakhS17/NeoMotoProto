@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { BLACK_GUARD, COLOURS, type Art, type ColourId, type RGB } from "./colour-options";
+import { BLACK_GUARD, COLOURS, STOCK_LAMP, type Art, type ColourId, type RGB } from "./colour-options";
 
 // Draws the paint schemes. Every stripe edge below was measured on the factory side photos after scaling
 // them to the model by the wheel hubs.
@@ -120,6 +120,7 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
   const art = Object.fromEntries(names.map((n, i) => [n, loaded[i]])) as Record<Art, THREE.Texture>;
   const painted = new Set<THREE.Material>();
   const guards = new Set<THREE.MeshStandardMaterial>();
+  const lamps = new Set<THREE.MeshPhysicalMaterial>();
   bike.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     const m = o.material as THREE.MeshStandardMaterial;
@@ -128,6 +129,7 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
       addPaintSchemes(m, uniform);
     }
     if (m.name === "guard_black" || m.name === "guard_rear") guards.add(m);
+    if (m.name === "lampshell" || m.name === "lamprim") lamps.add(m as THREE.MeshPhysicalMaterial);
   });
   for (const name of ["body", "seat_stock"])
     bike.getObjectByName(name)?.traverse((o) => {
@@ -176,7 +178,7 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
 
   const setColour = (id: ColourId) => {
     const index = COLOURS.findIndex((k) => k.id === id);
-    const { mark, guard } = COLOURS[index];
+    const { mark, guard, lamp = STOCK_LAMP } = COLOURS[index];
     uniform.value = index;
     const stock = id === "rocker-red";
     const anniversary = id === "120th-anniversary";
@@ -199,6 +201,13 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
         material.color = mark.tint ? linear(mark.tint) : new THREE.Color(1, 1, 1);
         material.metalness = mark.metal ?? 0;
       }
+    }
+    for (const m of lamps) {
+      const finish = m.name === "lamprim" ? lamp.rim : lamp.bowl;
+      m.color.copy(linear(finish.rgb));
+      m.metalness = finish.metal;
+      m.roughness = finish.rough;
+      m.clearcoat = finish.metal ? 0 : 1; // chrome is bare, black is lacquered
     }
     for (const m of guards) {
       const home = guardHome.get(m)!;
