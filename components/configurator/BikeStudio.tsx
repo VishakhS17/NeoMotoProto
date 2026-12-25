@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { COLOURS, DEFAULT_COLOUR, type ColourId } from "./colour-options";
-import type { BikeScene, HeadlightId, PartId, SeatId, ViewId } from "./scene";
+import type { BikeScene, HeadlightId, PartId, SeatId, ViewId, WheelId } from "./scene";
 
 const HEADLIGHTS: { id: HeadlightId; label: string; note: string }[] = [
   { id: "led", label: "LED", note: "7-inch LED, black rim" },
@@ -13,6 +13,13 @@ const SEATS: { id: SeatId; label: string }[] = [
   { id: "single", label: "Single seat" },
   { id: "bench", label: "Bench seat" },
 ];
+
+// Both are the same size, so tyres and brakes stay as they are.
+const WHEELS: { id: WheelId; label: string; note: string }[] = [
+  { id: "spoked", label: 'Stock 18" spokes', note: "18-inch spoked, stock" },
+  { id: "alloy", label: 'OEM 18" alloys', note: "18-inch seven-spoke alloy, OEM" },
+];
+const factoryWheels = (id: ColourId): WheelId => (COLOURS.find((c) => c.id === id)?.alloy ? "alloy" : "spoked");
 
 const PARTS: { id: PartId; label: string; note: string }[] = [
   { id: "headlight", label: "Headlight", note: "" },
@@ -47,6 +54,8 @@ export function BikeStudio() {
   const [headlight, setHeadlight] = useState<HeadlightId>("led");
   const [seat, setSeat] = useState<SeatId>("single");
   const [colour, setColour] = useState<ColourId>(DEFAULT_COLOUR);
+  // Empty until the visitor picks: until then each colour shows its factory wheels.
+  const [wheelPick, setWheelPick] = useState<WheelId | null>(null);
   const [apart, setApart] = useState(false);
   const [turning, setTurning] = useState(false);
   const [visible, setVisible] = useState<Record<PartId, boolean>>({
@@ -80,9 +89,10 @@ export function BikeStudio() {
 
   const colourName = COLOURS.find((c) => c.id === colour)?.name;
   const ready = status === "ready";
+  const wheels = wheelPick ?? factoryWheels(colour);
   const noteOf = (id: PartId, note: string) => {
     if (id === "headlight") return HEADLIGHTS.find((h) => h.id === headlight)?.note;
-    if (id === "wheels") return COLOURS.find((c) => c.id === colour)?.alloy ? "18-inch alloy, stock" : "18-inch spoked, stock";
+    if (id === "wheels") return WHEELS.find((w) => w.id === wheels)?.note;
     return note;
   };
 
@@ -91,7 +101,7 @@ export function BikeStudio() {
       <p className="eyebrow">Configurator</p>
       <h1 className="mt-2 text-2xl sm:text-3xl">Continental GT 650</h1>
       <p className="mt-2 max-w-2xl text-ink-2">
-        Drag to turn the bike. The headlight, exhaust and wheels are separate parts. Pick a colour, a seat and a headlight.
+        Drag to turn the bike. The headlight, exhaust and wheels are separate parts. Pick a colour, a seat, a headlight and wheels.
       </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -137,6 +147,7 @@ export function BikeStudio() {
                   onClick={() => {
                     setColour(c.id);
                     bike.current?.setColour(c.id);
+                    bike.current?.setWheels(wheelPick ?? factoryWheels(c.id));
                   }}
                 >
                   <span aria-hidden className="size-6 shrink-0 border border-line-strong" style={{ background: c.swatch }} />
@@ -189,6 +200,31 @@ export function BikeStudio() {
                   }}
                 >
                   {h.label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-base">Wheels</h2>
+            <div className="mt-3 flex gap-2">
+              {WHEELS.map((w) => (
+                <button
+                  key={w.id}
+                  type="button"
+                  disabled={!ready}
+                  aria-pressed={wheels === w.id}
+                  className={`${chip} flex-1 ${wheels === w.id ? on : off}`}
+                  onClick={() => {
+                    setWheelPick(w.id);
+                    bike.current?.setWheels(w.id);
+                    setVisible((v) => ({ ...v, wheels: true }));
+                    bike.current?.setVisible("wheels", true);
+                    setView("right");
+                    bike.current?.goTo("right");
+                  }}
+                >
+                  {w.label}
                 </button>
               ))}
             </div>

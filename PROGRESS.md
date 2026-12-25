@@ -488,3 +488,10 @@ Open / for the owner
 - The painted seat hump was cleaned of small scan pits and thinned, which paid for the new wheels: 13.80 MB (was 13.87).
 - Hub detail behind the front fork and rear disc is estimated, since the photos hide it.
 - Checks: 28 of 28 configurator checks, tsc, eslint and build clean.
+
+### Configurator: wheels option (2026-12-26)
+
+- New Wheels picker: Stock 18" spokes or OEM 18" alloys, on any colour. Both are the same size.
+- Each colour starts on its factory wheels (alloys on Apex Grey and Slipstream Blue). Once the visitor picks a pair, it stays
+  when the colour changes.
+- Three new checks cover this: 31 of 31 pass, with tsc, eslint and build clean. The 3D file is unchanged.

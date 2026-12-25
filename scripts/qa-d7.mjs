@@ -105,6 +105,21 @@ async function options() {
   const swapped = await differ(single, bench);
   const back = await differ(single, await canvas.screenshot());
   check("bench seat switches on and off", swapped > 1 && back < 0.15, `changed ${swapped.toFixed(2)}% then back to ${back.toFixed(3)}%`);
+  // Wheels follow the colour until the visitor picks a pair. After that the pick stays.
+  const wheels = async () => (await page.locator("section", { has: page.getByRole("heading", { name: "Wheels", exact: true }) }).locator('[aria-pressed="true"]').allTextContents()).join();
+  const spokes = 'Stock 18" spokes', alloys = 'OEM 18" alloys', chosen = [];
+  for (const colour of ["Rocker Red", "Apex Grey", "Slipstream Blue", "120th Anniversary"]) { await press(colour); chosen.push(await wheels()); }
+  check("each colour starts on its factory wheels", chosen.join() === [spokes, alloys, alloys, spokes].join(), chosen.join());
+  await press("Rocker Red"); await press(spokes); await page.waitForTimeout(2500);
+  const spoked = await canvas.screenshot({ path: `${out}/wheels-spokes-1440.png` });
+  await press(alloys); await page.waitForTimeout(1200);
+  const cast = await canvas.screenshot({ path: `${out}/wheels-alloys-1440.png` });
+  await press(spokes); await page.waitForTimeout(1200);
+  const toAlloy = await differ(spoked, cast), toSpokes = await differ(spoked, await canvas.screenshot());
+  check("wheels switch between spokes and alloys", toAlloy > 0.5 && toSpokes < 0.15, `changed ${toAlloy.toFixed(2)}% then back to ${toSpokes.toFixed(3)}%`);
+  await press("Apex Grey"); const kept = await wheels();
+  await press(alloys); await press("Black Magic");
+  check("a picked wheel stays when the colour changes", kept === spokes && (await wheels()) === alloys, `${kept}, ${await wheels()}`);
   check("options: no console errors or warnings", errors.length === 0, errors.slice(0, 3).join(" | "));
   await page.close();
 }

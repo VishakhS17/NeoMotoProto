@@ -20,7 +20,7 @@ interface Colour {
   lamp?: Lamp;
   /** Satin black engine and exhaust. "all" also blackens the shocks, calipers, heel plates and intake covers. */
   black?: "engine" | "all";
-  /** Seven-spoke cast wheels, same 18-inch size, in place of the spoked ones. */
+  /** Leaves the factory on the seven-spoke alloys. The rest come with spokes. */
   alloy?: true;
 }
 

@@ -11,6 +11,7 @@ const SHADOW_URL = "/models/gt650-shadow.webp"; // contact shadow baked in Blend
 export type PartId = "headlight" | "silencers" | "headers" | "wheels";
 export type HeadlightId = "led" | "halogen";
 export type SeatId = "single" | "bench";
+export type WheelId = "spoked" | "alloy";
 export type ViewId = "hero" | "left" | "right" | "front" | "rear" | "cockpit" | "headlight" | "wheel" | "exhaust";
 
 type V3 = [number, number, number];
@@ -30,7 +31,7 @@ const PARTS: Record<PartId, { node: string; pivot?: V3; out: V3 }[]> = {
     { node: "header_right", out: [-0.02, -0.02, -0.3] },
   ],
   wheels: [
-    // Tyre and disc, then the two centres. The colour decides which centre shows.
+    // Tyre and disc, then the two centres. setWheels decides which centre shows.
     ...["wheel_front", "wheel_front_spoked", "wheel_front_alloy"].map((node) => ({ node, pivot: [-0.6833, -0.2384, 0] as V3, out: [-0.42, 0, 0] as V3 })),
     ...["wheel_rear", "wheel_rear_spoked", "wheel_rear_alloy"].map((node) => ({ node, pivot: [0.6745, -0.235, 0] as V3, out: [0.46, 0, 0] as V3 })),
   ],
@@ -204,6 +205,7 @@ export interface BikeScene {
   setVisible(part: PartId, visible: boolean): void;
   setHeadlight(id: HeadlightId): void;
   setSeat(id: SeatId): void;
+  setWheels(id: WheelId): void;
   setColour(id: ColourId): void;
   setApart(amount: number): void;
   setAutoTurn(on: boolean): void;
@@ -311,6 +313,15 @@ export async function createBikeScene(
   };
   setHeadlight("led");
 
+  const setWheels = (id: WheelId) => {
+    for (const end of ["front", "rear"])
+      for (const kind of ["spoked", "alloy"] as const) {
+        const centre = bike.getObjectByName(`wheel_${end}_${kind}`);
+        if (centre) centre.visible = kind === id;
+      }
+  };
+  setWheels("spoked");
+
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 30);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -384,6 +395,7 @@ export async function createBikeScene(
     setVisible: (part, visible) => groups[part].forEach(({ group }) => (group.visible = visible)),
     setHeadlight,
     setSeat,
+    setWheels,
     setColour: colours.setColour,
     setApart: (amount) => {
       apartGoal = amount;
