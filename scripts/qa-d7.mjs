@@ -12,7 +12,7 @@ const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gp
 const plain = (loc) => { const take = loc.screenshot.bind(loc); loc.screenshot = (o = {}) => take({ ...o, style: "header{visibility:hidden}" }); return loc; };
 
 // The options sit in cards and one is open at a time, so open the right card before pressing something in it.
-const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Bench seat"], Headlight: ["LED", "Halogen"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
+const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys', 'Silver 18" alloys'], Seat: ["Single seat", "Bench seat"], Headlight: ["LED", "Halogen"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
 const heading = (page, card) => page.locator("aside h2 button").filter({ hasText: new RegExp(`^${card}`) });
 const openCard = async (page, card) => { const h = heading(page, card); if ((await h.getAttribute("aria-expanded")) !== "true") await h.click(); };
 const pressIn = async (page, name) => { await openCard(page, Object.keys(CARDS).find((c) => CARDS[c]?.includes(name)) ?? "Exterior colours"); await page.locator("aside").getByRole("button", { name, exact: true }).click(); };
@@ -138,6 +138,14 @@ async function options() {
   await press(spokes); await page.waitForTimeout(1200);
   const toAlloy = await differ(spoked, cast), toSpokes = await differ(spoked, await canvas.screenshot());
   check("wheels switch between spokes and alloys", toAlloy > 0.5 && toSpokes < 0.15, `changed ${toAlloy.toFixed(2)}% then back to ${toSpokes.toFixed(3)}%`);
+  for (const [black, silver] of [[spokes, 'Silver 18" spokes'], [alloys, 'Silver 18" alloys']]) {
+    await press(black); await page.waitForTimeout(400); const a = await canvas.screenshot();
+    await press(silver); await page.waitForTimeout(400); const b = await canvas.screenshot({ path: `${out}/wheels-${silver.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-1440.png` });
+    await press(black); await page.waitForTimeout(400);
+    const there = await differ(a, b), back2 = await differ(a, await canvas.screenshot());
+    check(`${silver} switch on and off`, there > 0.5 && back2 < 0.15, `changed ${there.toFixed(2)}% then back to ${back2.toFixed(3)}%`);
+  }
+  await press(spokes);
   await press("Apex Grey"); const kept = await wheels();
   await press(alloys); await press("Black Magic");
   check("a picked wheel stays when the colour changes", kept === spokes && (await wheels()) === alloys, `${kept}, ${await wheels()}`);

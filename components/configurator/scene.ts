@@ -11,7 +11,7 @@ const SHADOW_URL = "/models/gt650-shadow.webp"; // contact shadow baked in Blend
 export type PartId = "headlight" | "silencers" | "headers" | "wheels";
 export type HeadlightId = "led" | "halogen";
 export type SeatId = "single" | "bench";
-export type WheelId = "spoked" | "alloy";
+export type WheelId = "spoked" | "spoked-silver" | "alloy" | "alloy-silver";
 export type ViewId = "hero" | "left" | "right" | "front" | "rear" | "cockpit" | "headlight" | "wheel" | "exhaust";
 
 type V3 = [number, number, number];
@@ -313,11 +313,44 @@ export async function createBikeScene(
   };
   setHeadlight("led");
 
+  // Silver is only a finish: the same wheels, recoloured. The baked shading stays in the vertex colours.
+  const SILVER = {
+    spoked: { value: 0.8, metal: 1, rough: 0.14 }, // polished rim and hub
+    alloy: { value: 0.56, metal: 0.75, rough: 0.34 }, // satin silver paint
+  };
+  const finishes: { m: THREE.MeshStandardMaterial; kind: "spoked" | "alloy"; black: { color: THREE.Color; metal: number; rough: number } }[] = [];
+  for (const kind of ["spoked", "alloy"] as const) {
+    const own = new Map<string, THREE.MeshStandardMaterial>();
+    for (const end of ["front", "rear"])
+      bike.getObjectByName(`wheel_${end}_${kind}`)?.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        const shared = o.material as THREE.MeshStandardMaterial;
+        // The alloy's hub_black is the dark inside of its openings, so it stays black.
+        if (!shared.name.startsWith("rim_") && !(kind === "spoked" && shared.name === "hub_black")) return;
+        let m = own.get(shared.name);
+        if (!m) {
+          m = shared.clone();
+          m.envMap = gloss.texture;
+          own.set(shared.name, m);
+          finishes.push({ m, kind, black: { color: m.color.clone(), metal: m.metalness, rough: m.roughness } });
+        }
+        o.material = m;
+      });
+  }
+
   const setWheels = (id: WheelId) => {
+    const silver = id.endsWith("-silver");
+    for (const { m, kind, black } of finishes) {
+      const finish = SILVER[kind];
+      if (silver) m.color.setScalar(finish.value);
+      else m.color.copy(black.color);
+      m.metalness = silver ? finish.metal : black.metal;
+      m.roughness = silver ? finish.rough : black.rough;
+    }
     for (const end of ["front", "rear"])
       for (const kind of ["spoked", "alloy"] as const) {
         const centre = bike.getObjectByName(`wheel_${end}_${kind}`);
-        if (centre) centre.visible = kind === id;
+        if (centre) centre.visible = id.startsWith(kind);
       }
   };
   setWheels("spoked");

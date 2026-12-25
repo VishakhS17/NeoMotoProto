@@ -503,3 +503,10 @@ Open / for the owner
 - Tile pictures are renders of our own 3D bike in `public/configurator/` (18 files, 134 KB). Re-render them if the model changes.
 - Code: `components/configurator/OptionCard.tsx`. Arrangement follows the owner's reference screenshots, in Neomoto styling.
 - The scripted checks in `scripts/qa-d7.mjs` open the right card first, and also test the cards at 360, 768 and 1440 px.
+
+### Configurator: silver wheels (2026-12-26)
+
+- The Wheels card now has four choices: stock black spokes, silver spokes (polished rim and hub), OEM black alloys and silver
+  alloys (satin). Each works on every colour. Factory wheels are unchanged.
+- Silver is a finish set in `setWheels` (`scene.ts`), so the 3D file is unchanged. Two new tile pictures.
+- Two new checks: 38 of 38 pass, with tsc, eslint and build clean.
