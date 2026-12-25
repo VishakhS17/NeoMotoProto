@@ -355,6 +355,11 @@ Open / for the owner
 - Preview page `/demo/configurator` (not linked from the site), three.js, `scripts/qa-d7.mjs`.
 - First swap: LED headlight (black rim, winged-R crossbar, `tools/bike/led.py`), modelled from the
   owner's reference photo; halogen kept as the second option. LED is the default.
-- Known: twin front discs and calipers, as Meshy made them; tyre lettering is not real text.
+- Realism pass against seven reference images from the owner: white stripes and traced tank
+  lettering, single left front disc with ABS ring, new tyres with tread, black-spring shocks with
+  gold canisters, separate cooling fins, oil cooler, fuel cap, GT badge, colours and finishes per
+  part, baked shading and floor shadow, new studio lighting. 533k triangles, 8.7 MB.
+- Known: switchgear, cables, calipers and foot controls are still Meshy's and look soft very close
+  up. The oil cooler has no hoses. Tyres carry a size marking only, no maker's name.
 - The SOW excludes a fitment engine. This is a visual configurator for one bike with no
   compatibility lookup; confirm with the client that it is an addition.

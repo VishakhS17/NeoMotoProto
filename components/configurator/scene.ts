@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 export const MODEL_URL = "/models/gt650-parts.glb";
+const SHADOW_URL = "/models/gt650-shadow.webp"; // contact shadow baked in Blender
 
 export type PartId = "headlight" | "silencers" | "headers" | "wheels";
 export type HeadlightId = "led" | "halogen";
@@ -63,44 +64,25 @@ function studioEnvironment(renderer: THREE.WebGLRenderer) {
     side: THREE.BackSide,
     vertexShader: "varying vec3 p; void main(){ p=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
     fragmentShader:
-      "varying vec3 p; void main(){ float h=p.y; float v=mix(.05,.24,smoothstep(-.22,.04,h)); v=mix(v,.5,smoothstep(.05,.9,h)); v=mix(v,.30,smoothstep(-.35,-.9,h)); gl_FragColor=vec4(vec3(v)*vec3(1.,.985,.965),1.); }",
+      "varying vec3 p; void main(){ float h=p.y; float v=mix(.42,.10,smoothstep(-.75,-.12,h)); v=mix(v,.07,smoothstep(-.12,-.03,h)); v=mix(v,.5,smoothstep(-.02,.22,h)); v=mix(v,.6,smoothstep(.22,.55,h)); v=mix(v,.95,smoothstep(.55,1.,h)); gl_FragColor=vec4(vec3(v)*vec3(1.,.99,.975),1.); }",
   });
   room.add(new THREE.Mesh(shellGeo, shellMat));
   trash.push(shellGeo, shellMat);
-  box(7, 2.6, 0.1, [0, 8, 0.5], 7);
-  box(6, 1.4, 0.1, [-2, 3.6, 8], 6.5);
-  box(6, 1.4, 0.1, [2, 3.6, -8], 6.5);
-  box(1.2, 5, 0.1, [-8.5, 2, 3], 8);
-  box(1.2, 5, 0.1, [8.5, 2, -3], 6);
-  box(1.0, 4, 0.1, [7.5, 1.5, 5], 4);
+  box(9, 3.2, 0.1, [0, 8.5, 0], 6); // overhead bank
+  box(9, 1.6, 0.1, [-1, 4.2, 8], 5); // side strips, one per flank
+  box(9, 1.6, 0.1, [1, 4.2, -8], 5);
+  box(6.5, 2.2, 0.1, [-1.5, 1.0, 9], 1.7); // low fill, so discs and engine covers do not go black
+  box(6.5, 2.2, 0.1, [-1.5, 1.0, -9], 1.7);
+  box(1.6, 5.5, 0.1, [-8.5, 2.4, 3.2], 5); // front and rear verticals
+  box(1.6, 5.5, 0.1, [-8.5, 2.4, -3.6], 3.5);
+  box(1.6, 5.5, 0.1, [8.5, 2.4, 2.8], 4.5);
+  box(1.6, 5.5, 0.1, [8.5, 2.4, -2.8], 4);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const target = pmrem.fromScene(room, 0.015);
   pmrem.dispose();
   trash.forEach((t) => t.dispose());
   return target;
-}
-
-function shadowTexture() {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 256;
-  const g = c.getContext("2d");
-  if (g) {
-    g.filter = "blur(16px)";
-    g.fillStyle = "rgba(26,24,20,.42)";
-    g.beginPath();
-    g.ellipse(256, 128, 188, 34, 0, 0, Math.PI * 2);
-    g.fill();
-    g.filter = "blur(6px)";
-    g.fillStyle = "rgba(26,24,20,.75)";
-    for (const x of [104, 408]) {
-      g.beginPath();
-      g.ellipse(x, 128, 34, 13, 0, 0, Math.PI * 2);
-      g.fill();
-    }
-  }
-  return new THREE.CanvasTexture(c);
 }
 
 export interface BikeScene {
@@ -118,15 +100,19 @@ export async function createBikeScene(
   signal: AbortSignal,
 ): Promise<BikeScene | null> {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(MODEL_URL, (e) => {
-    if (e.total) onProgress(Math.min(1, e.loaded / e.total));
-  });
+  const [gltf, shadowMap] = await Promise.all([
+    loader.loadAsync(MODEL_URL, (e) => {
+      if (e.total) onProgress(Math.min(1, e.loaded / e.total));
+    }),
+    new THREE.TextureLoader().loadAsync(SHADOW_URL),
+  ]);
   if (signal.aborted) return null;
+  shadowMap.colorSpace = THREE.SRGBColorSpace;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.05;
   renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:pan-y";
   host.appendChild(renderer.domElement);
 
@@ -144,11 +130,16 @@ export async function createBikeScene(
     if (!(o instanceof THREE.Mesh)) return;
     const m = o.material as THREE.MeshStandardMaterial;
     if (m.map) m.map.anisotropy = Math.min(8, maxAniso);
-    if (m.name === "tyre") m.color.setScalar(0.5);
+    if (m.normalMap) m.normalMap.anisotropy = Math.min(8, maxAniso);
     if (m.name === "lamp_glass" || m.name === "led_lens") m.depthWrite = false;
+    if (m.name.startsWith("decal")) {
+      m.depthWrite = false;
+      m.polygonOffset = true;
+      m.polygonOffsetFactor = -2;
+      o.renderOrder = 1;
+    }
   });
 
-  const shadowMap = shadowTexture();
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(2.45, 1.2),
     new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false }),

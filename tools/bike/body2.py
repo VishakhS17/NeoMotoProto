@@ -39,8 +39,19 @@ def sub(name,l,target):
         for _ in range(500):
             ac=np.stack([np.bincount(ed[:,0],p[ed[:,1],k],len(ids))+np.bincount(ed[:,1],p[ed[:,0],k],len(ids)) for k in range(3)],1); p[sl]=.4*p[sl]+.6*(ac/ct)[sl]
         co[ids]=p; m.vertices.foreach_set("co",co.ravel()); m.update(); print("INFO smoothed",sel.sum())
+    if name in("paint","body"):   # relax Meshy's lumps: strongly on paint, lightly on the polished engine covers
+        n_=len(m.vertices); co=np.empty(n_*3,np.float32); m.vertices.foreach_get("co",co); co=co.reshape(-1,3).astype(np.float64); ed=np.empty(len(m.edges)*2,np.int32); m.edges.foreach_get("vertices",ed); ed=ed.reshape(-1,2)
+        x_,y_,z_=co.T; mv_=np.ones(n_,bool) if name=="paint" else (((x_>-.2)&(x_<.17)&(z_>-.32)&(z_<-.085)&(np.abs(y_)>.115))|((x_>.17)&(x_<.44)&(z_>-.13)&(z_<.14)&(np.abs(y_)>.08)))
+        bd=np.zeros(n_,bool); bm=bmesh.new(); bm.from_mesh(m)
+        for e_ in bm.edges:
+            if e_.is_boundary: bd[e_.verts[0].index]=bd[e_.verts[1].index]=True
+        bm.free(); mv_&=~bd; ed=ed[mv_[ed].any(1)]; ids,inv=np.unique(ed,return_inverse=True); ed=inv.reshape(-1,2); p=co[ids]; sl=mv_[ids]; ct=np.maximum(np.bincount(ed.ravel(),minlength=len(ids)),1)[:,None]
+        lap=lambda p:np.stack([np.bincount(ed[:,0],p[ed[:,1],k],len(ids))+np.bincount(ed[:,1],p[ed[:,0],k],len(ids)) for k in range(3)],1)/ct-p
+        for _ in range(70 if name=="paint" else 14):
+            p[sl]+=(.55*lap(p))[sl]; p[sl]-=(.50*lap(p))[sl]
+        co[ids]=p; m.vertices.foreach_set("co",co.astype(np.float32).ravel()); m.update(); print("INFO relaxed",name,mv_.sum())
     m.materials.clear(); ob.data.polygons.foreach_set("use_smooth",np.ones(len(m.polygons),bool)); print("INFO",name,len(m.polygons),round(time.time()-t,1),flush=True)
     bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active=ob
     bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//hi_"+name+".glb"),export_format='GLB',use_selection=True,export_materials='NONE',export_animations=False)
 import sys
-nm=sys.argv[-1]; sub(nm,{"body":0,"tyre_front":1,"tyre_rear":2}[nm],0)
+nm=sys.argv[-1]; sub(nm,{"body":0,"tyre_front":1,"tyre_rear":2,"paint":3}[nm],0)

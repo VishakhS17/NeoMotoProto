@@ -14,9 +14,20 @@ Turns `reference/3d/bike-original.glb` (Meshy, 3.9M faces, one fused mesh) into
 | 6 | `build.py` (Blender) | Model hubs, spokes, discs, chain, exhaust, headlight, dials; export `bike-parts.glb` |
 | 7 | `gltf-transform webp`, then `meshopt` | Compress for the web |
 
+The realism pass (from the owner's reference photos) replaced or extended some steps:
+
+- `seg2.py` after step 2: removes wrong parts (right front caliper, shocks, melted fins, tyres) and
+  splits the painted bodywork into its own mesh. `body2.py -- body|paint`, then `simplify.mjs`.
+- `posbake.py`: position and normal of every texel; `tex2.py` recolours each part by its place on the
+  bike (replaces `tex.py`, except its dial faces). `logo2.py`: tank lettering and stripes.
+- `build.py` also runs `wheels2.py` (tyres, rims, discs), `parts2.py` (cooling fins, shocks, oil
+  cooler, decals, baked shading) and `led.py`.
+- `pack.sh <repo>` replaces step 7: packs the shading (`finish.mjs`), compresses, writes the shadow.
+
 For new parts only steps 6 and 7 are needed; their inputs are kept in the work folder.
 `close.py` renders close-ups for checking.
 
 Model space (glTF): 1 unit = 1.03 m (from the 1,398 mm wheelbase), bike faces -x, up is +y.
 Nodes: `headlight_led` (built by `led.py`, run from `build.py`), `body`, `wheel_front`, `wheel_rear`, `headlight`, `header_left/right`, `silencer_left/right`,
+`paint`, `cylinder`, `shock_left/right`, `oil_cooler`, `fuel_cap`, `logo_*`, `badge_*`,
 `chain`, `dial_speedo`, `dial_tacho`.

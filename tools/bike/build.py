@@ -2,8 +2,9 @@ import bpy,math,numpy as np
 from mathutils import Vector,Matrix
 bpy.ops.wm.open_mainfile(filepath="parts.blend"); sc=bpy.context.scene; col=sc.collection
 for n_ in("body","tyre_front","tyre_rear"):
+    if n_!="body": bpy.data.objects.remove(bpy.data.objects[n_]); continue
     m0=bpy.data.objects[n_].data.materials[0]; bpy.data.objects.remove(bpy.data.objects[n_]); bpy.ops.import_scene.gltf(filepath=bpy.path.abspath("//lo_"+n_+".glb")); o_=[o for o in bpy.context.selected_objects if o.type=='MESH'][0]; o_.name=n_; o_.data.materials.clear(); o_.data.materials.append(m0); o_.data.uv_layers[0].name="UVMap"
-bpy.context.view_layer.update()
+bpy.ops.import_scene.gltf(filepath=bpy.path.abspath("//lo_paint.glb")); o_=[o for o in bpy.context.selected_objects if o.type=="MESH"][0]; o_.name="paint"; bpy.context.view_layer.update()
 pi=math.pi
 # ---------- materials
 def mat(name,rgb,metal,rough,**k):
@@ -13,23 +14,17 @@ def mat(name,rgb,metal,rough,**k):
         b.inputs[{'coat':'Coat Weight','coatr':'Coat Roughness','alpha':'Alpha','es':'Emission Strength'}.get(a,a)].default_value=v
     if 'alpha' in k: m.surface_render_method='BLENDED'
     return m
-CHROME=mat("chrome",(236,236,238),1,.09); STEEL=mat("steel_brushed",(205,206,210),1,.3); ALU=mat("alu_cast",(196,197,200),1,.38)
+CHROME=mat("chrome",(236,236,238),1,.07); STEEL=mat("steel_brushed",(205,206,210),1,.3); ALU=mat("alu_cast",(196,197,200),1,.38)
 DISC=mat("disc_steel",(178,180,184),1,.27); BLK=mat("black_satin",(20,20,22),0,.42); GLOSS=mat("black_gloss",(12,12,13),0,.2,coat=1.0,coatr=.05)
-CHAIN=mat("chain",(120,112,98),1,.36); INNER=mat("pipe_inner",(28,26,25),.6,.7); EXH=mat("exhaust_chrome",(228,226,224),1,.15)
+CHAIN=mat("chain",(120,112,98),1,.36); INNER=mat("pipe_inner",(14,13,12),0,.8); EXH=mat("exhaust_steel",(226,219,211),1,.12)
 GLASS=mat("lamp_glass",(150,160,170),0,.04,alpha=.10); REFL=mat("lamp_reflector",(240,240,242),1,.13); BULB=mat("lamp_bulb",(255,244,222),0,.25)
 base=bpy.data.objects['body'].data.materials[0]; nt=base.node_tree
 for n in nt.nodes:
     if n.type=='TEX_IMAGE':
-        k={'Image_0':'color','Image_1':'mr','Image_2':'normal'}[n.image.name]; im=bpy.data.images.load(bpy.path.abspath("//tex/"+k+".png")); im.name="bike_"+k
+        k={'Image_0':'color','Image_1':'mr_noao','Image_2':'normal'}[n.image.name]; im=bpy.data.images.load(bpy.path.abspath("//tex/"+k+".png")); im.name="bike_"+k
         if k!='color': im.colorspace_settings.name='Non-Color'
         n.image=im
 base.name="bike"
-P=base.copy(); P.name="bike_paint"; b=next(n for n in P.node_tree.nodes if n.type=='BSDF_PRINCIPLED'); b.inputs['Coat Weight'].default_value=1; b.inputs['Coat Roughness'].default_value=.04
-T=base.copy(); T.name="tyre"; tb=next(n for n in T.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
-for k,v in(('Roughness',.8),('Metallic',0)):
-    for l in list(tb.inputs[k].links): T.node_tree.links.remove(l)
-    tb.inputs[k].default_value=v
-for t_ in('tyre_front','tyre_rear'): bpy.data.objects[t_].data.materials[0]=T
 # ---------- mesh helpers
 def obj(name,V,F,m,smooth=True,sharp=35):
     me=bpy.data.meshes.new(name); me.from_pydata([tuple(v) for v in V],[],F); me.validate(); me.materials.append(m)
@@ -80,50 +75,19 @@ def join(name,obs,origin=None):
     return o
 def mv(o,y=0,x=0,z=0): o.data.transform(Matrix.Translation((x,y,z))); return o
 def rot(o,a): o.data.transform(Matrix.Rotation(a,4,'Y')); return o
-# ---------- wheels
-def spokes(hr,hy,rr,n=36):
-    out=[]
-    for i in range(n):
-        s=1 if i%2 else -1; a=2*pi*i/n; d=(1 if (i//2)%2 else -1)*1.02
-        ha=a+d; p=Vector((hr*math.cos(ha),s*(hy+(.0022 if (i//2)%2 else -.0022)),hr*math.sin(ha))); q=Vector((rr*math.cos(a),s*.007,rr*math.sin(a)))
-        out.append(tube("s",[p,p.lerp(q,.5),q],.0019,CHROME,8)); e=(q-p).normalized(); out.append(tube("nip",[q-e*.014,q-e*.002],.0031,STEEL,8))
-    return out
-def disc(ro,ri,t,y,rows,nb):
-    H=[circ(ro,160),circ(ri,96)]
-    for r,ph in rows: 
-        for i in range(24): a=2*pi*(i+ph)/24; H.append(circ(.0034,10,r*math.cos(a),r*math.sin(a)))
-    return mv(plate("disc",H,t,DISC,.0004),y)
-def carrier(ro,ri,t,y,arms,m):
-    out=[]; N=arms*24
-    for i in range(N):
-        a=2*pi*i/N; w=.5+.5*math.cos(a*arms); r=ro-(1-w**.55)*.013; out.append((r*math.cos(a),r*math.sin(a)))
-    H=[out,circ(ri,48)]
-    for i in range(arms): a=2*pi*(i+.5)/arms; rm=ro*.70; H.append(circ(min(rm*pi/arms*.62,(ro-ri)*.2),24,rm*math.cos(a),rm*math.sin(a)))
-    b=[mv(plate("car",H,t,m),y)]
-    for i in range(arms):
-        a=2*pi*i/arms; o=lathe("btn",[(0,-.0042),(.0055,-.0042),(.0062,-.003),(.0062,.003),(.0055,.0042),(0,.0042)],STEEL,14); b.append(mv(o,y,(ro-.004)*math.cos(a),(ro-.004)*math.sin(a)))
-    return b
-rim=lambda:lathe("rimband",[(.2125,-.0285),(.2095,-.026),(.2085,-.012),(.2075,0),(.2085,.012),(.2095,.026),(.2125,.0285)],GLOSS,160)
-def hub(fl,hy,w,core):
-    p=[(0,-w),(.0105,-w),(.0105,-w+.006),(.019,-w+.006),(.019,-hy-.012),(fl*.72,-hy-.008),(fl+.006,-hy-.004),(fl+.0072,-hy),(fl+.006,-hy+.004),(core+.004,-hy+.007),(core,-hy+.014)]
-    return lathe("hub",p+[(r,-h) for r,h in p[::-1]],ALU,72)
-F0=(-.6833,0,-.2384); R0=(.6745,0,-.2318)
-f=[hub(.036,.0215,.062,.024),rim(),*spokes(.0365,.0215,.2085)]
-for s in(-1,1): f+=[disc(.150,.099,.0048,s*.0325,[(.108,0),(.119,.33),(.130,.66),(.141,0)],10),*carrier(.1025,.030,.0045,s*.0325,10,GLOSS)]
-r=[hub(.044,.027,.074,.03),rim(),*spokes(.0445,.027,.2085)]
-r+=[disc(.112,.066,.0048,.0655,[(.076,0),(.088,.4),(.100,.8)],6),*carrier(.070,.024,.0045,.0655,6,GLOSS)]
+exec(open("wheels2.py").read())
 YC=-.0675; nT=38; pr=.104; sp=[]
 for i in range(nT):
     a=2*pi*i/nT; w=2*pi/nT
     for q,rr in ((-.5,pr-.0045),(-.22,pr-.003),(-.1,pr+.0065),(.1,pr+.0065),(.22,pr-.003)): sp.append((rr*math.cos(a+q*w),rr*math.sin(a+q*w)))
 H=[sp,circ(.028,48)]
 for i in range(6): a=2*pi*i/6; H.append(circ(.017,24,.068*math.cos(a),.068*math.sin(a)))
-r.append(mv(plate("sprocket",H,.005,STEEL),YC))
-r.append(lathe("cush",[(.028,-.064),(.05,-.062),(.05,-.034),(.03,-.030)],ALU,48))
+r.append(mv(plate("sprocket",H,.005,STEEL),YC)); r+=bolts(6,.045,YC-.002,-1)
+r.append(lathe("cush",[(.028,-.064),(.05,-.062),(.05,-.034),(.03,-.030)],HUBB,48))
 def shift(obs,o): 
     for q in obs: q.data.transform(Matrix.Translation(o))
     return obs
-WF=join("wheel_front",shift(f,F0)+[bpy.data.objects['tyre_front']],F0); WR=join("wheel_rear",shift(r,R0)+[bpy.data.objects['tyre_rear']],R0)
+WF=join("wheel_front",shift(f,F0),F0); WR=join("wheel_rear",shift(r,R0),R0)
 # ---------- chain (open loop between hidden front sprocket and rear)
 cf=Vector((.10,-.215)); cr=Vector((R0[0],R0[2])); rf,rr=.040,pr; dv=cr-cf; L=dv.length; th=math.atan2(dv.y,dv.x); be=math.acos((rf-rr)/L)
 pt=lambda c,r,a:(c.x+r*math.cos(a),c.y+r*math.sin(a)); path=[pt(cf,rf,th+be)]
@@ -189,7 +153,7 @@ join("headlight",[mv(o,Hc[1],Hc[0],Hc[2]) for o in hd],Hc)
 exec(open("led.py").read())
 # ---------- dials
 for s,k in((1,'speedo'),(-1,'tacho')):
-    m=bpy.data.materials.new("dial_"+k); m.use_nodes=True; b=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'); t=m.node_tree.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(bpy.path.abspath(f"//tex/{k}.png")); m.node_tree.links.new(t.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.35; b.inputs['Coat Weight'].default_value=1; b.inputs['Coat Roughness'].default_value=.03
+    m=bpy.data.materials.new("dial_"+k); m.use_nodes=True; b=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'); t=m.node_tree.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(bpy.path.abspath(f"//tex/{k}.png")); m.node_tree.links.new(t.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.55; b.inputs['Coat Weight'].default_value=.25; b.inputs['Coat Roughness'].default_value=.03
     N=Vector((.662,0,.75)).normalized(); rt=Vector((0,1,0)); up=N.cross(rt); c=Vector((-.4983,s*.0443,.4378))+N*.0022; Rr=.0352
     # viewer sits behind the bike (+x) looking to -x, so their right is +y
     if up.z<0: up=-up
@@ -197,10 +161,14 @@ for s,k in((1,'speedo'),(-1,'tacho')):
     if o.data.polygons[0].normal.dot(N)<0: o.data.flip_normals()
     for lp in o.data.loops:
         i=lp.vertex_index; uvl.data[lp.index].uv=(.5,.5) if i==0 else (.5+.5*math.cos(2*pi*(i-1)/64),.5+.5*math.sin(2*pi*(i-1)/64))
-# ---------- clear coat on the paint only
-B=bpy.data.objects['body'].data; B.materials.append(P); im=np.array(bpy.data.images['bike_color'].pixels[:],np.float32).reshape(4096,4096,4)
-uv=np.empty(len(B.loops)*2,np.float32); B.uv_layers[0].data.foreach_get("uv",uv); u=uv.reshape(-1,3,2).mean(1)%1; px=im[(u[:,1]*4095).astype(int),(u[:,0]*4095).astype(int)]
-cz=np.empty(len(B.polygons)*3,np.float32); B.polygons.foreach_get("center",cz); cz=cz.reshape(-1,3); red=(px[:,0]>.4)&(px[:,1]<.25)&(cz[:,2]>.12)&(cz[:,0]<.75); B.polygons.foreach_set("material_index",red.astype(np.int32)); print("INFO paint faces",red.sum())
+PM=texmat("paint","paint.png",.3,0,coat=1); pt=bpy.data.objects["paint"]; pt.data.materials.clear(); pt.data.materials.append(PM)
+while pt.data.uv_layers: pt.data.uv_layers.remove(pt.data.uv_layers[0])
+U=pt.data.uv_layers.new(name="UVMap"); co=np.empty(len(pt.data.vertices)*3,np.float32); pt.data.vertices.foreach_get("co",co); co=co.reshape(-1,3); vi=np.empty(len(pt.data.loops),np.int32); pt.data.loops.foreach_get("vertex_index",vi); q=co[vi]
+v_=np.clip((q[:,1]+.19)/.38,.01,.99); nz_=np.array([v.normal.z for v in pt.data.vertices],np.float32)[vi]; v_=np.where((q[:,0]>.3)|(nz_<-.05)|(np.array([v.normal.x for v in pt.data.vertices],np.float32)[vi]<-.72)|(q[:,2]<.165),.02,v_); U.data.foreach_set("uv",np.stack([q[:,0]*0+.5,v_],1).astype(np.float32).ravel())
+cap_=lathe("cap",[(0,.0185),(.030,.0182),(.0375,.0170),(.0400,.0145),(.0405,.0120),(.0462,.0110),(.0480,.0085),(.0482,.0035),(.0520,.0025),(.0530,.0005),(.0530,-.010)],CHROME,96)
+cap_.data.transform(Matrix.Rotation(pi/2,4,'X')); cap_.data.transform(Matrix.Rotation(math.radians(-1.5),4,'Y')); mv(cap_,0.0003,-.179,.3605); lk=lathe("lk",[(0,.0215),(.0085,.0215),(.0098,.0203),(.0098,.017)],STEEL,32); lk.data.transform(Matrix.Rotation(pi/2,4,'X')); mv(lk,.0003,-.179,.3605)
+join("fuel_cap",[cap_,lk])
+exec(open("parts2.py").read())
 tot=0
 for o in bpy.data.objects:
     if o.type=='MESH': k=sum(len(p.vertices)-2 for p in o.data.polygons); tot+=k; print("INFO",o.name,k)
@@ -208,4 +176,4 @@ print("INFO total tris",tot); bpy.ops.wm.save_as_mainfile(filepath="bike2.blend"
 
 for o in list(bpy.data.objects):
     if o.type!='MESH': bpy.data.objects.remove(o)
-bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//bike-parts.glb"),export_format='GLB',export_image_format='AUTO',export_yup=True,export_apply=True,export_cameras=False,export_lights=False,export_animations=False); print("INFO exported")
+bpy.ops.export_scene.gltf(filepath=bpy.path.abspath("//bike-parts.glb"),export_format='GLB',export_image_format='AUTO',export_yup=True,export_apply=True,export_cameras=False,export_lights=False,export_animations=False,export_vertex_color='ACTIVE',export_all_vertex_colors=False); print("INFO exported")
