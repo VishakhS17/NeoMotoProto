@@ -170,7 +170,7 @@ for i in range(n+1):
 for i in range(n):
     for j in range(2*n): k=2*n+1; F.append((i*k+j,(i+1)*k+j,(i+1)*k+j+1,i*k+j+1))
 hd.append(obj("lens",V,F,GLASS,sharp=180))
-for s in(-1,1): hd.append(tube("mt",[(-.0,s*.096,0),(0,s*.112,0)],.010,STEEL,16))
+for s in(-1,1): hd.append(tube("mt",[(.0305,s*.095,-.0017),(.0305,s*.1127,-.0017)],.0098,BLK,24))      # rubber bush that meets the bracket arm
 join("headlight",[mv(o,Hc[1],Hc[0],Hc[2]) for o in hd],Hc)
 exec(open("led.py").read())
 for n_ in("headlight","headlight_led"): bpy.data.objects[n_].data.transform(Matrix.Scale(.87,4))      # 7-inch lamp: 188 mm over the rim

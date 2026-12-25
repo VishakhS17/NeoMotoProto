@@ -425,3 +425,11 @@ Open / for the owner
   120th Anniversary. Every other colour: black bowl with a chrome rim. Applies to the LED and halogen lamps.
 - Set with `lamp` in `components/configurator/colour-options.ts`.
 - Checks: `scripts/qa-d7.mjs`, tsc, eslint and build.
+
+### Configurator: gap beside the headlight closed (2026-12-25)
+
+- The bracket arms stopped about 2 cm short of the headlight. They now taper inwards and bolt to it through a rubber
+  bush, as in the owner's photos. Applies to the LED and halogen lamps.
+- Added what sits behind the lamp on the real bike: the frame neck with its ID plate, and the wiring.
+- Lamp size and position were checked against three photos: within about 5 mm, so unchanged.
+- Checks: `scripts/qa-d7.mjs`, tsc, eslint and build.
