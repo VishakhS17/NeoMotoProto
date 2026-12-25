@@ -82,7 +82,7 @@ export function OptionTiles<T extends string>({
       <p className="font-semibold">{chosen?.label}</p>
       {chosen?.note && <p className="text-sm text-ink-2">{chosen.note}</p>}
       {extra && <p className="text-sm text-ink-3">{extra}</p>}
-      <div className={cn("mt-3 grid gap-2", options.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
+      <div className="mt-3 grid grid-cols-3 gap-2">
         {options.map((o) => (
           <button
             key={o.id}

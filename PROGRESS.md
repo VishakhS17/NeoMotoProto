@@ -506,7 +506,7 @@ Open / for the owner
 
 ### Configurator: silver wheels (2026-12-26)
 
-- The Wheels card now has four choices: stock black spokes, silver spokes (polished rim and hub), OEM black alloys and silver
-  alloys (satin). Each works on every colour. Factory wheels are unchanged.
-- Silver is a finish set in `setWheels` (`scene.ts`), so the 3D file is unchanged. Two new tile pictures.
-- Two new checks: 38 of 38 pass, with tsc, eslint and build clean.
+- The Wheels card now has three choices: stock black spokes, silver spokes (polished rim, black hub) and OEM black alloys.
+  Each works on every colour. Factory wheels are unchanged. (Silver alloys were tried and dropped at the owner's request.)
+- Silver is a finish set in `setWheels` (`scene.ts`), so the 3D file is unchanged. One new tile picture.
+- One new check: 37 of 37 pass, with tsc, eslint and build clean.
