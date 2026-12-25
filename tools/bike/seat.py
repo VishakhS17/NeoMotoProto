@@ -9,6 +9,7 @@ def split(src,name,f):      # move the faces chosen by f(centre) into a new obje
         bm=bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[bm.faces[i] for i in np.where(~keep)[0]],context='FACES'); bm.to_mesh(o.data); bm.free(); o.data.normals_split_custom_set(nn[np.repeat(keep,3)])
     print("INFO split",name,int(pick.sum())); return b
 split("body","seat_stock",lambda x,y,z:(x>.140)&(x<.625)&(z>.187)&((np.abs(y)<.1035)|(z>.2005)))
+bpy.data.objects.remove(bpy.data.objects["body"])
 split("paint","cowl",lambda x,y,z:x>.40)
 SC_=bpy.data.objects['seat_stock']; SC_.name='seat_scan'
 # ---------- one-piece bench seat, traced from the factory side view
@@ -65,7 +66,7 @@ SB=join("seat_bench",bn)
 exec(open("seat1.py").read())
 # ---------- decal patches for the colour options (textures are swapped in by the page)
 MK=texmat("decal_mark","lettering.png",.3,0,alpha=True,ext='EXTEND',coat=1); P12=texmat("decal_panel","panel-120.png",.35,.3,alpha=True,ext='EXTEND'); CRE=texmat("decal_crest","crest-120.png",.3,.4,alpha=True,ext='EXTEND',coat=1); EMB=texmat("emblem_brass","emblem.png",.30,.9)
-decal("paint","mark",MK,(-.190,.2560),.1700,.1160,.07); decal("body","panel120",P12,(.2850,.0800),.1330,.0944,.05,.0009)
+decal("paint","mark",MK,(-.190,.2560),.1700,.1160,.07); decal("panels","panel120",P12,(.2850,.0800),.1330,.0944,.12,.0006); join("body",[bpy.data.objects["frame"],bpy.data.objects["panels"]])
 me=bpy.data.objects["paint"].data; T_=[bpy.data.objects["paint"]]*2; from mathutils.bvhtree import BVHTree; dg=bpy.context.evaluated_depsgraph_get(); bv=BVHTree.FromObject(T_[0],dg)
 gx=np.linspace(-.0854,.0754,60); gy=np.linspace(-.0498,.0498,38); V=[];ok_=True
 for x in gx:

@@ -31,7 +31,9 @@ br=[(-.546,.4130),(-.514,.3930),(-.476,.3800),(-.446,.3820),(-.452,.3960),(-.474
 for sy in(-.034,.034): gc.append(mv(plate("side",[br],.0050,CASTB,.0012),sy))
 gc.append(tube("fold",[V3(-.503,-.034,.402),V3(-.503,.034,.402)],.0080,CASTB,16)); gc.append(rb((-.478,0,.394),(.006,.066,.040),.002,CASTB,basis((.45,0,1))))
 for dy,r_ in((-.046,.0046),(-.030,.0040),(-.012,.0052),(.010,.0046),(.030,.0040),(.046,.0046)): gc.append(cable([(-.528,dy,.420),(-.516,dy*.9,.392),(-.500,dy*.7,.372),(-.494,dy*.6,.345),(-.488,dy*.5,.315)],r_))
+for s in(1,-1): gc.append(turned([(.0428,-.0050),(.0424,-.0085)],GM+V3(0,s*.0535,0),GN,CASTB,64))
 join("clocks",gc)
+join("dial_glass",[turned([(.0436,.0012),(.0360,.0024),(.0240,.0034),(.0120,.0039),(0,.0040)],GM+V3(0,s*.0535,0),GN,GLASS,64) for s in(1,-1)])
 PM_dials=[face_disc("dial_speedo","speedo.png",GM+V3(0,-.0535,0)-GN*.0046,GN,UPg,.0424),face_disc("dial_tacho","tacho.png",GM+V3(0,.0535,0)-GN*.0046,GN,UPg,.0424)]
 # ---------- top yoke: one sculpted casting
 yk=[]; half=[(.054,0),(.051,.016),(.036,.030),(.022,.046),(.022,.064),(.030,.084),(.028,.106),(.014,.122),(-.006,.126),(-.024,.116),(-.031,.098),(-.034,.076),(-.046,.054),(-.066,.034),(-.077,.016),(-.079,0)]
@@ -39,7 +41,11 @@ out=cr(half+[(u,-v) for u,v in half[-2:0:-1]],8); yk.append(slab_n(out,.0200,.00
 for s in(1,-1):
     yk.append(turned([(.0300,-.0100),(.0305,.0080),(.0300,.0125),(.0285,.0140),(.0235,.0140)],yp(0,0,s*FY),YU,YOK,64)); yk.append(turned([(.0212,.0120),(.0212,.0205),(.0202,.0218),(0,.0218)],yp(0,0,s*FY),YU,STEEL,64)); yk.append(rod(yp(.0210,0,s*FY),yp(.0268,0,s*FY),.0160,STEEL,6)); yk.append(rod(yp(.0262,0,s*FY),yp(.0276,0,s*FY),.0128,STEEL,6))
     yk.append(rod(yp(.000,-.034,s*.083),yp(.000,-.044,s*.083),.0048,BOLT,6))
-yk.append(turned([(.0185,.0120),(.0185,.0150),(.0172,.0170),(.0160,.0178),(.0085,.0178),(.0080,.0168)],yp(0,-.053,0),YU,CAST,48)); yk.append(turned([(.0083,.0170),(.0083,.0152),(0,.0152)],yp(0,-.053,0),YU,BLK,6))
-yk.append(turned([(.0290,.004),(.0290,.0180),(.0275,.0205),(.0265,.0210),(.0265,.0330),(.0255,.0350),(.0240,.0354)],yp(0,.026,0),YU,CASTB,64)); 
+yk.append(turned([(.0190,.0120),(.0190,.0160),(.0176,.0176),(.0052,.0182),(.0048,.0172)],yp(0,-.053,0),YU,CAST,48)); yk.append(turned([(.0050,.0174),(.0050,.0160),(0,.0160)],yp(0,-.053,0),YU,BLK,6))
+yk.append(turned([(.0300,.004),(.0300,.0150),(.0288,.0166),(.0252,.0170),(.0252,.0268),(.0242,.0288),(.0222,.0294),(.0214,.0286)],yp(0,.026,0),YU,CASTB,64)); yk.append(turned([(.0216,.0280),(.0214,.0292),(.0202,.0294)],yp(0,.026,0),YU,STEEL,48))
+kd=(YF*math.cos(.55)+V3(0,1,0)*math.sin(.55)).normalized(); kM=Matrix((kd,YU.cross(kd),YU)).transposed().to_4x4()      # the key: blade in the lock, moulded black head
+bw=plate("key",[[(.0098*math.copysign(abs(math.cos(a))**.8,math.cos(a)),.0275+.0165*math.sin(a)) for a in np.linspace(0,2*pi,32,endpoint=False)],[(.0026*math.cos(a),.0375+.0020*math.sin(a)) for a in np.linspace(0,2*pi,14,endpoint=False)]],.0070,mat("key_black",(20,20,21),0,.42),.0016); bl=plate("blade",[[(-.0036,-.004),(.0036,-.004),(.0036,.014),(-.0036,.014)]],.0020,STEEL,.0003)
+for o_ in(bw,bl): o_.data.transform(Matrix.Translation(yp(.0290,.026,0))@kM); yk.append(fixn(o_))
+
 yk.append(turned([(.0126,.0130),(.0126,.0146),(.0118,.0152)],yp(0,-.010,-.048),YU,STEEL,40))
-join("yoke",yk); face_disc("ignition","ignition.png",yp(.0353,.026,0),YU,YF,.0242); face_disc("yoke_badge","yoke_badge.png",yp(.0150,-.010,-.048),YU,YF,.0120)
+join("yoke",yk); face_disc("ignition","ignition.png",yp(.0291,.026,0),YU,YF,.0204); face_disc("yoke_badge","yoke_badge.png",yp(.0150,-.010,-.048),YU,YF,.0120)

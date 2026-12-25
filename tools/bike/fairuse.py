@@ -26,7 +26,7 @@ def refine(o,L,box):      # split long edges so big flat triangles can follow th
     bm.to_mesh(o.data); bm.free(); o.data.update(); print("INFO refined",o.name,len(o.data.polygons))
 # --- tank: a clean, even skin over the fitted surface, with the rolled seam along its bottom edge
 zl=lambda x:.1925+.033*x                         # height of the seam's widest point, rising to the back
-NP,NT=360,120; ph=np.arange(NP)*2*pi/NP; cu,su=np.cos(ph),np.sin(ph); lo_,hi_=np.full(NP,.6),np.full(NP,1.66)
+NP,NT=360,104; ph=np.arange(NP)*2*pi/NP; cu,su=np.cos(ph),np.sin(ph); lo_,hi_=np.full(NP,.6),np.full(NP,1.66)
 for _ in range(30):                              # where each spoke of the grid meets the seam
     md=(lo_+hi_)/2; q=fsurf("tank",md*cu,md*su); up=q[:,2]>zl(q[:,0])+.0095; lo_=np.where(up,md,lo_); hi_=np.where(up,hi_,md)
 tm=lo_; R_=[];N_=[]
@@ -34,7 +34,7 @@ for r_ in np.linspace(0,1,NT)[1:]:
     q=fsurf("tank",tm*r_*cu,tm*r_*su); _,n,_=fair_eval("tank",q); R_.append(q); N_.append(n)
 B=R_[-1]; h=N_[-1].copy(); h[:,2]=0; h/=np.linalg.norm(h,axis=1)[:,None]
 sm=lambda a,k:np.real(np.fft.ifft(np.fft.fft(a,axis=0)*np.exp(-(np.fft.fftfreq(NP)*NP/k)**2)[:,None],axis=0)); h=sm(h,40); h/=np.linalg.norm(h,axis=1)[:,None]
-LP=[(.0012,-.0035),(.0030,-.0062),(.0040,-.0085),(.0042,-.0105),(.0034,-.0125),(.0012,-.0138),(-.0030,-.0150),(-.0080,-.0170),(-.0110,-.0205),(-.0120,-.0300)]
+LP=[(.0001,-.0010),(.0003,-.0017),(.0010,-.0021),(.0026,-.0023),(.0033,-.0026),(.0037,-.0033),(.0040,-.0060),(.0040,-.0112),(.0036,-.0126),(.0026,-.0135),(.0008,-.0139),(-.0040,-.0144),(-.0090,-.0165),(-.0120,-.0300)]      # a shut groove, a crisp step out, a flat band and a rolled edge
 for a,b in LP: R_.append(B+h*a+np.array([0,0,b]))
 ap=fsurf("tank",np.zeros(1),np.zeros(1))[0]; V=[ap]+[p for r in R_ for p in r]; nr=len(R_); F=[(0,1+j,1+(j+1)%NP) for j in range(NP)]
 F+=[(1+i*NP+j,1+(i+1)*NP+j,1+(i+1)*NP+(j+1)%NP,1+i*NP+(j+1)%NP) for i in range(nr-1) for j in range(NP)]

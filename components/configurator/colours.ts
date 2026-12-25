@@ -74,7 +74,7 @@ const branches = () =>
   COLOURS.map(({ id }, i) => (PAINT[id] ? `if(uPaint==${i}){ ${PAINT[id]} }` : "")).filter(Boolean).join("\nelse ");
 
 /** Teaches the tank and cowl paint to draw any of the colour schemes. Rocker Red keeps the model's own texture. */
-function addPaintSchemes(material: THREE.MeshStandardMaterial, uniform: { value: number }, frame = false) {
+function addPaintSchemes(material: THREE.MeshStandardMaterial, uniform: { value: number }) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uPaint = uniform;
     shader.vertexShader = shader.vertexShader
@@ -86,23 +86,17 @@ function addPaintSchemes(material: THREE.MeshStandardMaterial, uniform: { value:
         "#include <map_fragment>",
         `#include <map_fragment>
         vec3 sampledPaint=diffuseColor.rgb; vec5 P=vec5(diffuseColor.rgb,-1.,-1.);
-        ${
-          frame // the frame scan carries a little red paint along the tank seam: recolour only that
-            ? `vec3 raw=diffuseColor.rgb; float seam=smoothstep(1.5,2.4,raw.r/max(max(raw.g,raw.b),.002))*step(.02,raw.r)*step(.11,vBikePos.y)*step(-.42,vBikePos.x)*step(vBikePos.x,.68);`
-            : ""
-        }
         { vec3 q=vec3(vBikePos.x,-vBikePos.z,vBikePos.y); float cowl=step(.38,q.x); float tank=1.-cowl; ${branches()} }
-        ${frame ? "P=vec5(mix(raw,P.rgb*clamp(raw.r/.4,.2,1.),seam),seam>.5?P.metal:-1.,seam>.5?P.rough:-1.);" : ""}
         diffuseColor.rgb=P.rgb;`,
       )
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif(P.rough>=0.) roughnessFactor=P.rough;")
       .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nif(P.metal>=0.) metalnessFactor=P.metal;")
       // Baked shading would leave smudges on a mirror, so chrome takes only a little of it.
-      .replace("#include <color_fragment>", frame ? "#include <color_fragment>" : "#ifdef USE_COLOR_ALPHA\ndiffuseColor.rgb*=mix(vColor.rgb,vec3(1.),.7*step(.9,P.metal));\n#elif defined(USE_COLOR)\ndiffuseColor.rgb*=mix(vColor.rgb,vec3(1.),.7*step(.9,P.metal));\n#endif")
+      .replace("#include <color_fragment>", "#ifdef USE_COLOR_ALPHA\ndiffuseColor.rgb*=mix(vColor.rgb,vec3(1.),.7*step(.9,P.metal));\n#elif defined(USE_COLOR)\ndiffuseColor.rgb*=mix(vColor.rgb,vec3(1.),.7*step(.9,P.metal));\n#endif")
       // Deep, hard lacquer over every colour; bare chrome has none.
       .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nif(metalnessFactor<.5) material.specularF90=.3; // no single-pixel glare along folds\n#ifdef USE_CLEARCOAT\nmaterial.clearcoatF0=vec3(.075); material.clearcoatF90=.5; material.clearcoat=1.-smoothstep(.85,1.,P.metal); material.clearcoatRoughness=min(.0525+geometryRoughness*1.5,.4); if(P.metal<.5) material.specularColor*=.3;\n#endif");
   };
-  material.customProgramCacheKey = () => (frame ? "gt650-frame" : "gt650-paint");
+  material.customProgramCacheKey = () => "gt650-paint";
   material.needsUpdate = true;
 }
 
@@ -142,11 +136,6 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
     }
     if (m.name === "guard_black" || m.name === "guard_rear") guards.add(m);
     if (m.name === "lampshell" || m.name === "lamprim") lamps.add(m as THREE.MeshPhysicalMaterial);
-  });
-  bike.getObjectByName("body")?.traverse((o) => {
-    if (!(o instanceof THREE.Mesh) || painted.has(o.material)) return;
-    painted.add(o.material);
-    addPaintSchemes(o.material, uniform, true);
   });
   // These parts share materials with the rest of the bike, so each group gets its own copy to recolour.
   const blacked = BLACKED.flatMap((part) => {

@@ -197,7 +197,7 @@ function withOwnMipmaps(map: THREE.Texture) {
 }
 
 /** Bright-plated and lacquered parts, which mirror the gloss room. */
-const GLOSSY = /^(paint|decal|emblem|chrome|polished|exhaust_|mirror|black_gloss|guard_|cast_lever|lampshell|lamprim|case_|alu_cast|cast_silver|fin_alu|frame_|bolt|rim_|caliper_gold|disc_steel2)/;
+const GLOSSY = /^(paint|decal|emblem|chrome|polished|exhaust_|mirror|black_gloss|guard_|cast_lever|lampshell|lamprim|case_|alu_cast|cast_silver|fin_alu|frame_|panel_|bolt|rim_|caliper_gold|disc_steel2)/;
 
 const LAMP_MIRROR = /^(led_reflector|led_mirror|lamp_reflector)/;
 

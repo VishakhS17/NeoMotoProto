@@ -19,7 +19,7 @@ def decal(src,name,m,c,wd,ht,ylim,off=.0005):
         o=obj(name+"_"+sd,co[u]+no[u]*off,[tuple(int(a) for a in f_) for f_ in inv],m,sharp=180); L=o.data.uv_layers.new(name="UVMap")
         for l in o.data.loops: v=o.data.vertices[l.vertex_index].co; a=(v.x-c[0])/wd+.5; L.data[l.index].uv=(a if s<0 else 1-a,(v.z-c[1])/ht+.5)
 LOGO=texmat("decal_logo","logo.png",.3,0,alpha=True,ext='EXTEND',coat=1); BADGE=texmat("decal_badge","badge.png",.35,.2,alpha=True,ext='EXTEND')
-decal("paint","logo",LOGO,(-.198,.2625),.1389,.0782,.08); decal("body","badge",BADGE,(.285,.0880),.0793,.0793,.05,.0009)
+decal("paint","logo",LOGO,(-.198,.2625),.1389,.0782,.08); exec(open("frame.py").read()); decal("panels","badge",BADGE,(.293,.0800),.0700,.0700,.12,.0006)
 # ---------- ambient occlusion: textures for the body, vertex colours for the rest, a contact shadow for the floor
 if not DRAFT:
   exec(open("bake.py").read())

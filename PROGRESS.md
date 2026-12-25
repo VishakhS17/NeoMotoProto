@@ -510,3 +510,11 @@ Open / for the owner
   Each works on every colour. Factory wheels are unchanged. (Silver alloys were tried and dropped at the owner's request.)
 - Silver is a finish set in `setWheels` (`scene.ts`), so the 3D file is unchanged. One new tile picture.
 - One new check: 37 of 37 pass, with tsc, eslint and build clean.
+
+### Configurator: parts 11 to 14 (2026-12-26)
+
+- Clocks: glass, ignition barrel and key. Frame and side panels: modelled from the photos, replacing the last of the 3D scan, with
+  the badge redrawn. Fork: seal cups, axle clamps, wheel cable and clip, mudguard rivets. Tank: crisp bottom lip.
+- Download is 11.69 MB (was 13.80). The realism list in `tools/bike/PARTS.md` is now complete.
+- Still simplified: number plate, filler cap, rear caliper; depth behind the panels is estimated.
+- Colour tiles re-rendered. Checks: 37 of 37, tsc, eslint and build clean.

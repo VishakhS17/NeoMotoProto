@@ -2,7 +2,7 @@
 
 Compared with the owner's photos through the same cameras (2026-12-25). Work from the top. The most visible gaps come first.
 Weight is the share of the model before compression. The list started at 40 MB, 887,000 triangles and a 14.95 MB download.
-After part 1 it is 35 MB, 802,000 triangles and 13.63 MB. After parts 2 to 5 it is still 13.63 MB (797,000 triangles). After parts 6 to 10 it is 13.87 MB (807,000 triangles); with the alloy wheels 13.80 MB (811,000). Measure it again with `cost.mjs`.
+After part 1 it is 35 MB, 802,000 triangles and 13.63 MB. After parts 2 to 5 it is still 13.63 MB (797,000 triangles). After parts 6 to 10 it is 13.87 MB (807,000 triangles); with the alloy wheels 13.80 MB (811,000); after parts 11 to 14 it is 11.69 MB (806,000). Measure it again with `cost.mjs`.
 Budget: the download must not grow past 14 MB, so new detail is paid for by trimming parts that are heavier than they look.
 
 | # | Part | What is off against the photos | Weight |
@@ -17,10 +17,10 @@ Budget: the download must not grow past 14 MB, so new detail is paid for by trim
 | 8 | Exhaust | **Done 2026-12-26.** Thin seam and short flat-faced end cone instead of the chrome band, dark recess, step at the front | 0.8 MB |
 | 9 | Seat and cowl | **Single seat done 2026-12-26.** Modelled pleats, seam loop and stitching replace the scan; bench trimmed. Cowl unchanged | not re-measured |
 | 10 | Tail light, indicators, plate | **Light and indicators done 2026-12-26.** Ringed lens, fuller housing, black arm, domed indicators. Plate unchanged | 0.5 MB |
-| 11 | Clocks and top yoke | Ignition key and switch missing; glass and dial depth weak | 1.2 MB |
-| 12 | Side panels, frame, footrests | Panel edges soft, badge wreath simplified, bolts missing | 3.0 MB |
-| 13 | Fork and mudguard | Lower yoke bolts, brake hose guide, mudguard stays | 1.0 MB |
-| 14 | Tank and filler cap | Shape good; seam and lower lip soft. Heavier than needed | 5.3 MB |
+| 11 | Clocks and top yoke | **Done 2026-12-26.** Clear glass over both dials, lower ignition barrel, key in the lock, flat stem cap | small |
+| 12 | Side panels, frame, footrests | **Done 2026-12-26.** All modelled: V tubes, rails, raised panels, key lock, engine plates, tail sheet, inner mudguard; badge redrawn. The last of the scan is gone | not re-measured |
+| 13 | Fork and mudguard | **Done 2026-12-26.** Seal cups, axle clamps, small axle nuts, wheel cable with its wire clip, mudguard rivets and length | not re-measured |
+| 14 | Tank and filler cap | **Done 2026-12-26.** Shut groove, crisp step and flat band along the bottom; a third fewer triangles. Cap unchanged | not re-measured |
 | - | Headlights | Done | 2.9 MB |
 | - | Handlebars, levers, mirrors | Done; could be trimmed | 4.3 MB |
 

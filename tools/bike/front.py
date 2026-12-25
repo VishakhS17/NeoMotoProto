@@ -42,8 +42,12 @@ fp=lambda z,s,dx=0:Vector((fx(z)+dx,s*FY,z)); fk=[]
 Rf=basis(-fd)     # x axis runs up the fork
 for s in(1,-1):
     fk.append(tube("stan",[fp(.382,s),fp(.05,s)],.0195,CHROME,40)); pass
-    fk.append(tube("leg",[fp(z,s) for z in(.082,.080,.058,.054,.030,.024,-.175,-.200,-.238,-.258,-.262)],[.0225,.0270,.0275,.0262,.0258,.0238,.0232,.0222,.0220,.0205,.0170],CASTB,40))
-    fk.append(tube("lug",[V3(-.6833,s*.072,-.2384),V3(-.6833,s*.074,-.2384),V3(-.6833,s*.116,-.2384),V3(-.6833,s*.118,-.2384)],[.0190,.0210,.0210,.0190],CASTB,32)); fk.append(rod(V3(-.6833,s*.116,-.2384),V3(-.6833,s*.1245,-.2384),.0120,BOLT,6)); fk.append(rod(V3(-.6833,s*.116,-.2384),V3(-.6833,s*.120,-.2384),.0150,STEEL,24))
+    fk.append(tube("leg",[fp(z,s) for z in(.084,.0835,.080,.064,.0625,.060,.0585,.030,.020,.010,-.100,-.195,-.205,-.212)],[.0225,.0258,.0272,.0274,.0264,.0264,.0272,.0270,.0250,.0236,.0230,.0230,.0226,.0205],CASTB,40))
+    fk.append(tube("seal",[fp(z,s) for z in(.0835,.0880,.0890)],[.0238,.0236,.0205],RUB,32))
+    # axle clamp at the foot of the leg, split and pinched by two bolts
+    ax=V3(-.6865,s*.0935,-.2400); fk.append(rb(ax,(.0660,.0400,.0400),.0070,CASTB,Rf,5)); fk.append(rb(ax+fd*.0250+V3(0,s*.0004,0),(.0170,.0404,.0016),.0004,BLK,Rf))
+    for q in(-.008,.008): fk.append(rod(ax+fd*.0250+V3(-.0195,s*q,.0),ax+fd*.0250+V3(-.0235,s*q,.0018),.0040,BOLT,6))
+    fk.append(tube("lug",[V3(-.6833,s*.072,-.2384),V3(-.6833,s*.074,-.2384),V3(-.6833,s*.114,-.2384),V3(-.6833,s*.1165,-.2384)],[.0170,.0188,.0188,.0172],CASTB,32)); fk.append(turned([(.0160,.0),(.0160,.0022),(.0150,.0032),(.0122,.0034)],V3(-.6833,s*.1160,-.2384),(0,s,0),CASTB,32)); fk.append(turned([(.0120,.0),(.0120,.0052),(.0108,.0064),(.0040,.0066),(.0034,.0052),(0,.0052)],V3(-.6833,s*.1160,-.2384),(0,s,0),STEEL,32))
     for z0,z1,m in((.212,.170,CASTB),): fk.append(tube("clamp",[fp(z0,s),fp(z0-.0015,s),fp(z1+.0015,s),fp(z1,s)],[.0290,.0308,.0308,.0290],m,36))
     # headlight bracket and front indicator
     fk.append(tube("ear",[fp(.308,s),fp(.3065,s),fp(.2465,s),fp(.245,s)],[.0225,.0240,.0240,.0225],CAST,36))
@@ -53,7 +57,7 @@ for s in(1,-1):
     fk.append(mv(ar,s*.1130))
     fk.append(rod(V3(-.5505,s*.104,.3015),V3(-.5505,s*.1080,.3015),.0088,STEEL,28)); fk.append(rod(V3(-.5505,s*.107,.3015),V3(-.5505,s*.1125,.3015),.0062,BOLT,6)); fk.append(rod(V3(-.525,s*.103,.288),V3(-.525,s*.160,.288),.0088,BLK,20)); fk.append(tube("coll",[V3(-.523,s*.158,.288),V3(-.523,s*.172,.288)],[.0105,.0135],CHROME,24))
     fk+=pod((-.5200,s*.2010,.288),-1,s)
-    for dx in(-.033,.033): fk.append(rb(fp(.062,s,dx)+V3(0,-s*.006,0),(.044,.022,.015),.004,CAST,Rf))
+    for dx in(-.033,.033): fk.append(rb(fp(.062,s,dx)+V3(0,-s*.006,0),(.044,.022,.015),.004,CAST,Rf)); fk.append(rod(fp(.066,s,dx)+V3(0,s*.0045,0),fp(.066,s,dx)+V3(0,s*.0090,0),.0052,BOLT,6)); fk.append(rod(fp(.050,s,dx*1.02)+V3(0,s*.0045,0),fp(.050,s,dx*1.02)+V3(0,s*.0072,0),.0036,BOLT,6))
     for z in(.200,.184): fk.append(rod(fp(z,s,-.036)+V3(0,-s*.004,0),fp(z,s,-.036)+V3(0,s*.012,0),.0052,BOLT,6))
 # yokes, steering head, stem nut
 for z,m in((.191,CASTB),):
@@ -73,7 +77,7 @@ fk.append(tube("loom",[V3(-.500,0,.303),V3(-.474,0,.303),V3(-.462,0,.303)],[.030
 # mudguard: a rolled steel strip
 V=[];F=[];nA,nB=64,20
 for i in range(nA+1):
-    t=.5-.5*math.cos(pi*i/nA); a=math.radians(24+90*t); w=max(.026,.0635*(1-abs(2*t-1)**12)**.42)
+    t=.5-.5*math.cos(pi*i/nA); a=math.radians(21.5+89*t); w=max(.026,.0635*(1-abs(2*t-1)**12)**.42)
     for k in range(2):
         for j in range(nB+1):
             u=2*j/nB-1; r_=.3385-.0250*(abs(u)*w/.0635)**2.4-(.0022 if k else 0); V.append((-.6833+r_*math.cos(a),u*(w-(.0008 if k else 0)),-.2384+r_*math.sin(a)))
@@ -83,6 +87,11 @@ for i in range(nA):
     for j in(0,nB): F.append((i*W2+j,i*W2+nB+1+j,(i+1)*W2+nB+1+j,(i+1)*W2+j))
 for i in(0,nA): F+=[(i*W2+j,i*W2+j+1,i*W2+nB+2+j,i*W2+nB+1+j) for j in range(nB)]
 fk.append(fixn(obj("guard",V,F,mat("guard_black",(13,13,14),0,.24),sharp=60)))
+for s in(1,-1):      # rivets at the lower end of the mudguard
+    a=math.radians(28); u=.80; r_=.3385-.0250*u**2.4; c=V3(-.6833+r_*math.cos(a),s*u*.0635,-.2384+r_*math.sin(a)); n=V3(math.cos(a),s*1.1,math.sin(a)).normalized(); fk.append(turned([(.0058,-.002),(.0058,.0010),(.0044,.0026),(0,.0032)],c,n,STEEL,20))
+# wheel speed cable down the right leg, held by a bent wire clip
+fk.append(cable([(-.474,.036,.205),(-.468,.044,.170),(-.476,.053,.135),(-.489,.064,.070),(-.498,.071,.000),(-.518,.073,-.055),(-.545,.074,-.125),(-.572,.073,-.180),(-.610,.066,-.214),(-.640,.060,-.226)],.0030))
+fk.append(tube("clip",spl([(-.500,.0760,-.0475),(-.528,.0790,-.0370),(-.549,.0815,-.0290),(-.5575,.0825,-.0300),(-.5560,.0825,-.0370),(-.531,.0790,-.0465),(-.504,.0760,-.0555)],6),.0016,STEEL,10))
 join("fork",fk)
 # ---------- front caliper (left only)
 cw=Vector((-.6833,0,-.2384)); cc_=cw+.1445*Vector((math.cos(math.radians(18.6)),0,math.sin(math.radians(18.6)))); ra=(cc_-cw).normalized(); ta=Vector((-ra.z,0,ra.x)); CP=lambda t,n,y:cc_+ta*(t*.001)+ra*(n*.001)+Vector((0,y,0))
