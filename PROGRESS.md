@@ -586,3 +586,4 @@ Open / for the owner
 
 - The cushion was rebuilt from nine more photos: rounded sections with no edge, slim at the tank, full round tail. The rider panel dips
   down the flanks and sweeps up into the step; the passenger panel is an inset U. Download 12.78 MB.
+- The passenger seam stays wide further back and ends in a fuller U, at the owner's request.

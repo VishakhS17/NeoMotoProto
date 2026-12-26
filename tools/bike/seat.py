@@ -73,8 +73,8 @@ def calm(P,w=9,k=2):      # iron the kinks out of a seam, keep its ends, lay it 
 side_=[on2(float(x),ys(float(x))) for x in np.linspace(.1415,XW,70)]; arc=[on2(xB(u_),u_*ys(xB(u_))) for u_ in np.cos(np.linspace(0,pi,160))]; mir=lambda P:[Vector((p.x,-p.y,p.z)) for p in P]
 ride=calm(even(side_+arc[1:-1]+mir(side_)[::-1],.0025),5)
 # passenger's panel: branches off the rider's curve and makes one smooth U, set well in from the edge
-YJ,YM,XT,XE=.0850,.0935,.575,.7690; J=min((p for p in arc if p.y>0),key=lambda p:abs(p.y-YJ)); pw=[J]+[on2(float(x),YJ+(YM-YJ)*float(_s(J.x-.03,XT,x))) for x in np.linspace(J.x+.004,XT,36)]
-for a in np.linspace(0,pi/2,80)[1:]: pw.append(on2(XT+(XE-XT)*math.sin(a)**(2/2.25),YM*max(0,math.cos(a))**(2/2.25)))
+YJ,YM,XT,XE=.0850,.0960,.612,.7730; J=min((p for p in arc if p.y>0),key=lambda p:abs(p.y-YJ)); pw=[J]+[on2(float(x),YJ+(YM-YJ)*float(_s(J.x-.03,XT,x))) for x in np.linspace(J.x+.004,XT,36)]
+for a in np.linspace(0,pi/2,80)[1:]: pw.append(on2(XT+(XE-XT)*math.sin(a)**(2/2.42),YM*max(0,math.cos(a))**(2/2.42)))
 back=calm(even(pw+mir(pw)[-2::-1],.0025),10,2)
 def row(P,d): return calm(drape(even(P,.0025),d,0),6,1)
 def lifted(P,l): return drape(P,0,l)
