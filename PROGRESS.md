@@ -537,4 +537,5 @@ Open / for the owner
 
 - Rebuilt from new photos: one satin aluminium sheet, wide bend, two button bolts in round dimples, rear mounts. New black version with
   drain holes and engraved emblem. One sump guard fits at a time, with any crash guard.
-- Download is 13.76 MB, so the 14 MB limit is nearly used up. Checks: 48 of 48, tsc, eslint and build clean.
+- Moved about 4 cm closer to the engine after a second look at the photos; it clears the header pipes and engine.
+- Download is 13.75 MB, so the 14 MB limit is nearly used up. Checks: 48 of 48, tsc, eslint and build clean.

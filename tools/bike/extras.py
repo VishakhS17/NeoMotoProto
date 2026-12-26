@@ -56,7 +56,7 @@ for n_ in("header_left","header_right","cover_left","cover_right","cylinder","co
 # sump guard: one sheet with a wide bend, soft corners and two button bolts sunk in round dimples. The page recolours guard_sump, and
 # shows sump_black_detail (drain holes and engraved emblem) only with the black finish.
 SMP=mat("guard_sump",(206,205,201),1,.40); HOLE=mat("sump_hole",(2,2,2),0,.9); SLG=texmat("decal_sump","sump-logo.png",.5,0,alpha=True,ext='EXTEND')
-pf=np.array([[p.x,p.z] for p in bent([V3(-.3380,0,-.2200),V3(-.2660,0,-.3905),V3(-.0150,0,-.3850)],[.072],40)]); l=np.r_[0,np.cumsum(np.hypot(*np.diff(pf,axis=0).T))]; Ls=l[-1]
+pf=np.array([[p.x,p.z] for p in bent([V3(-.2950,0,-.2220),V3(-.2360,0,-.3835),V3(-.0150,0,-.3820)],[.072],40)]); l=np.r_[0,np.cumsum(np.hypot(*np.diff(pf,axis=0).T))]; Ls=l[-1]
 e=np.r_[.024*(1-np.cos(np.linspace(0,pi/2,9)))[:-1],np.linspace(.024,.100,33)[:-1],np.linspace(.100,.270,26)[:-1],np.linspace(.270,Ls-.020,7)[:-1],Ls-.020*(1-np.sin(np.linspace(0,pi/2,7)))]
 fine=np.linspace(0,Ls,800); g_=np.exp(-.5*(np.arange(-60,61)/22)**2); g_/=g_.sum(); sm=lambda y:np.convolve(np.pad(y,60,mode="edge"),g_,"valid")
 P2=lambda s:np.stack([np.interp(s,l,pf[:,c]) for c in(0,1)],-1); D2=lambda s:(P2(np.minimum(s+.002,Ls))-P2(np.maximum(s-.002,0))); hwf=sm(np.interp(fine,[0,.050,.110,.170,.240,Ls],[.080,.093,.110,.122,.124,.114]))
@@ -79,9 +79,11 @@ sg=[fixn(obj("sheet",V,F,SMP,sharp=50))]
 for q in(1,-1):
     c=Vector(onS(SB_,q*YB,-.0016)); nb=inward(np.array(SB_)); nb=V3(nb[0],0,nb[1])      # washer, domed head, socket
     sg.append(tube("w",[c+nb*.0004,c-nb*.0012,c-nb*.0015],[.0122,.0122,.0115],STEEL,36)); sg.append(turned([(.0098,0),(.0098,.0012),(.0091,.0032),(.0071,.0049),(.0049,.0056),(.0042,.0056),(.0042,.0024),(0,.0024)],c-nb*.0014,-nb,STEEL,36)); sg.append(rod(c-nb*.0040,c-nb*.0042,.0040,BLK,6))
-    m0=c+nb*.0020; m1=V3(-.262,q*YB,c.z+.004); m2=V3(-.236,q*YB*1.1,c.z+.016); sg.append(tube("arm",[m0,m0.lerp(m1,.5),m1,m2],.0062,CASTB,18)); sg.append(tube("bush",[c+nb*.0030,c+nb*.0036,c+nb*.0120,c+nb*.0126],[.0120,.0132,.0132,.0120],RUB,28))
+    m0=c+nb*.0020; m1=V3(-.252,q*YB,c.z+.004); m2=V3(-.236,q*YB*1.1,c.z+.016); sg.append(tube("arm",[m0,m0.lerp(m1,.5),m1,m2],.0062,CASTB,18)); sg.append(tube("bush",[c+nb*.0030,c+nb*.0036,c+nb*.0120,c+nb*.0126],[.0120,.0132,.0132,.0120],RUB,28))
     b=Vector(onS(Ls-.052,q*.072,.0016)); sg.append(tube("rw",[b,b+V3(0,0,.0020),b+V3(0,0,.0060),b+V3(0,0,.0064)],[.0150,.0150,.0130,.0110],RUB,28)); sg.append(rod(b+V3(0,0,.0062),b+V3(0,0,.0130),.0078,BOLT,6)); sg.append(rod(b+V3(0,0,.0128),b+V3(0,0,.0190),.0036,STEEL,14)); sg.append(rb(b+V3(.014,q*.004,.0065),(.034,.022,.0024),.0008,CASTB)); sg.append(rb(b+V3(.030,q*.004,.0180),(.0024,.022,.026),.0008,CASTB))
 join("sump_guard",sg)
+for n_ in("header_left","header_right","engine","front_frame","body","wheel_front","swingarm","controls_foot"):
+    b_=BV3.FromObject(bpy.data.objects[n_],dg_); w_=bpy.data.objects[n_].matrix_world; wi=w_.inverted(); print("INFO sump clears",n_,min((round(b_.find_nearest(wi@Vector(p))[3],4),tuple(round(float(c),3) for c in p)) for p in V[k::3]))
 sd=[]
 for r_,(s0,n0,w0) in enumerate(((.0970,4,.0225),(.1110,4,.0225),(.1250,4,.0225))):      # three rows of drain holes under the bolts
     for a in range(n0):
