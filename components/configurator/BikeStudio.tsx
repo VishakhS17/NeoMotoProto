@@ -30,7 +30,8 @@ const PROTECTION: { id: ProtectionId; label: string; note: string }[] = [
   { id: "crash-satin", label: "Crash guard", note: "Bent steel tube on both sides, satin chrome" },
   { id: "crash-black", label: "Crash guard, black", note: "The same guard in black" },
   { id: "crash-chrome", label: "Crash guard, chrome", note: "The same guard, mirror-bright chrome" },
-  { id: "sump-guard", label: "Sump guard", note: "Aluminium plate under the engine" },
+  { id: "sump-guard", label: "Sump guard", note: "Satin aluminium plate under the engine" },
+  { id: "sump-black", label: "Sump guard, black", note: "Black plate with drain holes and emblem" },
 ];
 
 // All are the same size, so tyres and brakes stay as they are.
@@ -263,11 +264,11 @@ export function BikeStudio() {
               options={PROTECTION}
               value={protection}
               folder="protection"
-              extra="One crash guard, the sump guard, or both. Press again to remove."
+              extra="One crash guard, one sump guard, or both. Press again to remove."
               disabled={!ready}
               onPick={(id) => {
-                // Only one crash guard fits at a time, so a new finish replaces the old one.
-                const others = protection.filter((p) => p !== id && !(p.startsWith("crash") && id.startsWith("crash")));
+                // One crash guard and one sump guard fit at a time, so a new finish replaces the old one.
+                const others = protection.filter((p) => p !== id && p.split("-")[0] !== id.split("-")[0]);
                 const next = protection.includes(id) ? others : [...others, id];
                 setProtection(next);
                 bike.current?.setProtection(next);

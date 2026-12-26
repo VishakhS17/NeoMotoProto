@@ -532,3 +532,9 @@ Open / for the owner
 - Replaced the crash guard with the swept-back one from the new reference photos, mounted on the frame bracket and the lower engine
   mount. Three finishes: black, satin chrome (between brushed silver and chrome), chrome. Only one fits at a time; the sump guard can go with any of them.
 - Download is 13.55 MB. Checks: 47 of 47, tsc, eslint and build clean.
+
+### Configurator: sump guard rebuilt (2026-12-26)
+
+- Rebuilt from new photos: one satin aluminium sheet, wide bend, two button bolts in round dimples, rear mounts. New black version with
+  drain holes and engraved emblem. One sump guard fits at a time, with any crash guard.
+- Download is 13.76 MB, so the 14 MB limit is nearly used up. Checks: 48 of 48, tsc, eslint and build clean.

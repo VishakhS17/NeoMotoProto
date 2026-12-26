@@ -13,7 +13,7 @@ export type HeadlightId = "led" | "halogen";
 export type SeatId = "single" | "bench" | "diamond";
 export type MirrorId = "stock" | "bar-end";
 export type WindshieldId = "none" | "flyscreen";
-export type ProtectionId = "crash-black" | "crash-satin" | "crash-chrome" | "sump-guard";
+export type ProtectionId = "crash-black" | "crash-satin" | "crash-chrome" | "sump-guard" | "sump-black";
 export type WheelId = "spoked" | "spoked-silver" | "alloy";
 export type ViewId = "hero" | "left" | "right" | "front" | "rear" | "cockpit" | "headlight" | "wheel" | "exhaust";
 
@@ -47,11 +47,23 @@ const SEAT_NODES: Record<SeatId, string[]> = { single: ["seat_stock", "cowl"], b
 
 const MIRROR_NODES: Record<MirrorId, string> = { stock: "mirrors_stock", "bar-end": "mirrors_bar_end" };
 
+interface Finish {
+  shade: number;
+  metal: number;
+  rough: number;
+  light: number;
+}
+
 /** The same steel crash guard in three finishes. Satin sits between brushed silver and full chrome. */
-const CRASH_FINISHES: Partial<Record<ProtectionId, { shade: number; metal: number; rough: number; light: number }>> = {
+const CRASH_FINISHES: Partial<Record<ProtectionId, Finish>> = {
   "crash-black": { shade: 0.006, metal: 0, rough: 0.28, light: 1 },
   "crash-satin": { shade: 0.7, metal: 1, rough: 0.17, light: 1.08 },
   "crash-chrome": { shade: 0.9, metal: 1, rough: 0.04, light: 1.1 },
+};
+
+const SUMP_FINISHES: Partial<Record<ProtectionId, Finish>> = {
+  "sump-guard": { shade: 0.62, metal: 1, rough: 0.4, light: 1.1 },
+  "sump-black": { shade: 0.03, metal: 0, rough: 0.42, light: 1.3 },
 };
 
 const VIEWS: Record<ViewId, { pos: V3; target: V3 }> = {
@@ -304,19 +316,27 @@ export async function createBikeScene(
     for (const [key, node] of Object.entries(MIRROR_NODES)) showNode(node, key === id);
   };
   const setWindshield = (id: WindshieldId) => showNode("flyscreen", id === "flyscreen");
-  let guard: THREE.MeshStandardMaterial | undefined;
-  bike.getObjectByName("crash_guard")?.traverse((o) => {
-    if (o instanceof THREE.Mesh && o.material.name === "guard_crash") guard = o.material;
-  });
+  const finishPart = (node: string, material: string) => {
+    let found: THREE.MeshStandardMaterial | undefined;
+    bike.getObjectByName(node)?.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.material.name === material) found = o.material;
+    });
+    return (finish: Finish | undefined) => {
+      showNode(node, !!finish);
+      if (!finish || !found) return;
+      found.color.setScalar(finish.shade);
+      found.metalness = finish.metal;
+      found.roughness = finish.rough;
+      found.envMapIntensity = finish.light;
+    };
+  };
+  const setCrashGuard = finishPart("crash_guard", "guard_crash");
+  const setSumpGuard = finishPart("sump_guard", "guard_sump");
   const setProtection = (fitted: ProtectionId[]) => {
-    const finish = fitted.map((id) => CRASH_FINISHES[id]).find(Boolean);
-    showNode("crash_guard", !!finish);
-    showNode("sump_guard", fitted.includes("sump-guard"));
-    if (!finish || !guard) return;
-    guard.color.setScalar(finish.shade);
-    guard.metalness = finish.metal;
-    guard.roughness = finish.rough;
-    guard.envMapIntensity = finish.light;
+    setCrashGuard(fitted.map((id) => CRASH_FINISHES[id]).find(Boolean));
+    setSumpGuard(fitted.map((id) => SUMP_FINISHES[id]).find(Boolean));
+    // Only the black guard has drain holes and the engraved emblem.
+    for (const node of ["sump_black_detail", "sump_black_logo"]) showNode(node, fitted.includes("sump-black"));
   };
   setMirrors("stock");
   setWindshield("none");

@@ -1,5 +1,5 @@
 # ---------- bolt-on options: bar-end mirrors, flyscreen, crash guard, sump guard. Each is its own node, hidden until chosen.
-PWD=mat("guard_tube",(17,17,18),0,.34); SMOKE=mat("screen_smoke",(24,24,27),0,.05,alpha=.50); SUMP=mat("sump_alu",(214,215,218),1,.36); SLOT=mat("slot_dark",(6,6,7),0,.8)
+PWD=mat("guard_tube",(17,17,18),0,.34); SMOKE=mat("screen_smoke",(24,24,27),0,.05,alpha=.50); SLOT=mat("slot_dark",(6,6,7),0,.8)
 # bar-end mirrors: a clamp on the bar end, a flat arm, a ball joint and a slim round mirror
 mb=[]
 for s in(1,-1):
@@ -53,31 +53,50 @@ join("crash_guard",cg)
 from mathutils.bvhtree import BVHTree as BV3; dg_=bpy.context.evaluated_depsgraph_get()
 for n_ in("header_left","header_right","cover_left","cover_right","cylinder","controls_foot"):      # how much air the tube has round it
     b_=BV3.FromObject(bpy.data.objects[n_],dg_); print("INFO guard clears",n_,round(min(b_.find_nearest(V3(p.x,q*abs(p.y),p.z))[3] for p in pth for q in(1,-1))-rG,4))
-# sump guard: a bent aluminium plate, turned up in front of the engine and flat below it
-pr=np.array([list(p) for p in spl([V3(x,0,z) for x,z in((-.3270,-.1960),(-.3230,-.2320),(-.3080,-.2860),(-.2820,-.3390),(-.2470,-.3740),(-.2050,-.3880),(-.1400,-.3890),(-.0400,-.3830))],8)])[:,[0,2]]; l=np.r_[0,np.cumsum(np.hypot(*np.diff(pr,axis=0).T))]; e=np.r_[np.linspace(0,.016,10)[:-1],np.linspace(.016,l[-1]-.016,46),l[-1]-np.linspace(.016,0,10)[1:]]; pr=np.stack([np.interp(e,l,pr[:,c]) for c in(0,1)],1)
-T_=np.gradient(pr,axis=0); T_/=np.linalg.norm(T_,axis=1)[:,None]; NB=np.stack([-T_[:,1],T_[:,0]],1); NB*=np.where(NB[:,:1]*.6+NB[:,1:]>0,1,-1)      # towards the engine
-rr=.016; hw=np.interp(e,[0,.06,.14,.20,l[-1]],[.088,.108,.118,.110,.106]); cor=lambda t:rr-np.sqrt(np.maximum(0,rr*rr-np.maximum(0,rr-t)**2)); hw=hw-cor(e)-cor(l[-1]-e); nY=41; tt=np.linspace(-1,1,nY); V=[]; DM=[(.042,.052),(.042,-.052),(.118,.070),(.118,-.070),(.300,.062),(.300,-.062)]
-def sk_(off):
-    R=[]
-    for i in range(len(e)):
-        y=hw[i]*tt; ba=.020*np.clip((np.abs(y)-.074)/.044,0,1)**1.6+sum(.0052*np.exp(-((e[i]-a)**2+(y-b)**2)/(2*.0088**2)) for a,b in DM); o=ba+off; R+=[(pr[i,0]+NB[i,0]*q,yy,pr[i,1]+NB[i,1]*q) for yy,q in zip(y,o)]
-    return R
-V=sk_(-.0016)+sk_(.0016); k=len(e)*nY; F=[]
-for i in range(len(e)-1):
+# sump guard: one sheet with a wide bend, soft corners and two button bolts sunk in round dimples. The page recolours guard_sump, and
+# shows sump_black_detail (drain holes and engraved emblem) only with the black finish.
+SMP=mat("guard_sump",(206,205,201),1,.40); HOLE=mat("sump_hole",(2,2,2),0,.9); SLG=texmat("decal_sump","sump-logo.png",.5,0,alpha=True,ext='EXTEND')
+pf=np.array([[p.x,p.z] for p in bent([V3(-.3380,0,-.2200),V3(-.2660,0,-.3905),V3(-.0150,0,-.3850)],[.072],40)]); l=np.r_[0,np.cumsum(np.hypot(*np.diff(pf,axis=0).T))]; Ls=l[-1]
+e=np.r_[.024*(1-np.cos(np.linspace(0,pi/2,9)))[:-1],np.linspace(.024,.100,33)[:-1],np.linspace(.100,.270,26)[:-1],np.linspace(.270,Ls-.020,7)[:-1],Ls-.020*(1-np.sin(np.linspace(0,pi/2,7)))]
+fine=np.linspace(0,Ls,800); g_=np.exp(-.5*(np.arange(-60,61)/22)**2); g_/=g_.sum(); sm=lambda y:np.convolve(np.pad(y,60,mode="edge"),g_,"valid")
+P2=lambda s:np.stack([np.interp(s,l,pf[:,c]) for c in(0,1)],-1); D2=lambda s:(P2(np.minimum(s+.002,Ls))-P2(np.maximum(s-.002,0))); hwf=sm(np.interp(fine,[0,.050,.110,.170,.240,Ls],[.080,.093,.110,.122,.124,.114]))
+def cor(t,r): return r-np.sqrt(np.maximum(0,r*r-np.maximum(0,r-t)**2))
+hwid=lambda s:np.interp(s,fine,hwf)-cor(s,.024)-cor(Ls-s,.020); SB_,YB=.064,.0350
+def inward(s): d=D2(s); d=d/np.linalg.norm(d,axis=-1,keepdims=True); n=np.stack([-d[...,1],d[...,0]],-1); return n*np.where(n[...,:1]*.6+n[...,1:]>0,1,-1)
+def lift(s,y):      # how far the sheet sits in from its flat profile
+    hh=np.interp(s,fine,hwf); fr=1-f01(.12,.24,s); o=(.004+.010*fr)*np.clip(np.abs(y)/hh,0,1)**4+.0030*(1-fr)*(1-f01(.046,.058,np.abs(y)))
+    for q in(1,-1): r=np.hypot(s-SB_,y-q*YB); o=o+.0066*(1-f01(.0118,.0225,r))
+    return o
+def onS(s,y,off=0.): s=np.asarray(s,float); y=np.asarray(y,float); p=P2(s)+inward(s)*(lift(s,y)+off)[...,None]; return np.stack([p[...,0],y,p[...,1]],-1)
+ty=np.r_[np.linspace(0,.13,3)[:-1],np.linspace(.13,.62,22)[:-1],1-(1-.62)*(1-np.sin(np.linspace(0,pi/2,9)))]; ty=np.r_[-ty[:0:-1],ty]; nY=len(ty); S2,Y2=np.meshgrid(e,ty,indexing="ij"); Y2=hwid(e)[:,None]*ty[None]; m_=len(e); k=m_*nY
+V=np.r_[onS(S2,Y2,-.0016).reshape(-1,3),onS(S2,Y2,.0016).reshape(-1,3)]; F=[]
+for i in range(m_-1):
     for j in range(nY-1): q=(i*nY+j,(i+1)*nY+j,(i+1)*nY+j+1,i*nY+j+1); F+=[q,tuple(a+k for a in q[::-1])]
     for j in(0,nY-1): F.append((i*nY+j,(i+1)*nY+j,k+(i+1)*nY+j,k+i*nY+j))
 for j in range(nY-1):
-    for i in(0,len(e)-1): F.append((i*nY+j,i*nY+j+1,k+i*nY+j+1,k+i*nY+j))
-sg=[fixn(obj("sheet",V,F,SUMP,sharp=50))]
-for a,b in DM:
-    i=int(np.argmin(abs(e-a))); nb=V3(NB[i,0],0,NB[i,1]); c=V3(pr[i,0],b,pr[i,1])+nb*.0018; sg.append(tube("sb",[c+nb*.001,c-nb*.0022,c-nb*.0034],[.0068,.0068,.0056],STEEL,28)); sg.append(rod(c-nb*.0033,c-nb*.0036,.0032,BLK,6))
-    if a<.2: t=V3(-.235,b*.8,c.z+.012); sg.append(rod(c+nb*.001,t,.0052,PWD,14))
+    for i in(0,m_-1): F.append((i*nY+j,i*nY+j+1,k+i*nY+j+1,k+i*nY+j))
+sg=[fixn(obj("sheet",V,F,SMP,sharp=50))]
+for q in(1,-1):
+    c=Vector(onS(SB_,q*YB,-.0016)); nb=inward(np.array(SB_)); nb=V3(nb[0],0,nb[1])      # washer, domed head, socket
+    sg.append(tube("w",[c+nb*.0004,c-nb*.0012,c-nb*.0015],[.0122,.0122,.0115],STEEL,36)); sg.append(turned([(.0098,0),(.0098,.0012),(.0091,.0032),(.0071,.0049),(.0049,.0056),(.0042,.0056),(.0042,.0024),(0,.0024)],c-nb*.0014,-nb,STEEL,36)); sg.append(rod(c-nb*.0040,c-nb*.0042,.0040,BLK,6))
+    m0=c+nb*.0020; m1=V3(-.262,q*YB,c.z+.004); m2=V3(-.236,q*YB*1.1,c.z+.016); sg.append(tube("arm",[m0,m0.lerp(m1,.5),m1,m2],.0062,CASTB,18)); sg.append(tube("bush",[c+nb*.0030,c+nb*.0036,c+nb*.0120,c+nb*.0126],[.0120,.0132,.0132,.0120],RUB,28))
+    b=Vector(onS(Ls-.052,q*.072,.0016)); sg.append(tube("rw",[b,b+V3(0,0,.0020),b+V3(0,0,.0060),b+V3(0,0,.0064)],[.0150,.0150,.0130,.0110],RUB,28)); sg.append(rod(b+V3(0,0,.0062),b+V3(0,0,.0130),.0078,BOLT,6)); sg.append(rod(b+V3(0,0,.0128),b+V3(0,0,.0190),.0036,STEEL,14)); sg.append(rb(b+V3(.014,q*.004,.0065),(.034,.022,.0024),.0008,CASTB)); sg.append(rb(b+V3(.030,q*.004,.0180),(.0024,.022,.026),.0008,CASTB))
 join("sump_guard",sg)
+sd=[]
+for r_,(s0,n0,w0) in enumerate(((.0970,4,.0225),(.1110,4,.0225),(.1250,4,.0225))):      # three rows of drain holes under the bolts
+    for a in range(n0):
+        y=(a-(n0-1)/2)*w0+(.0056 if r_==1 else -.0056 if r_==2 else 0); an=np.linspace(0,2*pi,24,endpoint=False); ring=lambda r,o:[Vector(p) for p in onS(s0+r*np.cos(an),y+r*np.sin(an),o)]
+        A,B_=ring(.0055,-.00175),ring(.0049,-.00185); C_=ring(.0001,-.00185); sd.append(obj("hole",A+B_+C_,[(i,(i+1)%24,24+(i+1)%24,24+i) for i in range(24)]+[(24+i,24+(i+1)%24,48+(i+1)%24,48+i) for i in range(24)],HOLE,False))
+        if sd[-1].data.polygons[30].normal.x>0: sd[-1].data.flip_normals()
+gs_=np.linspace(.0150,.0410,14); gy_=np.linspace(-.0130,.0130,14); SS,YY=np.meshgrid(gs_,gy_,indexing="ij"); o=obj("emb",onS(SS,YY,-.0018).reshape(-1,3),[(i*14+j,(i+1)*14+j,(i+1)*14+j+1,i*14+j+1) for i in range(13) for j in range(13)],SLG,sharp=180); U=o.data.uv_layers.new(name="UVMap")
+if o.data.polygons[0].normal.x>0: o.data.flip_normals()
+for lp_ in o.data.loops: i,j=divmod(lp_.vertex_index,14); U.data[lp_.index].uv=(1-j/13,1-i/13)
+join("sump_black_detail",sd); o.name="sump_black_logo"
 NEW_=("mirrors_bar_end","flyscreen","crash_guard","sump_guard")
 if not DRAFT:
-    for n_ in NEW_: bpy.data.objects[n_].hide_render=True
+    for n_ in NEW_+("sump_black_detail","sump_black_logo"): bpy.data.objects[n_].hide_render=True
     for n_ in NEW_:
         o=bpy.data.objects[n_]; o.hide_render=False; bpy.data.objects["mirrors_stock"].hide_render=n_=="mirrors_bar_end"
-        a_=o.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); o.data.color_attributes.active_color=a_; o.data.color_attributes.render_color_index=0; sel(o); bpy.ops.object.bake(type='AO',target='VERTEX_COLORS'); q=np.empty(len(a_.data)*4,np.float32); a_.data.foreach_get("color",q); q=q.reshape(-1,4); lo_=.62 if n_=="crash_guard" else .35; q[:,:3]=lo_+(1-lo_)*np.clip(q[:,:3],0,1); q[:,3]=1
+        sc.cycles.samples=400 if n_=="sump_guard" else 64; a_=o.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); o.data.color_attributes.active_color=a_; o.data.color_attributes.render_color_index=0; sel(o); bpy.ops.object.bake(type='AO',target='VERTEX_COLORS'); q=np.empty(len(a_.data)*4,np.float32); a_.data.foreach_get("color",q); q=q.reshape(-1,4); lo_={"crash_guard":.62,"sump_guard":.60}.get(n_,.35); q[:,:3]=lo_+(1-lo_)*np.clip(q[:,:3],0,1); q[:,3]=1
         mi_=np.empty(len(o.data.polygons),np.int32); o.data.polygons.foreach_get('material_index',mi_); lt_=np.empty(len(o.data.polygons),np.int32); o.data.polygons.foreach_get('loop_total',lt_); q[np.repeat(np.isin(mi_,[i for i,m in enumerate(o.data.materials) if m.name.startswith(("mirror","screen"))]),lt_),:3]=1; a_.data.foreach_set("color",q.ravel()); o.hide_render=True
     bpy.data.objects["mirrors_stock"].hide_render=False
