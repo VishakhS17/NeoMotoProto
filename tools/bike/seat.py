@@ -28,11 +28,11 @@ def sect(x):       # half section: bottom edge, side wall, seam, crown to the ce
     for u in np.linspace(0,1,nS): P.append((w+(ws-w)*u**2.4+.0022*math.sin(pi*u)*q,b+(s-b)*u))
     for u in np.linspace(0,1,nC+1)[1:]: y=ws*math.cos(u*pi/2)**.92 if u<1 else 0; P.append((y,s+(t-s)*(1-(y/max(ws,1e-6))**2.5)))
     return P
-XB=.4935; CV=.044; xs=np.r_[np.linspace(.140,.40,38),np.linspace(.40,.56,46)[1:],np.linspace(.56,.70,20)[1:],.70+(.8033-.70)*np.sin(np.linspace(0,pi/2,30))[1:]]; ib=int(np.argmin(abs(xs-XB))); xs[ib]=XB; iS=2+nS-1; nH=iS+nC+1; n=2*nH-1
-_s=lambda a,b,x:(lambda k:k*k*(3-2*k))(np.clip((x-a)/(b-a),0,1)); fold=lambda x:_s(XB-.105,XB,x)*(1-_s(XB,XB+.06,x))
+XB=.4935; CV=.062; xs=np.r_[np.linspace(.140,.40,38),np.linspace(.40,.56,46)[1:],np.linspace(.56,.70,20)[1:],.70+(.8033-.70)*np.sin(np.linspace(0,pi/2,30))[1:]]; ib=int(np.argmin(abs(xs-XB))); xs[ib]=XB; iS=2+nS-1; nH=iS+nC+1; n=2*nH-1
+_s=lambda a,b,x:(lambda k:k*k*(3-2*k))(np.clip((x-a)/(b-a),0,1)); fold=lambda x:_s(XB-.150,XB,x)*(1-_s(XB,XB+.07,x))
 def curl(c):      # row ib is the back edge of the rider's panel: straight across the middle, curling forwards into the side seams
     if c<iS: return -CV*(c/iS)**1.5
-    q=max(0,min(1,(math.cos((c-iS)/nC*pi/2)**.92-.42)/.58)) if c<nH-1 else 0; return -CV*(1-math.sqrt(1-q*q))
+    q=max(0,min(1,(math.cos((c-iS)/nC*pi/2)**.92-.26)/.74)) if c<nH-1 else 0; return -CV*(1-math.sqrt(1-q*q))
 CU=[curl(c) for c in range(nH)]; Vn=np.zeros((len(xs),n,3)); V=[];UVs=[]
 for i,x in enumerate(xs):
     fw_=float(fold(x)); half=[]
@@ -60,18 +60,28 @@ def stitches(P,m=THR,pitch=.0046,ln=.0031,r=.00046):
         for p,k in((q[0],.5),(q[1],1),(q[2],.5)): V+=[p+(u*math.cos(2*pi*j/4)+w*math.sin(2*pi*j/4))*r*k for j in range(4)]
         F+=[(b+4*c+j,b+4*c+(j+1)%4,b+4*c+4+(j+1)%4,b+4*c+4+j) for c in(0,1) for j in range(4)]
     return fixn(obj("st",V,F,m,sharp=180))
-REDT=mat("thread_red",(206,38,46),0,.62); DKT=mat("thread_dark",(44,44,46),0,.65)
-A_=[fr(x) for x in np.linspace(.1425,XB,70)]; ride=even([S_(f,iS) for f in A_]+[S_(ib,c) for c in np.linspace(iS,cR,90)[1:]]+[S_(f,cR) for f in A_[::-1][1:]],.0030)
-XT,DT=.655,.112; q_=np.linspace(0,1,40)[1:]; back=[S_(fr(x),iS) for x in np.linspace(XB+.001,XT,40)]+[S_(fr(XT+DT*math.sin(k*pi/2)),iS+nC*k) for k in q_]; back=[S_(ib,iS)]+back; back=even(back+[Vector((p.x,-p.y,p.z)) for p in back[-2::-1]],.0032)
-for P,m in((ride,REDT),(back,DKT)):
-    bn.append(tube("welt",drape(P,0,.0002),.0014,LTH,8))
-    for sd_ in(.0043,-.0043): bn.append(stitches(drape(P,sd_,.0004),m,.0052,.0037,.00062 if m==REDT else .0005))
+REDT=mat("thread_red",(206,38,46),0,.62); DKT=mat("thread_dark",(62,62,64),0,.65)
+def calm(P,w=9,k=2):      # iron the kinks out of a seam, keep its ends, lay it back on the skin
+    ker=np.hanning(2*w+3)[1:-1]; ker/=ker.sum()
+    for _ in range(k):
+        A=np.array(P); E=np.r_[2*A[0]-A[w:0:-1],A,2*A[-1]-A[-2:-w-2:-1]]; A=np.stack([np.convolve(E[:,c],ker,"valid") for c in range(3)],1); P=[Vector(p) for p in A]
+        P=[bvs.find_nearest(p)[0] for p in P]
+    return P
+A_=[fr(x) for x in np.linspace(.1425,XB,70)]; ride=calm(even([S_(f,iS) for f in A_]+[S_(ib,c) for c in np.linspace(iS,cR,120)[1:]]+[S_(f,cR) for f in A_[::-1][1:]],.0025),7)
+# the passenger's panel: along the side seam, then one smooth U that stays inside the tail
+XT,DT=.585,.176; YT=float(HW(XT))-.0125; side_=[S_(fr(x),iS) for x in np.linspace(XB+.001,XT,40)]; back=[S_(ib,iS)]+side_
+for a in np.linspace(0,pi/2,70)[1:]:
+    x,y=XT+DT*math.sin(a)**(2/2.15),YT*max(0,math.cos(a))**(2/2.15); h=bvs.ray_cast(Vector((x,-y*.992,.6)),Vector((0,0,-1))); back.append(h[0])
+back=calm(even(back+[Vector((p.x,-p.y,p.z)) for p in back[-2::-1]],.0025),12,3)
+def row(P,d): return calm(drape(even(P,.0025),d,0),6,1)
+def lifted(P,l): return drape(P,0,l)
+for P,m,cut in((ride,REDT,0),(back,DKT,3)):
+    bn.append(tube("welt",lifted(P,.0002),.0013,LTH,8)); P_=P[cut:len(P)-cut] if cut else P
+    for sd_ in(.0040,-.0040): bn.append(stitches(lifted(row(P_,sd_),.0004 if m==REDT else .0006),m,.0042,.0029,.00056 if m==REDT else .00052))
 for s in(1,-1):
     c=Vector((.5600,float(HW(.56)),.2130)); y_=Vector((0,s,0)); bn.append(turned([(0,.0034),(.0040,.0034),(.0040,.0060),(.0110,.0060),(.0126,.0050),(.0128,.0036),(.0128,-.0040)],c-y_*.0014,y_,SBASE,48)); bn.append(rod(c+y_*.0018,c+y_*.0022,.0040,BLK,6))
-    TAG=texmat("seat_tag","touring-tag.png",.75,0) if s>0 else TAG; T0,T1=S_(fr(.6480),cR if s>0 else iS),S_(fr(.6920),cR if s>0 else iS); ax=(T1-T0).normalized(); G=[]
-    for b in np.linspace(0,1,5):
-        for a in np.linspace(0,1,9):
-            p=T0.lerp(T1,a); p=Vector((p.x,p.y,p.z-.0165*b)); h=bvs.find_nearest(p); G.append(h[0]+Vector((0,s*(.0009+.0016*math.sin(b*2.2)),0)))
+    TAG=texmat("seat_tag","touring-tag.png",.75,0) if s>0 else TAG; seg=even([p for p in back if p.y*s>0 and .6350<p.x<.6810],.0012); seg=seg if seg[0].x<seg[-1].x else seg[::-1]; seg=[seg[round(k*(len(seg)-1)/8)] for k in range(9)]; low=lambda d:sum(p.z for p in drape(seg,d,0)); sg_=1 if low(.012)<low(-.012) else -1; G=[]
+    for b in np.linspace(0,1,5): G+=drape(seg,sg_*(.0022+.0165*b),.0009+.0014*math.sin(b*2.2))
     f_=[(i*9+j,i*9+j+1,i*9+10+j,i*9+9+j) for i in range(4) for j in range(8)]; o=obj("tag",G,f_,TAG,sharp=180); U=o.data.uv_layers.new(name="UVMap")
     if o.data.polygons[0].normal.y*s<0: o.data.flip_normals()
     for l in o.data.loops: i,j=divmod(l.vertex_index,9); U.data[l.index].uv=(j/8 if s<0 else 1-j/8,1-i/4)
@@ -139,5 +149,5 @@ if not DRAFT:      # soft shading for the new parts, each with the seat it belon
      hid(h_,True); hid(v_,False)
      a_=SB.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); SB.data.color_attributes.active_color=a_; SB.data.color_attributes.render_color_index=0; sel(SB); bpy.ops.object.bake(type='AO',target='VERTEX_COLORS'); q=np.empty(len(a_.data)*4,np.float32); a_.data.foreach_get("color",q); q=q.reshape(-1,4); q[:,:3]=.30+.70*np.clip(q[:,:3],0,1); q[:,3]=1
      if h_[0]=="seat_stock":      # the side tag comes off on the 120th Anniversary, so it must not leave its shade on the leather
-         li_=np.empty(len(SB.data.loops),np.int32); SB.data.loops.foreach_get("vertex_index",li_); co_=np.empty(len(SB.data.vertices)*3,np.float32); SB.data.vertices.foreach_get("co",co_); p_=co_.reshape(-1,3)[li_]; bx=lambda a,b:(p_[:,0]>a)&(p_[:,0]<b)&(abs(p_[:,1])>.085)&(p_[:,2]>.225)&(p_[:,2]<.275); in_=bx(.630,.710); q[in_,:3]=np.maximum(q[in_,:3],np.percentile(q[(bx(.58,.625)|bx(.715,.74)),0],60))
+         li_=np.empty(len(SB.data.loops),np.int32); SB.data.loops.foreach_get("vertex_index",li_); co_=np.empty(len(SB.data.vertices)*3,np.float32); SB.data.vertices.foreach_get("co",co_); p_=co_.reshape(-1,3)[li_]; bx=lambda a,b:(p_[:,0]>a)&(p_[:,0]<b)&(abs(p_[:,1])>.070)&(p_[:,2]>.215)&(p_[:,2]<.285); in_=bx(.615,.705); q[in_,:3]=np.maximum(q[in_,:3],np.percentile(q[(bx(.56,.610)|bx(.710,.735)),0],60))
      a_.data.foreach_set("color",q.ravel()); print("INFO bench AO")

@@ -168,11 +168,16 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
     const m = seatPart(name)?.material as THREE.MeshStandardMaterial | undefined;
     return m ? [{ m, home: m.color.clone() }] : [];
   });
-  const setTouringSeat = (anniversary: boolean) => {
+  let grips: THREE.MeshStandardMaterial | undefined;
+  bike.getObjectByName("controls")?.traverse((o) => { if (o instanceof THREE.Mesh && o.material.name === "grip_rubber") grips = o.material; });
+  const gripHome = grips?.color.clone();
+  /** The brown parts that only the 120th Anniversary has: its touring seat and its handlebar grips. */
+  const setBrownParts = (anniversary: boolean) => {
+    if (grips && gripHome) grips.color.copy(anniversary ? linear([62, 40, 37]) : gripHome);
     if (hide) hide.color.setRGB(...((anniversary ? BROWN_LEATHER : [1, 1, 1]) as [number, number, number]));
     if (cloth && clothMaterial) cloth.material = anniversary && hide ? hide : clothMaterial;
     if (seatTag) seatTag.visible = !anniversary;
-    for (const { m, home } of threads) m.color.copy(anniversary ? linear([58, 40, 40]) : home);
+    for (const { m, home } of threads) m.color.copy(anniversary ? linear([72, 50, 49]) : home);
   };
   const guardHome = new Map([...guards].map((m) => [m, { color: m.color.clone(), metalness: m.metalness, roughness: m.roughness }]));
 
@@ -245,7 +250,7 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
       m.metalness = on ? 0 : home.metalness;
       m.roughness = on ? part.rough : home.roughness;
     }
-    setTouringSeat(anniversary);
+    setBrownParts(anniversary);
     for (const m of leather) m.color.setRGB(anniversary ? 2.1 : 1, anniversary ? 1.25 : 1, anniversary ? 1.05 : 1);
     for (const m of lamps) {
       const finish = m.name === "lamprim" ? lamp.rim : lamp.bowl;

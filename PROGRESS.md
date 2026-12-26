@@ -575,4 +575,9 @@ Open / for the owner
 ### Configurator: 120th Anniversary touring seat (2026-12-26)
 
 - On the 120th Anniversary the touring seat is brown leather all over, with brown thread and no side tag. No other colour offers it. It is
-  the same mesh, recoloured on the page (`setTouringSeat` in `colours.ts`), so the download does not grow. Checks: 60 of 60.
+  the same mesh, recoloured on the page (`setBrownParts` in `colours.ts`), so the download does not grow. Checks: 60 of 60.
+
+### Configurator: touring seat seams, 120th grips (2026-12-26)
+
+- Seams redrawn: the passenger panel is one smooth U, the rider panel has wide round corners, stitches are shorter and even, the rider
+  cloth is finer. The 120th Anniversary also gets brown handlebar grips. Download 12.66 MB. Checks: 61 of 61.

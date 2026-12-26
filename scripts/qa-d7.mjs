@@ -15,7 +15,7 @@ const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gp
   for (const proto of [Object.getPrototypeOf(page), Object.getPrototypeOf(page.locator("body"))]) {
     const take = proto.screenshot;
     proto.screenshot = async function ({ path, ...options } = {}) {
-      const picture = await take.call(this, options);
+      const picture = await take.call(this, { caret: "initial", ...options }); // hiding the caret edits the page, which React then reports
       for (let i = 0; path; i++) {
         try { writeFileSync(path, picture); break; } catch (e) { if (i === 9) throw e; await new Promise((r) => setTimeout(r, 300)); }
       }
@@ -174,9 +174,11 @@ async function options() {
   const wrong = colours.filter((c) => seatsOn[c] !== (c === "120th Anniversary" ? "Single seat + Touring seat, 120th Anniversary" : "Single seat + Touring seat"));
   check("brown touring seat only on the 120th Anniversary", wrong.length === 0, wrong.map((c) => `${c}: ${seatsOn[c]}`).join("; ") || seatsOn["120th Anniversary"]);
   await press("120th Anniversary"); await press("Touring seat, 120th Anniversary"); await settled();
-  const seatColour = async () => { const { width, height } = await sharp(await canvas.screenshot()).metadata(); const part = await sharp(await canvas.screenshot()).extract({ left: Math.round(width * 0.59), top: Math.round(height * 0.365), width: Math.round(width * 0.09), height: Math.round(height * 0.02) }).png().toBuffer(); return (await sharp(part).stats()).channels.map((c) => Math.round(c.mean)); };
+  const seatColour = async ([x, y, w, h] = [0.59, 0.365, 0.09, 0.02]) => { const { width, height } = await sharp(await canvas.screenshot()).metadata(); const part = await sharp(await canvas.screenshot()).extract({ left: Math.round(width * x), top: Math.round(height * y), width: Math.round(width * w), height: Math.round(height * h) }).png().toBuffer(); return (await sharp(part).stats()).channels.map((c) => Math.round(c.mean)); };
   const brown = await seatColour(); await canvas.screenshot({ path: `${out}/seat-touring-120-1440.png` }); await press("Black Magic"); await settled(); const plainSeat = await seatColour(); await canvas.screenshot({ path: `${out}/seat-touring-1440.png` });
   check("touring seat turns brown on the 120th and back again", brown[0] > brown[2] * 1.15 && plainSeat[0] < plainSeat[2] * 1.12, `${brown} then ${plainSeat}`);
+  const grip = [0.13, 0.61, 0.03, 0.02]; await press("Dials"); await settled(); const blackGrip = await seatColour(grip); await press("120th Anniversary"); await settled(); const brownGrip = await seatColour(grip);
+  check("grips are brown on the 120th only", brownGrip[0] > brownGrip[2] * 1.25 && blackGrip[0] < blackGrip[2] * 1.12, `${brownGrip} against ${blackGrip}`);
   check("options: no console errors or warnings", errors.length === 0, errors.slice(0, 3).join(" | "));
   await page.close();
 }

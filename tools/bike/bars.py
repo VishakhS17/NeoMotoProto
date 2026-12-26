@@ -13,7 +13,7 @@ def swp(P,sec,up,m,seg=28,e=2.6,cap=True,mod=None):      # sweep a flattened rou
 def lerps(K,n):      # K=[(s,values...)] sampled evenly with a smooth curve through the values
     K=np.array(K,float); s=np.linspace(K[0,0],K[-1,0],n); from_=[np.interp(s,K[:,0],K[:,j]) for j in range(1,K.shape[1])]
     ker=np.array([1,2,3,2,1.])/9; return s,np.stack([np.convolve(np.pad(v,2,mode="edge"),ker,"valid") for v in from_],1)
-GREYC=mat("cable_grey",(120,120,122),0,.45); LEV=mat("cast_lever",(202,202,203),1,.26); hb=[]; mst=[]
+GREYC=mat("cable_grey",(120,120,122),0,.45); GRIP=mat("grip_rubber",(24,24,25),0,.68); LEV=mat("cast_lever",(202,202,203),1,.26); hb=[]; mst=[]
 for s in(1,-1):
     C=V3(-.3825,s*.1384,.4430); b=V3(-.2790,s*.3600,.3715); d=(b-C).normalized(); L0=(b-C).length
     up_=(V3(0,0,1)-d*d.z).normalized(); fw=d.cross(up_); fw=fw if fw.x<0 else -fw; on=lambda k:C+d*k; loc=lambda t,f,u:C+d*t+fw*f+up_*u
@@ -30,7 +30,7 @@ for s in(1,-1):
     # grip: bell mouth at the switches, slim waist, end ring, then the bright bar-end weight
     G=[(.1100,.0236),(.1125,.0236),(.1150,.0222),(.1190,.0199),(.1240,.0183),(.1300,.0174),(.1370,.0170)]+[(.1380+i*.0009,.0170+.0004*math.sin(pi*i/88)-(.00032 if i%2 else 0)) for i in range(89)]+[(.2185,.0163),(.2205,.0168),(.2225,.0186),(.2245,.0193),(.2280,.0193),(.2300,.0186),(.2312,.0150)]
     flute=lambda i,a:1-(.030 if 7<=i<96 and min(abs((a-a0+pi)%(2*pi)-pi) for a0 in(.55,pi-.55,pi+.55,-.55))<.055 else 0)
-    hb.append(swp([on(t) for t,_ in G],[(r,r) for _,r in G],up_,RUB,72,2,True,flute))
+    hb.append(swp([on(t) for t,_ in G],[(r,r) for _,r in G],up_,GRIP,72,2,True,flute))
     hb.append(tube("ring",[on(.2305),on(.2310),on(.2385),on(.2390)],[.0134,.0142,.0142,.0134],CASTB,40)); hb.append(tube("end",[on(t) for t in(.2388,.2392,.2412,.2490,.2520,.2540,.2548)],[.0140,.0152,.0160,.0160,.0150,.0118,.0060],STEEL,48)); hb.append(rod(on(.2546),on(.2553),.0052,BLK,6))
     # switch housing: a barrel that swells towards the bar clamp, split by a seam
     H=[(.0590,.0150,.0150,0,0),(.0600,.0190,.0190,0,.001),(.0640,.0225,.0225,0,.002),(.0720,.0245,.0250,0,.0020),(.0850,.0250,.0258,0,.0015),(.0980,.0246,.0250,0,.0005),(.1060,.0240,.0240,0,0),(.1078,.0240,.0240,0,0)]

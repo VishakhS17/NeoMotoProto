@@ -3,8 +3,8 @@ import json,numpy as np
 from PIL import Image,ImageChops,ImageDraw,ImageFont,ImageFilter
 rng=np.random.default_rng(5); n=256
 def tile(sig): f=np.fft.fft2(rng.standard_normal((n,n))); k=np.hypot(np.fft.fftfreq(n)[:,None],np.fft.fftfreq(n)[None]); a=np.fft.ifft2(f*np.exp(-2*(np.pi*k*sig)**2)).real; return (a-a.mean())/a.std()
-h=tile(1.3)+.5*tile(2.6); w=4.2*h+1.6*tile(18); Image.fromarray(np.clip(np.stack([36+w,39+w,38+w],-1),0,255).astype(np.uint8)).save("tex/cloth.png")
-gx,gy=np.roll(h,-1,1)-np.roll(h,1,1),np.roll(h,-1,0)-np.roll(h,1,0); N=np.stack([-gx*.55,gy*.55,np.ones_like(h)],-1); N/=np.linalg.norm(N,axis=-1,keepdims=True); Image.fromarray(((N*.5+.5)*255).astype(np.uint8)).save("tex/cloth_n.png")
+h=tile(.75)+.35*tile(1.6); w=4.0*h+1.0*tile(20); Image.fromarray(np.clip(np.stack([36+w,39+w,38+w],-1),0,255).astype(np.uint8)).save("tex/cloth.png")
+gx,gy=np.roll(h,-1,1)-np.roll(h,1,1),np.roll(h,-1,0)-np.roll(h,1,0); N=np.stack([-gx*.30,gy*.30,np.ones_like(h)],-1); N/=np.linalg.norm(N,axis=-1,keepdims=True); Image.fromarray(((N*.5+.5)*255).astype(np.uint8)).save("tex/cloth_n.png")
 def logo(S,R,cx,cy):
     m=Image.new("1",S,0)
     for L in json.load(open("logo.json")): q=Image.new("1",S,0); ImageDraw.Draw(q).polygon([(cx+a*R,cy-b*R) for a,b in L],fill=1); m=ImageChops.logical_xor(m,q)
