@@ -2,7 +2,8 @@
 
 Turns `reference/3d/bike-original.glb` (Meshy, 3.9M faces, one fused mesh) into
 `public/models/gt650-parts.glb` (separate, swappable parts). Run scripts from the work folder
-`reference/3d/work` (not in Git); scripts pass data to each other as files there.
+`reference/3d/gt650-build` (not in Git, holds every input a rebuild needs; run `npm ci` in its `gt` folder once, and make a Python
+environment `py3d` there from `python-packages.txt`). `reference/3d/work` is an older copy. For another bike, start at `NEW-BIKE.md`.
 
 | Step | Script | What it does |
 |---|---|---|

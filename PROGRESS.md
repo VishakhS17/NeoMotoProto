@@ -599,3 +599,11 @@ Open / for the owner
   holes. `extras.py` prints how much air it has to the dials and headlight. Download 13.02 MB.
 - Flattened after review: the sides wrapped back 5 cm, now under 2 cm, as in the photos.
 - The plate's front face lines up with the front edge of the headlight rim, within 0.1 mm. `extras.py` prints both.
+
+### Template for the next seven bikes (2026-12-26)
+
+- `tools/bike/NEW-BIKE.md`: photo list, build prompt and eight phases. `tools/bike/BIKES.md`: facts, reuse, build order and open questions
+  for INT 650, Super Meteor 650, Himalayan 450, Guerrilla 450, 390 Duke, 390 Adventure and RC 390. `tools/bike/meshy/`: one prompt each.
+- The GT's build files were only in a temporary folder. They are now in `reference/3d/gt650-build`, and a full rebuild from there gives
+  the same file, byte for byte.
+- Next: phase 0, making the configurator hold more than one bike.
