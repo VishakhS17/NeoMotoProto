@@ -530,5 +530,5 @@ Open / for the owner
 ### Configurator: new crash guard (2026-12-26)
 
 - Replaced the crash guard with the swept-back one from the new reference photos, mounted on the frame bracket and the lower engine
-  mount. Three finishes: black, silver, chrome. Only one fits at a time; the sump guard can go with any of them.
+  mount. Three finishes: black, satin chrome (between brushed silver and chrome), chrome. Only one fits at a time; the sump guard can go with any of them.
 - Download is 13.55 MB. Checks: 47 of 47, tsc, eslint and build clean.

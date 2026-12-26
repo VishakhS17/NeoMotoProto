@@ -13,7 +13,7 @@ export type HeadlightId = "led" | "halogen";
 export type SeatId = "single" | "bench" | "diamond";
 export type MirrorId = "stock" | "bar-end";
 export type WindshieldId = "none" | "flyscreen";
-export type ProtectionId = "crash-black" | "crash-silver" | "crash-chrome" | "sump-guard";
+export type ProtectionId = "crash-black" | "crash-satin" | "crash-chrome" | "sump-guard";
 export type WheelId = "spoked" | "spoked-silver" | "alloy";
 export type ViewId = "hero" | "left" | "right" | "front" | "rear" | "cockpit" | "headlight" | "wheel" | "exhaust";
 
@@ -47,10 +47,10 @@ const SEAT_NODES: Record<SeatId, string[]> = { single: ["seat_stock", "cowl"], b
 
 const MIRROR_NODES: Record<MirrorId, string> = { stock: "mirrors_stock", "bar-end": "mirrors_bar_end" };
 
-/** The same steel crash guard in three finishes. `light` lifts brushed silver, which otherwise reads as grey. */
+/** The same steel crash guard in three finishes. Satin sits between brushed silver and full chrome. */
 const CRASH_FINISHES: Partial<Record<ProtectionId, { shade: number; metal: number; rough: number; light: number }>> = {
   "crash-black": { shade: 0.006, metal: 0, rough: 0.28, light: 1 },
-  "crash-silver": { shade: 0.5, metal: 0.9, rough: 0.33, light: 1.15 },
+  "crash-satin": { shade: 0.7, metal: 1, rough: 0.17, light: 1.08 },
   "crash-chrome": { shade: 0.9, metal: 1, rough: 0.04, light: 1.1 },
 };
 
