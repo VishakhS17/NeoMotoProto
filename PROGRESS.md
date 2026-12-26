@@ -673,3 +673,5 @@ Open / for the owner
   the silver insert, domed upper and smaller lower mirrors, stepped cowl with its tongue, and separate folded arms carrying the kite and the long
   light strip. Indicators are slim black leaves with a clear ribbed lens, front and rear. Low beam now lights the lower pair, as in the night
   photo (`lamps.lowBeam` in the bike's model file; the GT 650 keeps the upper half). 7.6 MB. All configurator checks pass, 95 of 95, both bikes.
+- 390 Duke headlight depth (2026-12-27): side-on it was a thin shell with air behind it. Now measured against the side photos: a solid housing back
+  to the forks, a mounting panel with its boss on each side, arms that face further to the side, a lower cowl edge. Duke checks 14 of 14.

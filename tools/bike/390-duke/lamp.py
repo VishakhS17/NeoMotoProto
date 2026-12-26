@@ -16,9 +16,9 @@ def ring(rows,m,s,ang=40):      # skin between outlines: each row is (outline, d
     n=len(rows[0][0]); V=[(GX(y,z)+d,s*y,z) for P,d in rows for y,z in P]; F=[(r*n+i,r*n+(i+1)%n,(r+1)*n+(i+1)%n,(r+1)*n+i) for r in range(len(rows)-1) for i in range(n)]; return fixn(obj("ring",V,F,m,ang))
 # ---- the two arms: a flat upper and a flat lower face that fold at the elbow
 def plane(a,b,c): n=(V3(*b)-V3(*a)).cross(V3(*c)-V3(*a)); return lambda y,z:a[0]-(n.y*(y-a[1])+n.z*(z-a[2]))/n.x
-T_,O_,E_=(-.4620,.0675,.3720),(-.5080,.1345,.3230),(-.5560,.0920,.3020); UP=plane(T_,O_,E_); O2=(UP(.1340,.3030),.1340,.3030); LOW=plane(E_,O2,(-.6140,.0540,.1780))
-E0=(UP(.0680,.3450),.0680,.3450); B1=(LOW(.0945,.1990),.0945,.1990); B2=(LOW(.0540,.1780),.0540,.1780)
-fr=[T_,O_,O2,B1,B2,E_,E0]; bk=[(x+.026,y-(.007 if y>.09 and i!=5 else -.004 if i in(5,6,4) else 0),z-(.003 if i==0 else 0)) for i,(x,y,z) in enumerate(fr)]; n=7
+T_,O_,E_=(-.4760,.0675,.3710),(-.5120,.1345,.3230),(-.5780,.0920,.3010); UP=plane(T_,O_,E_); O2=(-.5234,.1340,.3030); LOW=plane(E_,O2,(-.6240,.0540,.1800))
+E0=(UP(.0680,.3450),.0680,.3450); B1=(LOW(.0945,.1990),.0945,.1990); B2=(LOW(.0540,.1800),.0540,.1800)
+fr=[T_,O_,O2,B1,B2,E_,E0]; bk=[(x+dx,y+dy,z+dz) for (x,y,z),(dx,dy,dz) in zip(fr,((.026,0,-.004),(.036,-.012,-.004),(.036,-.012,-.004),(.032,-.004,0),(.042,.006,.004),(.040,-.002,0),(.034,-.002,0)))]; n=7
 SHELL.append(cage("arm",fr+bk,[(0,1,2,5,6),(5,2,3,4)]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[(7,8,9,12,13),(12,9,10,11)],LT,.0022,4))
 def pane(P,H):      # flat light pane in a thin gloss frame, set into the arm
     P_=[(H(y,z),y,z) for y,z in P]; Q_=[(H(y,z),y,z) for y,z in offs(P,-.0014)]; no=(V3(*P_[1])-V3(*P_[0])).cross(V3(*P_[2])-V3(*P_[0])).normalized(); no=no if no.x<0 else -no; k=len(P); g=[]
@@ -76,7 +76,7 @@ Zs=[.3000,.2700,.2400,.2180,.2000,.1850,.1690,.1660]; Ws=[.0100,.0096,.0090,.008
 for z,w in zip(Zs,Ws): V+=[(GX(0,z)-.0030,0,z),(GX(w*.55,z)-.0026,w*.55,z),(GX(w,z)+.0005,w,z),(GX(w,z)+.0120,w,z)]
 F=[(i*4+j,i*4+j+1,(i+1)*4+j+1,(i+1)*4+j) for i in range(len(Zs)-1) for j in range(3)]; SHELL.append(cage("spine",V,F,LT,.0006,2))
 V=[]; Zi=[.2180,.2000,.1850,.1715]
-for z,w in zip(Zi,(.0046,.0044,.0042,.0038)): V+=[(GX(0,z)-.0044,0,z),(GX(w,z)-.0040,w,z),(GX(w,z)-.0015,w,z)]
+for z,w in zip(Zi,(.0046,.0044,.0042,.0038)): V+=[(GX(0,z)-.0037,0,z),(GX(w,z)-.0033,w,z),(GX(w,z)-.0010,w,z)]
 hl.append(cage("spine_in",V,[(i*3+j,i*3+j+1,i*3+j+4,i*3+j+3) for i in range(3) for j in range(2)]+[(0,1,2),(9,10,11)],EDGE,.0004,2))
 # solid back, so nothing behind shows through
 V=[]
@@ -84,17 +84,29 @@ for z,w_ in((.1720,.020),(.2000,.050),(.2830,.076),(.3380,.056)): V+=[(GX(0,z)+.
 hl.append(cage("back",V,[(3*i+j,3*i+j+1,3*i+j+4,3*i+j+3) for i in range(3) for j in range(2)],LDARK,0))
 # ---- cowl: two raised blocks either side of a channel, slanted ears, and a tongue that points down between the lenses
 c_=lambda y,z,d=0:(GX(0,z)+.16*abs(y)+d,y,z)
-V=[c_(.0070,.3975,-.006),c_(.0070,.3660,-.008),c_(.0052,.3080,-.010),c_(0,.3040,-.010),c_(0,.2905,-.0080),c_(.0070,.2940,-.0085),c_(.0145,.3215,-.0085),c_(.0250,.3520,-.0070),c_(.0205,.3690,-.0080),c_(.0450,.3745,-.0095),c_(.0420,.3950,-.0050),c_(.0545,.3450,-.0030),c_(.0550,.3380,-.0035),
-   c_(.0070,.3960,.006),c_(.0066,.3660,.006),c_(.0050,.3080,.004),c_(0,.3045,.004), c_(.0420,.3930,.040),c_(.0500,.3740,.040),c_(.0540,.3440,.034),c_(.0545,.3390,.020),c_(.0140,.3240,.012),c_(.0070,.2950,.006),c_(0,.2915,.006),c_(.0222,.3655,-.0005),c_(.0458,.3700,.0010),c_(.0272,.3515,-.0005)]
+V=[c_(.0070,.3880,.006),c_(.0070,.3660,-.008),c_(.0052,.3080,-.010),c_(0,.3040,-.010),c_(0,.2905,-.0080),c_(.0070,.2940,-.0085),c_(.0145,.3215,-.0085),c_(.0250,.3520,-.0070),c_(.0205,.3690,-.0080),c_(.0450,.3745,-.0095),c_(.0420,.3855,.0070),c_(.0545,.3450,-.0030),c_(.0550,.3380,-.0035),
+   c_(.0070,.3865,.018),c_(.0066,.3660,.006),c_(.0050,.3080,.004),c_(0,.3045,.004), c_(.0420,.3835,.050),c_(.0500,.3740,.040),c_(.0540,.3440,.034),c_(.0545,.3390,.020),c_(.0140,.3240,.012),c_(.0070,.2950,.006),c_(0,.2915,.006),c_(.0222,.3655,-.0005),c_(.0458,.3700,.0010),c_(.0272,.3515,-.0005)]
 F=[(0,10,9,8,1),(1,8,7,6,5,2),(2,5,4,3),(8,9,25,24),(8,24,26,7),(7,26,6),(24,25,11,26),(26,11,12,6),(0,1,14,13),(1,2,15,14),(2,3,16,15),(10,17,18,9),(9,18,19,11,25),(11,19,20,12),(12,20,21,6),(6,21,22,5),(5,22,23,4),(0,13,17,10)]; SHELL.append(cage("cowl",V,F,LT,.0012,3))
 V=[]
-for z in(.3975,.3800,.3600,.3300,.3030): V+=[c_(0,z,.003),c_(.0072,z,.003)]
+for z,d_ in((.3880,.015),(.3780,.008),(.3600,.003),(.3300,.003),(.3030,.003)): V+=[c_(0,z,d_),c_(.0072,z,d_)]
 SHELL.append(cage("floor",V,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(4)],LDARK,0))
 hl.append(rb((GX(0,.3660)-.0010,0,.3660),(.0070,.0088,.0088),.0030,GLOSS)); hl.append(rb((GX(0,.3660)-.0046,0,.3660),(.0010,.0036,.0036),.0004,LDARK))
 # ---- chin: a slim black lip that follows the point of the lens, closed underneath
-Cp=[(0,.1590),(.0100,.1628),(.0480,.1860)]; V=[]
-for y,z in Cp: x=GX(y,z+.008); V+=[(x+.0010,y,z+.0050),(x+.0020,y,z-.0020),(x+.0280,y*.95,z-.0060),(x+.0480,y*.92,z+.0060)]
+Cp=[(0,.1625),(.0100,.1660),(.0480,.1880)]; V=[]
+for y,z in Cp: x=GX(y,z+.008); V+=[(x+.0010,y,z+.0050),(x+.0020,y,z),(x+.0300,y*.97,z+.0030),(x+.0720,y*1.25,.1800+.10*y)]
 SHELL.append(cage("chin",V,[(i*4+j,i*4+j+1,i*4+j+5,i*4+j+4) for i in range(2) for j in range(3)],LT,.0012,3))
+def hull(P,m,bev=.003,seg=3):
+    bm=bmesh.new(); [bm.verts.new(p) for p in P]; r=bmesh.ops.convex_hull(bm,input=bm.verts); bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context="VERTS"); bmesh.ops.dissolve_limit(bm,angle_limit=.03,verts=bm.verts,edges=bm.edges); bm.normal_update(); bm.verts.index_update(); V=[tuple(v.co) for v in bm.verts]; F=[tuple(v.index for v in f.verts) for f in bm.faces]; bm.free(); return cage("hull",V,F,m,bev,seg,mirror=False)
+# ---- the body behind the lens: a deep black housing that runs back to the forks, with a mounting panel on each side
+HB=[(-.4560,.0600,.3520),(-.4400,.0640,.3460),(-.4600,.0720,.3000),(-.5020,.0700,.1720),(-.5620,.0640,.1790),(-.5640,.0660,.1980),(-.5000,.0820,.2900)]
+SHELL.append(hull([(x,s*y,z) for x,y,z in HB for s in(1,-1)],LT,.0030))
+SY=lambda x,z:float(np.interp(z,[.170,.200,.300,.350],[.0800,.0880,.1080,.0880]))-.10*max(0,x+.500)
+for s in(1,-1):
+    SP=[(-.4700,.3520),(-.4320,.3460),(-.4410,.3000),(-.4620,.2350),(-.4870,.1700),(-.5630,.1770),(-.5680,.1960),(-.5480,.2500),(-.5200,.3080)]
+    SHELL.append(drape("side",SP,[],.0060,LT,s,SY,.0016,.008))
+    SHELL.append(drape("side_up",[(-.4740,.3420),(-.4580,.3380),(-.4680,.2960),(-.4800,.2900),(-.4840,.2760),(-.4980,.2740),(-.5020,.2640),(-.5240,.2660),(-.5080,.3060)],[],.0040,LT,s,lambda x,z:SY(x,z)+.0045,.0014,.006))
+    SHELL.append(drape("side_low",[(-.5060,.2540),(-.4920,.2500),(-.5000,.2220),(-.5120,.1850),(-.5480,.1880),(-.5560,.2040),(-.5400,.2480),(-.5260,.2470),(-.5230,.2560)],[],.0040,LT,s,lambda x,z:SY(x,z)+.0045,.0014,.006))
+    y_=SY(-.5240,.2080); SHELL.append(tube("boss",[V3(-.5240,s*y_,.2080),V3(-.5240,s*(y_+.0085),.2080)],.0105,LT,24)); hl.append(tube("boss_in",[V3(-.5240,s*y_,.2080),V3(-.5240,s*(y_+.0092),.2080)],.0052,GLOSS,18))
 hl+=SHELL
 # clear away the scanned head
 bm=bmesh.new()
