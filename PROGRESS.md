@@ -598,4 +598,4 @@ Open / for the owner
 - Smoked screen behind a brushed steel plate that arches over the headlight, engraved name, four button bolts, curved black brackets with
   holes. `extras.py` prints how much air it has to the dials and headlight. Download 13.02 MB.
 - Flattened after review: the sides wrapped back 5 cm, now under 2 cm, as in the photos.
-- Moved about 2 cm back, so the plate sits over the headlight rim instead of in front of it.
+- The plate's front face lines up with the front edge of the headlight rim, within 0.1 mm. `extras.py` prints both.
