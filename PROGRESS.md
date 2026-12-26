@@ -566,3 +566,8 @@ Open / for the owner
 ### Configurator: diamond seat removed (2026-12-26)
 
 - Taken out of the menu, the 3D file and the build scripts at the owner's request. Download 12.52 MB.
+
+### Configurator: touring seat (2026-12-26)
+
+- The bench seat is now the Touring seat, rebuilt from the owner's photos: matte rider panel with red double stitching, leather passenger
+  panel, side tag, logo pressed into the tail, round side bolts. Download 12.62 MB.

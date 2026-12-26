@@ -13,7 +13,7 @@ const HEADLIGHTS: { id: HeadlightId; label: string; note: string }[] = [
 
 const SEATS: { id: SeatId; label: string; note: string }[] = [
   { id: "single", label: "Single seat", note: "Ribbed, with a painted hump" },
-  { id: "bench", label: "Bench seat", note: "Room for a passenger" },
+  { id: "touring", label: "Touring seat", note: "Two-up, red stitching, grippy rider panel" },
 ];
 
 const MIRRORS: { id: MirrorId; label: string; note: string }[] = [

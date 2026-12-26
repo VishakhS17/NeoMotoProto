@@ -29,7 +29,7 @@ const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gp
 const plain = (loc) => { const take = loc.screenshot.bind(loc); loc.screenshot = (o = {}) => take({ ...o, style: "header{visibility:hidden}" }); return loc; };
 
 // The options sit in cards and one is open at a time, so open the right card before pressing something in it.
-const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Bench seat"], Headlight: ["LED", "Halogen"], Mirrors: ["Stock mirrors", "Bar-end mirrors"], Windshield: ["No windshield", "Flyscreen"], Protection: ["Crash guard", "Crash guard, black", "Crash guard, chrome", "Sump guard", "Sump guard, black"], Lights: ["Lights on", "Lights off", "Low beam", "High beam", "Indicators on", "Indicators off", "Day", "Night"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
+const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Touring seat"], Headlight: ["LED", "Halogen"], Mirrors: ["Stock mirrors", "Bar-end mirrors"], Windshield: ["No windshield", "Flyscreen"], Protection: ["Crash guard", "Crash guard, black", "Crash guard, chrome", "Sump guard", "Sump guard, black"], Lights: ["Lights on", "Lights off", "Low beam", "High beam", "Indicators on", "Indicators off", "Day", "Night"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
 const heading = (page, card) => page.locator("aside h2 button").filter({ hasText: new RegExp(`^${card}`) });
 const openCard = async (page, card) => { const h = heading(page, card); if ((await h.getAttribute("aria-expanded")) !== "true") await h.click(); };
 const pressIn = async (page, name) => { await openCard(page, Object.keys(CARDS).find((c) => CARDS[c]?.includes(name)) ?? "Exterior colours"); await page.locator("aside").getByRole("button", { name, exact: true }).click(); };
@@ -110,7 +110,7 @@ async function options() {
   check("12 colours offered", colours.length === 12, colours.join(", "));
   check("starts on Rocker Red with the single seat", (await page.locator('aside [aria-label][aria-pressed="true"]').evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")))).join() === 'Rocker Red,Stock 18" spokes,Single seat,LED,Stock mirrors,No windshield');
   const seen = new Set();
-  for (const seat of ["Single seat", "Bench seat"]) {
+  for (const seat of ["Single seat", "Touring seat"]) {
     await press(seat);
     await page.waitForTimeout(1500);
     for (const colour of colours) {
@@ -137,22 +137,24 @@ async function options() {
     return (n / (p.length / 4)) * 100;
   }, [a.toString("base64"), b.toString("base64")]);
   const single = await canvas.screenshot();
-  await press("Bench seat"); await page.waitForTimeout(700);
+  await press("Touring seat"); await page.waitForTimeout(700);
   const bench = await canvas.screenshot();
   await press("Single seat"); await page.waitForTimeout(700);
   const swapped = await differ(single, bench);
   const back = await differ(single, await canvas.screenshot());
-  check("bench seat switches on and off", swapped > 1 && back < 0.15, `changed ${swapped.toFixed(2)}% then back to ${back.toFixed(3)}%`);
+  check("touring seat switches on and off", swapped > 1 && back < 0.15, `changed ${swapped.toFixed(2)}% then back to ${back.toFixed(3)}%`);
+  // The camera can still be gliding on a busy computer: wait until two pictures in a row are the same.
+  const settled = async () => { let last = ""; for (let i = 0; i < 30; i++) { await page.waitForTimeout(350); const next = (await canvas.screenshot()).toString("base64"); if (next === last) return; last = next; } };
   // Wheels follow the colour until the visitor picks a pair. After that the pick stays.
   const wheels = () => page.locator('aside img[src*="wheels-"]').evaluateAll((l) => l.map((e) => e.closest("button")).filter((e) => e.getAttribute("aria-pressed") === "true").map((e) => e.getAttribute("aria-label")).join());
   const spokes = 'Stock 18" spokes', alloys = 'OEM 18" alloys', chosen = [];
   for (const colour of ["Rocker Red", "Apex Grey", "Slipstream Blue", "120th Anniversary"]) { await press(colour); chosen.push(await wheels()); }
   check("each colour starts on its factory wheels", chosen.join() === [spokes, alloys, alloys, spokes].join(), chosen.join());
-  await press("Rocker Red"); await press(spokes); await page.waitForTimeout(2500);
+  await press("Rocker Red"); await press(spokes); await settled();
   const spoked = await canvas.screenshot({ path: `${out}/wheels-spokes-1440.png` });
-  await press(alloys); await page.waitForTimeout(1200);
+  await press(alloys); await settled();
   const cast = await canvas.screenshot({ path: `${out}/wheels-alloys-1440.png` });
-  await press(spokes); await page.waitForTimeout(1200);
+  await press(spokes); await settled();
   const toAlloy = await differ(spoked, cast), toSpokes = await differ(spoked, await canvas.screenshot());
   check("wheels switch between spokes and alloys", toAlloy > 0.5 && toSpokes < 0.15, `changed ${toAlloy.toFixed(2)}% then back to ${toSpokes.toFixed(3)}%`);
   for (const [black, silver] of [[spokes, 'Silver 18" spokes']]) {

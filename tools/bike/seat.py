@@ -12,54 +12,80 @@ split("body","seat_stock",lambda x,y,z:(x>.140)&(x<.625)&(z>.187)&((np.abs(y)<.1
 bpy.data.objects.remove(bpy.data.objects["body"])
 split("paint","cowl",lambda x,y,z:x>.40)
 SC_=bpy.data.objects['seat_stock']; SC_.name='seat_scan'
-# ---------- one-piece bench seat, traced from the factory side view
+# ---------- touring seat (node seat_bench): outline traced from the factory side view, panels and stitching from the owner's photos
 LTH=texmat("bench_leather","leather.png",.52,0,"leather_n.png",.55); THR=mat("bench_thread",(128,128,130),0,.7); SBASE=mat("bench_base",(15,15,16),0,.6)
 _i=lambda x,P:np.interp(x,[p[0] for p in P],[p[1] for p in P]); from numpy import convolve
 def smooth(P,w=.010):
     X=np.linspace(P[0][0],P[-1][0],900); Y=_i(X,P); r=int(w/(X[1]-X[0])); k=np.hanning(2*r+3)[1:-1]; k/=k.sum(); Yp=np.r_[2*Y[0]-Y[r:0:-1],Y,2*Y[-1]-Y[-2:-r-2:-1]]; return lambda x:np.interp(x,X,convolve(Yp,k,'valid'))
 TOP=smooth([(.140,.2475),(.165,.2495),(.20,.252),(.24,.255),(.30,.260),(.36,.2645),(.40,.268),(.42,.271),(.44,.276),(.46,.283),(.48,.2915),(.497,.2985),(.52,.2992),(.55,.299),(.60,.297),(.66,.2925),(.70,.287),(.72,.2815),(.74,.274),(.76,.262),(.78,.243),(.795,.220),(.803,.206)],.006)
-SEAM=smooth([(.140,.2355),(.25,.2340),(.35,.2325),(.40,.2350),(.43,.2385),(.45,.2440),(.47,.2520),(.49,.2610),(.51,.2645),(.60,.2640),(.68,.2625),(.72,.258),(.75,.248),(.775,.232),(.795,.212),(.803,.204)],.008)
+SEAM=smooth([(.140,.2355),(.25,.2340),(.35,.2325),(.40,.2350),(.43,.2385),(.45,.2430),(.47,.2468),(.50,.2512),(.55,.2570),(.60,.2608),(.66,.2620),(.70,.2600),(.72,.2570),(.75,.248),(.775,.232),(.795,.212),(.803,.204)],.008)
 BOT=smooth([(.140,.1765),(.20,.1770),(.35,.1810),(.50,.1850),(.60,.1885),(.70,.1935),(.75,.1965),(.803,.2030)],.02)
 def HW(x):
-    w=np.interp(x,[.140,.25,.40,.55,.70,.803],[.1010,.1080,.1155,.1175,.1165,.1130]); t=np.clip((x-.690)/(.8035-.690),0,1); return w*(1-t**2.5)**(1/2.2)
+    w=np.interp(x,[.140,.25,.40,.55,.70,.803],[.1010,.1080,.1155,.1175,.1165,.1130]); t=np.clip((x-.630)/(.8035-.630),0,1); return w*(1-t**3.1)**(1/2.1)
 nS,nC=13,16
 def sect(x):       # half section: bottom edge, side wall, seam, crown to the centre line
     w,b,s,t=float(HW(x)),float(BOT(x)),float(SEAM(x)),float(TOP(x)); s=min(s,t-.0004); b=min(b,s-.0005); q=min(1,w/.09); ws=w-.0125*q; P=[(w-.010*q,b-.004*q),(w-.0025*q,b-.0025*q)]
     for u in np.linspace(0,1,nS): P.append((w+(ws-w)*u**2.4+.0022*math.sin(pi*u)*q,b+(s-b)*u))
     for u in np.linspace(0,1,nC+1)[1:]: y=ws*math.cos(u*pi/2)**.92 if u<1 else 0; P.append((y,s+(t-s)*(1-(y/max(ws,1e-6))**2.5)))
     return P
-xs=np.r_[np.linspace(.140,.40,36),np.linspace(.40,.56,44)[1:],np.linspace(.56,.70,20)[1:],.70+(.8033-.70)*np.sin(np.linspace(0,pi/2,30))[1:]]; V=[];F=[];UVs=[]; iS=2+nS-1
-for x in xs:
-    P=sect(x); full=[(-y,z) for y,z in P]+[(y,z) for y,z in P[-2::-1]]; n=len(full); g=np.r_[0,np.cumsum(np.hypot(*np.diff(np.array(full),axis=0).T))]; g-=g[n//2]
-    for k,(y,z) in enumerate(full):
-        V.append((float(x),y,z)); UVs.append((float(x)/.085,float(g[k])/.085))
-for i in range(len(xs)-1): F+=[(i*n+j,(i+1)*n+j,(i+1)*n+j+1,i*n+j+1) for j in range(n-1)]
+XB=.4935; CV=.044; xs=np.r_[np.linspace(.140,.40,38),np.linspace(.40,.56,46)[1:],np.linspace(.56,.70,20)[1:],.70+(.8033-.70)*np.sin(np.linspace(0,pi/2,30))[1:]]; ib=int(np.argmin(abs(xs-XB))); xs[ib]=XB; iS=2+nS-1; nH=iS+nC+1; n=2*nH-1
+_s=lambda a,b,x:(lambda k:k*k*(3-2*k))(np.clip((x-a)/(b-a),0,1)); fold=lambda x:_s(XB-.105,XB,x)*(1-_s(XB,XB+.06,x))
+def curl(c):      # row ib is the back edge of the rider's panel: straight across the middle, curling forwards into the side seams
+    if c<iS: return -CV*(c/iS)**1.5
+    q=max(0,min(1,(math.cos((c-iS)/nC*pi/2)**.92-.42)/.58)) if c<nH-1 else 0; return -CV*(1-math.sqrt(1-q*q))
+CU=[curl(c) for c in range(nH)]; Vn=np.zeros((len(xs),n,3)); V=[];UVs=[]
+for i,x in enumerate(xs):
+    fw_=float(fold(x)); half=[]
+    for c in range(nH): xe=float(x)+CU[c]*fw_; y,z=sect(xe)[c]; half.append((xe,y,z))
+    Vn[i]=[(a,-b,c_) for a,b,c_ in half]+half[-2::-1]; g=np.r_[0,np.cumsum(np.hypot(*np.diff(Vn[i][:,1:],axis=0).T))]; g-=g[n//2]; V+=[tuple(p) for p in Vn[i]]; UVs+=[(float(Vn[i][k,0])/.085,float(g[k])/.085) for k in range(n)]
+F=[(i*n+j_,(i+1)*n+j_,(i+1)*n+j_+1,i*n+j_+1) for i in range(len(xs)-1) for j_ in range(n-1)]
 F+=[tuple(range(n)),tuple(range((len(xs)-1)*n,len(xs)*n))[::-1]]; F+=[(i*n,i*n+n-1,(i+1)*n+n-1,(i+1)*n) for i in range(len(xs)-1)]
-sk=obj("skin",V,F,LTH,sharp=62); U=sk.data.uv_layers.new(name="UVMap")
+CLO=texmat("seat_cloth","cloth.png",.93,0,"cloth_n.png",.8); sk=obj("skin",V,F,LTH,sharp=62); sk.data.materials.append(CLO); U=sk.data.uv_layers.new(name="UVMap")
+for i in range(ib):
+    for j_ in range(iS,n-1-iS): sk.data.polygons[i*(n-1)+j_].material_index=1
 for l in sk.data.loops: U.data[l.index].uv=UVs[l.vertex_index]
-bn=[fixn(sk)]; Vn=np.array(V).reshape(len(xs),n,3)
-def on(x,k,off):      # point on the skin: k counts section points from the seam towards the centre, off lifts it
-    f=np.interp(x,xs,range(len(xs))); i=min(int(f),len(xs)-2); t=f-i; g=lambda j:Vector(Vn[i,j]*(1-t)+Vn[i+1,j]*t)
-    j0=iS+int(math.floor(k)); r=k-math.floor(k); p=g(j0).lerp(g(j0+1),r); tx=(Vector(Vn[i+1,j0])-Vector(Vn[i,j0])); ty=g(j0+1)-g(j0); nn_=ty.cross(tx); nn_=nn_.normalized() if nn_.length>1e-12 else Vector((0,0,1)); 
-    c=Vector((x,0,.21)); nn_=nn_ if nn_.dot(p-c)>0 else -nn_; return p+nn_*off
-def flip(P,s): return [Vector((p.x,p.y*s,p.z)) for p in P]
-def arclen(P): return np.r_[0,np.cumsum([(P[i+1]-P[i]).length for i in range(len(P)-1)])]
-def stitches(P,pitch=.0046,ln=.0030,r=.00042):
-    a=arclen(P); A=np.array(P); m_=int(a[-1]/pitch); V=[];F=[]
-    for i in range(m_):
+bn=[fixn(sk)]; from mathutils.bvhtree import BVHTree as BVt; bvs=BVt.FromPolygons([Vector(v) for v in V],F)
+def S_(f,c): f=min(max(f,0),len(xs)-1.001); c=min(max(c,0),n-1.001); i,j_=int(f),int(c); a,b=f-i,c-j_; return Vector((Vn[i,j_]*(1-b)+Vn[i,j_+1]*b)*(1-a)+(Vn[i+1,j_]*(1-b)+Vn[i+1,j_+1]*b)*a)
+fr=lambda x:float(np.interp(x,xs,range(len(xs)))); cR=n-1-iS
+def even(P,st): a=np.r_[0,np.cumsum([(P[i+1]-P[i]).length for i in range(len(P)-1)])]; A=np.array(P); e=np.linspace(0,a[-1],max(3,int(a[-1]/st))); return [Vector([np.interp(q,a,A[:,c]) for c in range(3)]) for q in e]
+def drape(P,side,lift):      # move a line sideways along the skin and lay it back down on it
+    Q=[]
+    for i,p in enumerate(P):
+        h=bvs.find_nearest(p); t_=(P[min(i+1,len(P)-1)]-P[max(i-1,0)]).normalized(); nn_=h[1]; nn_=nn_ if nn_.dot(p-Vector((p.x,0,.21)))>0 else -nn_; q=bvs.find_nearest(p+t_.cross(nn_)*side); m=q[1]; m=m if m.dot(q[0]-Vector((q[0].x if q[0].x<.76 else .74,0,.21)))>0 else -m; Q.append(q[0]+m*lift)
+    return Q
+def stitches(P,m=THR,pitch=.0046,ln=.0031,r=.00046):
+    a=np.r_[0,np.cumsum([(P[i+1]-P[i]).length for i in range(len(P)-1)])]; A=np.array(P); V=[];F=[]
+    for i in range(int(a[-1]/pitch)):
         s0=i*pitch+.0008; q=[Vector([np.interp(s0+d,a,A[:,c]) for c in range(3)]) for d in(0,ln/2,ln)]; d=(q[2]-q[0]).normalized(); u=d.orthogonal().normalized(); w=d.cross(u); b=len(V)
         for p,k in((q[0],.5),(q[1],1),(q[2],.5)): V+=[p+(u*math.cos(2*pi*j/4)+w*math.sin(2*pi*j/4))*r*k for j in range(4)]
         F+=[(b+4*c+j,b+4*c+(j+1)%4,b+4*c+4+(j+1)%4,b+4*c+4+j) for c in(0,1) for j in range(4)]
-    return fixn(obj("st",V,F,THR,sharp=180))
-X=np.linspace(.142,.7900,230)
+    return fixn(obj("st",V,F,m,sharp=180))
+REDT=mat("thread_red",(206,38,46),0,.62); DKT=mat("thread_dark",(44,44,46),0,.65)
+A_=[fr(x) for x in np.linspace(.1425,XB,70)]; ride=even([S_(f,iS) for f in A_]+[S_(ib,c) for c in np.linspace(iS,cR,90)[1:]]+[S_(f,cR) for f in A_[::-1][1:]],.0030)
+XT,DT=.655,.112; q_=np.linspace(0,1,40)[1:]; back=[S_(fr(x),iS) for x in np.linspace(XB+.001,XT,40)]+[S_(fr(XT+DT*math.sin(k*pi/2)),iS+nC*k) for k in q_]; back=[S_(ib,iS)]+back; back=even(back+[Vector((p.x,-p.y,p.z)) for p in back[-2::-1]],.0032)
+for P,m in((ride,REDT),(back,DKT)):
+    bn.append(tube("welt",drape(P,0,.0002),.0014,LTH,8))
+    for sd_ in(.0043,-.0043): bn.append(stitches(drape(P,sd_,.0004),m,.0052,.0037,.00062 if m==REDT else .0005))
 for s in(1,-1):
-    bn.append(tube("welt",flip([on(x,0,.0004) for x in X],s),.0013,LTH,8)); bn.append(stitches(flip([on(x,.0,.0004)+(on(x,1.4,.0002)-on(x,0,0)).normalized()*.0042 for x in X],s))); bn.append(stitches(flip([on(x,0,.0003)+(on(x,-1,.0)-on(x,0,0)).normalized()*.0042 for x in X],s)))
-    p=Vector((.555,float(HW(.555))+.0008,.2150)); bn.append(tube("plug",flip([p+Vector((0,d,0)) for d in(-.004,.0006,.0012,.0012)],s),[.0088,.0088,.0075,.0045],SBASE,28)); bn.append(tube("plug2",flip([p+Vector((0,d,0)) for d in(-.004,.0004,.0004)],s),[.0036,.0036,.0010],BLK,16))
-# seam across the crest between rider and passenger
-for x0,mt in((.4935,0),(.4892,1),(.4978,1)):
-    P=[on(x0,k,.0003) for k in np.linspace(0,nC-.001,40)]; P=[Vector((p.x,-abs(p.y),p.z)) for p in P]+[Vector((p.x,abs(p.y),p.z)) for p in P[::-1]]; P=[p for i,p in enumerate(P) if i==0 or (p-P[i-1]).length>1e-6]; bn.append(stitches(P) if mt else tube("welt",P,.0012,LTH,8))
+    c=Vector((.5600,float(HW(.56)),.2130)); y_=Vector((0,s,0)); bn.append(turned([(0,.0034),(.0040,.0034),(.0040,.0060),(.0110,.0060),(.0126,.0050),(.0128,.0036),(.0128,-.0040)],c-y_*.0014,y_,SBASE,48)); bn.append(rod(c+y_*.0018,c+y_*.0022,.0040,BLK,6))
+    TAG=texmat("seat_tag","touring-tag.png",.75,0) if s>0 else TAG; T0,T1=S_(fr(.6480),cR if s>0 else iS),S_(fr(.6920),cR if s>0 else iS); ax=(T1-T0).normalized(); G=[]
+    for b in np.linspace(0,1,5):
+        for a in np.linspace(0,1,9):
+            p=T0.lerp(T1,a); p=Vector((p.x,p.y,p.z-.0165*b)); h=bvs.find_nearest(p); G.append(h[0]+Vector((0,s*(.0009+.0016*math.sin(b*2.2)),0)))
+    f_=[(i*9+j,i*9+j+1,i*9+10+j,i*9+9+j) for i in range(4) for j in range(8)]; o=obj("tag",G,f_,TAG,sharp=180); U=o.data.uv_layers.new(name="UVMap")
+    if o.data.polygons[0].normal.y*s<0: o.data.flip_normals()
+    for l in o.data.loops: i,j=divmod(l.vertex_index,9); U.data[l.index].uv=(j/8 if s<0 else 1-j/8,1-i/4)
+    bn.append(o)
+# the logo pressed into the back
+c0=Vector((.8,0,.2200)); h=bvs.ray_cast(Vector((1,0,.2200)),Vector((-1,0,0))); c0=h[0]; nz=h[1] if h[1].x>0 else -h[1]; up_=(Vector((0,0,1))-nz*nz.z).normalized(); rt=up_.cross(nz); PRS=texmat("decal_seat","seat-logo.png",.5,0,alpha=True,ext='EXTEND'); G=[]
+for b in np.linspace(-1,1,13):
+    for a in np.linspace(-1,1,13): p=c0+rt*(a*.0200)+up_*(b*.0200); h=bvs.ray_cast(p+nz*.05,-nz); G.append((h[0]+nz*.0005) if h[0] else p)
+o=obj("press",G,[(i*13+j,i*13+j+1,i*13+14+j,i*13+13+j) for i in range(12) for j in range(12)],PRS,sharp=180); U=o.data.uv_layers.new(name="UVMap")
+if o.data.polygons[70].normal.dot(nz)<0: o.data.flip_normals()
+for l in o.data.loops: i,j=divmod(l.vertex_index,13); U.data[l.index].uv=(j/12,i/12)
+bn.append(o)
 # moulded base the cushion sits on
-rx=np.linspace(.146,.794,70); q=[(float(x),-float(HW(x))*.965) for x in rx]; q=q+[(x,-y) for x,y in q[::-1]]; V=[(x,y,float(BOT(x))+dz) for dz in(-.0085,.002) for x,y in q]; m_=len(q); bn.append(fixn(obj("base",V,[tuple(range(m_))[::-1],tuple(range(m_,2*m_))]+[(i,(i+1)%m_,m_+(i+1)%m_,m_+i) for i in range(m_)],SBASE,sharp=40)))
+rx=np.r_[np.linspace(.146,.70,50),.70+.1025*np.sin(np.linspace(0,pi/2,32))[1:]]; q=[(float(x),-float(HW(x))*.965) for x in rx]; q=q+[(x,-y) for x,y in q[::-1]]; V=[(x,y,float(BOT(x))+dz) for dz in(-.0085,.002) for x,y in q]; m_=len(q); bn.append(fixn(obj("base",V,[tuple(range(m_))[::-1],tuple(range(m_,2*m_))]+[(i,(i+1)%m_,m_+(i+1)%m_,m_+i) for i in range(m_)],SBASE,sharp=40)))
 if any(o.data.color_attributes for o in bpy.data.objects if o.type=='MESH'):
     pass
 SB=join("seat_bench",bn)
