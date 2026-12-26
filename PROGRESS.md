@@ -666,3 +666,6 @@ Open / for the owner
 - Low on the right there was a hole between the point of the side panel and the shock. `rear.py` now also has the inner fender ahead of the
   tyre, the tray behind the shock and a crisp panel point in place of the ragged one. Duke checks 14 of 14 again.
 - Still rough: one orange frame tube ends in a visible flat cut under the tank.
+- Second go at the area round the rear shock (2026-12-27), because the first fill was a plain block. Rebuilt from the side photos on a ruler:
+  domed tyre hugger with its tongue, slim forked footrest arms with heel plates, frame gusset and strut by the shock, trimmed side panel
+  points, one smooth lower left panel, and a slim tray tucked up between the panels. The block is gone. Duke checks 14 of 14, 7.3 MB.
