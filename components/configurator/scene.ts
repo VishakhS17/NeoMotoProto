@@ -302,14 +302,14 @@ export async function createBikeScene(
   }
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lights = createLights({ scene, bike, renderer, lampGroup: groups.headlight[0].group, lamps: model.lamps, still: reduced });
+  const lights = createLights({ scene, bike, renderer, lampGroup: groups.headlight?.[0]?.group ?? bike, lamps: model.lamps, still: reduced });
 
   const setHeadlight = (id: string) => {
     for (const [key, { node }] of Object.entries(model.headlights)) {
       const lamp = bike.getObjectByName(node);
       if (lamp) lamp.visible = key === id;
     }
-    lights.set({ lamp: model.headlights[id].lamp });
+    if (model.headlights[id]) lights.set({ lamp: model.headlights[id].lamp });
   };
 
   setHeadlight(defaults.headlight);

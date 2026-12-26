@@ -614,3 +614,10 @@ Open / for the owner
   Continental GT 650 is in 3D; the others say so. It chooses what the configurator shows and does not filter the shop.
 - The GT's data moved to `components/configurator/bikes/continental-gt-650/`; the 3D code takes any bike. Eight settled views of the GT are
   pixel for pixel the same as before. Checks: 81 of 81.
+
+### Configurator: 390 Duke early preview (2026-12-26)
+
+- `/configurator/390-duke` shows the owner's Meshy model, cut from 3.9 million to 520,000 triangles (137 MB to 7.9 MB). It is one solid
+  piece: views, zoom and turntable only, and the page says it is an early preview. The parts still have to be built.
+- `tools/bike/390-duke/`: `place.py` scales it by its wheels into the GT's model space, `preview.mjs` slims it. Outline matches the side
+  photos closely; mirrors about 3 cm low; shock, headlight, engine, exhaust colour, screen and lettering need rebuilding.

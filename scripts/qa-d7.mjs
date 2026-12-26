@@ -309,6 +309,24 @@ async function bikes() {
   check("an unknown bike is not found", (await fetch(`${base}/configurator/no-such-bike`)).status === 404);
   check("bikes: no console errors", errors.length === 0, errors.slice(0, 2).join(" | "));
 }
+// The 390 Duke is an early preview: one solid model, so only the views, zoom and turntable.
+async function dukePreview() {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 2000 } });
+  const errors = [];
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`${base}/configurator/390-duke`);
+  const ready = await page.locator('[data-bike-canvas][data-status="ready"]').waitFor({ timeout: 45000 }).then(() => true, () => false);
+  check("390 Duke loads in 3D", ready);
+  const cards = await page.locator("aside h2").allTextContents();
+  check("390 Duke shows only the cards that work", cards.length === 1 && cards[0].startsWith("View"), cards.join());
+  check("390 Duke says it is an early preview", await page.getByText("This is an early preview").isVisible());
+  const canvas = plain(page.locator("[data-bike-canvas]")), seen = new Set(), views = ["Three-quarter", "Left", "Right", "Front", "Rear", "Screen", "Headlight", "Engine"];
+  for (const v of views) { await page.locator("aside").getByRole("button", { name: v, exact: true }).click(); await page.waitForTimeout(2200); seen.add((await canvas.screenshot({ path: `${out}/duke-${v.toLowerCase()}-1440.png` })).toString("base64")); }
+  check("390 Duke has eight different views", seen.size === views.length, `${seen.size}`);
+  check("390 Duke: no console errors or warnings", errors.length === 0, errors.slice(0, 2).join(" | "));
+  await page.close();
+}
 // The way in: top bar, phone menu and the old address.
 async function entrances() {
   const errors = [];
@@ -332,7 +350,7 @@ async function entrances() {
   }
   check("entrances: no console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 }
-await Promise.all([entrances(), run(360, 780), run(768, 1024), run(1440, 900), options(), boltOns(), lightsAndZoom(), bikes()]);
+await Promise.all([entrances(), run(360, 780), run(768, 1024), run(1440, 900), options(), boltOns(), lightsAndZoom(), bikes(), dukePreview()]);
 await browser.close();
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

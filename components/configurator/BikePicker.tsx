@@ -50,7 +50,7 @@ export function BikePicker({ bikeId }: { bikeId: string }) {
                                 )}
                               >
                                 <span className="font-semibold">{b.name}</span>
-                                <span className={cn("text-xs", b.ready ? "font-semibold text-brand" : "text-ink-3")}>{b.ready ? "Ready in 3D" : "3D coming soon"}</span>
+                                <span className={cn("text-xs", b.ready ? "font-semibold text-brand" : "text-ink-3")}>{b.ready === "full" ? "Ready in 3D" : b.ready ? "Early 3D preview" : "3D coming soon"}</span>
                               </Link>
                             </li>
                           ))}

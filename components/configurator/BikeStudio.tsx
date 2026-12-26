@@ -3,6 +3,7 @@
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { BikeModel, BikeOptions } from "./bikes/types";
+import { options as duke390 } from "./bikes/390-duke/options";
 import { options as gt650 } from "./bikes/continental-gt-650/options";
 import { OptionCard, OptionTiles } from "./OptionCard";
 import type { BikeScene } from "./scene";
@@ -23,6 +24,7 @@ const off = "border-line-strong bg-surface text-ink hover:border-ink";
 /** The bikes that have a 3D model. The heavy part loads only for the bike that is opened. */
 const STUDIOS: Record<string, { options: BikeOptions; load: () => Promise<{ model: BikeModel }> }> = {
   "continental-gt-650": { options: gt650, load: () => import("./bikes/continental-gt-650/model") },
+  "390-duke": { options: duke390, load: () => import("./bikes/390-duke/model") },
 };
 
 export function BikeStudio({ bikeId, name }: { bikeId: string; name: string }) {
@@ -33,16 +35,16 @@ export function BikeStudio({ bikeId, name }: { bikeId: string; name: string }) {
   const [progress, setProgress] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [view, setView] = useState("hero");
-  const [headlight, setHeadlight] = useState(options.headlights[0].id);
-  const [seat, setSeat] = useState(options.seats(options.defaultColour)[0].id);
-  const [mirrors, setMirrors] = useState(options.mirrors[0].id);
-  const [windshield, setWindshield] = useState(options.windshields[0].id);
+  const [headlight, setHeadlight] = useState(options.headlights[0]?.id ?? "");
+  const [seat, setSeat] = useState(options.seats(options.defaultColour)[0]?.id ?? "");
+  const [mirrors, setMirrors] = useState(options.mirrors[0]?.id ?? "");
+  const [windshield, setWindshield] = useState(options.windshields[0]?.id ?? "none");
   const [protection, setProtection] = useState<string[]>([]);
   const [colour, setColour] = useState(options.defaultColour);
   // Empty until the visitor picks: until then each colour shows its factory wheels.
   const [wheelPick, setWheelPick] = useState<string | null>(null);
   // One card is open at a time, so the panel stays short.
-  const [card, setCard] = useState<CardId | null>("colour");
+  const [card, setCard] = useState<CardId | null>(options.colours.length > 1 ? "colour" : "view");
   const [lit, setLit] = useState(false);
   const [high, setHigh] = useState(false);
   const [indicators, setIndicators] = useState(true);
@@ -58,9 +60,9 @@ export function BikeStudio({ bikeId, name }: { bikeId: string; name: string }) {
     let made: BikeScene | null = null;
     const start = {
       colour: options.defaultColour,
-      seat: options.seats(options.defaultColour)[0].id,
-      headlight: options.headlights[0].id,
-      mirrors: options.mirrors[0].id,
+      seat: options.seats(options.defaultColour)[0]?.id ?? "",
+      headlight: options.headlights[0]?.id ?? "",
+      mirrors: options.mirrors[0]?.id ?? "",
       wheels: factoryWheels(options.defaultColour),
     };
     Promise.all([import("./scene"), load()])
@@ -93,7 +95,8 @@ export function BikeStudio({ bikeId, name }: { bikeId: string; name: string }) {
   return (
     <>
       <p className="mt-2 max-w-2xl text-ink-2">
-        Drag to turn the bike. Double-click a part, pinch or use the buttons to get closer. Open a card to change the colour, wheels, seat, mirrors and more.
+        Drag to turn the bike. Double-click a part, pinch or use the buttons to get closer.{" "}
+        {options.preview ? "This is an early preview: colours, options and working lights come next." : "Open a card to change the colour, wheels, seat, mirrors and more."}
       </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -142,213 +145,231 @@ export function BikeStudio({ bikeId, name }: { bikeId: string; name: string }) {
         </div>
 
         <aside className="space-y-3 [overflow-anchor:none]">
-          <OptionCard title="Exterior colours" count={1} {...cardProps("colour")}>
-            <OptionTiles
-              options={options.colours.map(({ id, name: label }) => ({ id, label }))}
-              value={colour}
-              pictures={options.pictures}
-              folder="colour"
-              wide
-              disabled={!ready}
-              onPick={(id) => {
-                setColour(id);
-                bike.current?.setColour(id);
-                bike.current?.setWheels(wheelPick ?? factoryWheels(id));
-              }}
-            />
-          </OptionCard>
+          {options.colours.length > 1 && (
+            <OptionCard title="Exterior colours" count={1} {...cardProps("colour")}>
+              <OptionTiles
+                options={options.colours.map(({ id, name: label }) => ({ id, label }))}
+                value={colour}
+                pictures={options.pictures}
+                folder="colour"
+                wide
+                disabled={!ready}
+                onPick={(id) => {
+                  setColour(id);
+                  bike.current?.setColour(id);
+                  bike.current?.setWheels(wheelPick ?? factoryWheels(id));
+                }}
+              />
+            </OptionCard>
+          )}
 
-          <OptionCard title="Wheels" count={1} {...cardProps("wheels")}>
-            <OptionTiles
-              options={options.wheels}
-              value={wheels}
-              pictures={options.pictures}
-              folder="wheels"
-              extra={wheels === factoryWheels(colour) ? `Standard on ${colourName}` : `Optional on ${colourName}`}
-              disabled={!ready}
-              onPick={(id) => {
-                setWheelPick(id);
-                bike.current?.setWheels(id);
-                setVisible((v) => ({ ...v, wheels: true }));
-                bike.current?.setVisible("wheels", true);
-                setView("right");
-                bike.current?.goTo("right");
-              }}
-            />
-          </OptionCard>
+          {options.wheels.length > 0 && (
+            <OptionCard title="Wheels" count={1} {...cardProps("wheels")}>
+              <OptionTiles
+                options={options.wheels}
+                value={wheels}
+                pictures={options.pictures}
+                folder="wheels"
+                extra={wheels === factoryWheels(colour) ? `Standard on ${colourName}` : `Optional on ${colourName}`}
+                disabled={!ready}
+                onPick={(id) => {
+                  setWheelPick(id);
+                  bike.current?.setWheels(id);
+                  setVisible((v) => ({ ...v, wheels: true }));
+                  bike.current?.setVisible("wheels", true);
+                  setView("right");
+                  bike.current?.goTo("right");
+                }}
+              />
+            </OptionCard>
+          )}
 
-          <OptionCard title="Seat" count={1} {...cardProps("seat")}>
-            <OptionTiles
-              options={options.seats(colour)}
-              value={seat}
-              pictures={options.pictures}
-              folder="seat"
-              disabled={!ready}
-              onPick={(id) => {
-                setSeat(id);
-                bike.current?.setSeat(id);
-                setView("rear");
-                bike.current?.goTo("rear");
-              }}
-            />
-          </OptionCard>
+          {options.seats(colour).length > 0 && (
+            <OptionCard title="Seat" count={1} {...cardProps("seat")}>
+              <OptionTiles
+                options={options.seats(colour)}
+                value={seat}
+                pictures={options.pictures}
+                folder="seat"
+                disabled={!ready}
+                onPick={(id) => {
+                  setSeat(id);
+                  bike.current?.setSeat(id);
+                  setView("rear");
+                  bike.current?.goTo("rear");
+                }}
+              />
+            </OptionCard>
+          )}
 
-          <OptionCard title="Headlight" count={1} {...cardProps("headlight")}>
-            <OptionTiles
-              options={options.headlights}
-              value={headlight}
-              pictures={options.pictures}
-              folder="headlight"
-              disabled={!ready}
-              onPick={(id) => {
-                setHeadlight(id);
-                bike.current?.setHeadlight(id);
-                setVisible((v) => ({ ...v, headlight: true }));
-                bike.current?.setVisible("headlight", true);
-                setView("headlight");
-                bike.current?.goTo("headlight");
-              }}
-            />
-          </OptionCard>
+          {options.headlights.length > 0 && (
+            <OptionCard title="Headlight" count={1} {...cardProps("headlight")}>
+              <OptionTiles
+                options={options.headlights}
+                value={headlight}
+                pictures={options.pictures}
+                folder="headlight"
+                disabled={!ready}
+                onPick={(id) => {
+                  setHeadlight(id);
+                  bike.current?.setHeadlight(id);
+                  setVisible((v) => ({ ...v, headlight: true }));
+                  bike.current?.setVisible("headlight", true);
+                  setView("headlight");
+                  bike.current?.goTo("headlight");
+                }}
+              />
+            </OptionCard>
+          )}
 
-          <OptionCard title="Mirrors" count={1} {...cardProps("mirrors")}>
-            <OptionTiles
-              options={options.mirrors}
-              value={mirrors}
-              pictures={options.pictures}
-              folder="mirrors"
-              disabled={!ready}
-              onPick={(id) => {
-                setMirrors(id);
-                bike.current?.setMirrors(id);
-                setView("hero");
-                bike.current?.goTo("hero");
-              }}
-            />
-          </OptionCard>
+          {options.mirrors.length > 0 && (
+            <OptionCard title="Mirrors" count={1} {...cardProps("mirrors")}>
+              <OptionTiles
+                options={options.mirrors}
+                value={mirrors}
+                pictures={options.pictures}
+                folder="mirrors"
+                disabled={!ready}
+                onPick={(id) => {
+                  setMirrors(id);
+                  bike.current?.setMirrors(id);
+                  setView("hero");
+                  bike.current?.goTo("hero");
+                }}
+              />
+            </OptionCard>
+          )}
 
-          <OptionCard title="Windshield" count={windshield === "none" ? 0 : 1} {...cardProps("windshield")}>
-            <OptionTiles
-              options={options.windshields}
-              value={windshield}
-              pictures={options.pictures}
-              folder="windshield"
-              disabled={!ready}
-              onPick={(id) => {
-                setWindshield(id);
-                bike.current?.setWindshield(id);
-                setView("hero");
-                bike.current?.goTo("hero");
-              }}
-            />
-          </OptionCard>
+          {options.windshields.length > 0 && (
+            <OptionCard title="Windshield" count={windshield === "none" ? 0 : 1} {...cardProps("windshield")}>
+              <OptionTiles
+                options={options.windshields}
+                value={windshield}
+                pictures={options.pictures}
+                folder="windshield"
+                disabled={!ready}
+                onPick={(id) => {
+                  setWindshield(id);
+                  bike.current?.setWindshield(id);
+                  setView("hero");
+                  bike.current?.goTo("hero");
+                }}
+              />
+            </OptionCard>
+          )}
 
-          <OptionCard title="Protection" count={protection.length} {...cardProps("protection")}>
-            <OptionTiles
-              options={options.protection}
-              value={protection}
-              pictures={options.pictures}
-              folder="protection"
-              extra="One crash guard, one sump guard, or both. Press again to remove."
-              disabled={!ready}
-              onPick={(id) => {
-                // One crash guard and one sump guard fit at a time, so a new finish replaces the old one.
-                const others = protection.filter((p) => p !== id && p.split("-")[0] !== id.split("-")[0]);
-                const next = protection.includes(id) ? others : [...others, id];
-                setProtection(next);
-                bike.current?.setProtection(next);
-                setView("hero");
-                bike.current?.goTo("hero");
-              }}
-            />
-          </OptionCard>
+          {options.protection.length > 0 && (
+            <OptionCard title="Protection" count={protection.length} {...cardProps("protection")}>
+              <OptionTiles
+                options={options.protection}
+                value={protection}
+                pictures={options.pictures}
+                folder="protection"
+                extra="One crash guard, one sump guard, or both. Press again to remove."
+                disabled={!ready}
+                onPick={(id) => {
+                  // One crash guard and one sump guard fit at a time, so a new finish replaces the old one.
+                  const others = protection.filter((p) => p !== id && p.split("-")[0] !== id.split("-")[0]);
+                  const next = protection.includes(id) ? others : [...others, id];
+                  setProtection(next);
+                  bike.current?.setProtection(next);
+                  setView("hero");
+                  bike.current?.goTo("hero");
+                }}
+              />
+            </OptionCard>
+          )}
 
-          <OptionCard title="Lights" {...cardProps("lights")}>
-            {(
-              [
-                ["Bike lights", lit, ["Lights off", "Lights on"], setLit, "lit", false],
-                ["Headlight beam", high, ["Low beam", "High beam"], setHigh, "high", !lit],
-                ["Indicators", indicators, ["Indicators off", "Indicators on"], setIndicators, "indicators", !lit],
-                ["Surroundings", night, ["Day", "Night"], setNight, "night", false],
-              ] as const
-            ).map(([name, value, labels, set, key, idle]) => (
-              <div key={name} role="group" aria-label={name} className="mt-4 first:mt-0">
-                <p className="font-semibold">{name}</p>
-                <div className="mt-2 flex gap-2">
-                  {labels.map((label, i) => {
-                    const chosen = value === (i === 1);
-                    return (
-                      <button
-                        key={label}
-                        type="button"
-                        disabled={!ready || idle}
-                        aria-pressed={chosen}
-                        className={`${chip} flex-1 disabled:opacity-45 ${chosen ? on : off}`}
-                        onClick={() => {
-                          set(i === 1);
-                          bike.current?.setLights({ [key]: i === 1 });
-                        }}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
+          {!options.preview && (
+            <OptionCard title="Lights" {...cardProps("lights")}>
+              {(
+                [
+                  ["Bike lights", lit, ["Lights off", "Lights on"], setLit, "lit", false],
+                  ["Headlight beam", high, ["Low beam", "High beam"], setHigh, "high", !lit],
+                  ["Indicators", indicators, ["Indicators off", "Indicators on"], setIndicators, "indicators", !lit],
+                  ["Surroundings", night, ["Day", "Night"], setNight, "night", false],
+                ] as const
+              ).map(([name, value, labels, set, key, idle]) => (
+                <div key={name} role="group" aria-label={name} className="mt-4 first:mt-0">
+                  <p className="font-semibold">{name}</p>
+                  <div className="mt-2 flex gap-2">
+                    {labels.map((label, i) => {
+                      const chosen = value === (i === 1);
+                      return (
+                        <button
+                          key={label}
+                          type="button"
+                          disabled={!ready || idle}
+                          aria-pressed={chosen}
+                          className={`${chip} flex-1 disabled:opacity-45 ${chosen ? on : off}`}
+                          onClick={() => {
+                            set(i === 1);
+                            bike.current?.setLights({ [key]: i === 1 });
+                          }}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </OptionCard>
-
-          <OptionCard title="Parts shown" count={options.parts.filter((p) => visible[p.id]).length} {...cardProps("parts")}>
-            <ul className="divide-y divide-line border-y border-line">
-              {options.parts.map((p) => (
-                <li key={p.id}>
-                  <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-2">
-                    <span>
-                      <span className="block font-semibold">{p.label}</span>
-                      <span className="block text-sm text-ink-3">{noteOf(p.id, p.note)}</span>
-                    </span>
-                    <input
-                      type="checkbox"
-                      className="size-5 accent-brand"
-                      disabled={!ready}
-                      checked={visible[p.id]}
-                      onChange={(e) => {
-                        const show = e.target.checked;
-                        setVisible((v) => ({ ...v, [p.id]: show }));
-                        bike.current?.setVisible(p.id, show);
-                      }}
-                    />
-                  </label>
-                </li>
               ))}
-            </ul>
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                disabled={!ready}
-                aria-pressed={apart}
-                className={`${chip} flex-1 ${apart ? on : off}`}
-                onClick={() => {
-                  setApart(!apart);
-                  bike.current?.setApart(apart ? 0 : 1);
-                }}
-              >
-                Pull apart
-              </button>
-              <button
-                type="button"
-                disabled={!ready}
-                aria-pressed={turning}
-                className={`${chip} flex-1 ${turning ? on : off}`}
-                onClick={() => {
-                  setTurning(!turning);
-                  bike.current?.setAutoTurn(!turning);
-                }}
-              >
-                Turntable
-              </button>
-            </div>
-          </OptionCard>
+            </OptionCard>
+          )}
+
+          {options.parts.length > 0 && (
+            <OptionCard title="Parts shown" count={options.parts.filter((p) => visible[p.id]).length} {...cardProps("parts")}>
+              <ul className="divide-y divide-line border-y border-line">
+                {options.parts.map((p) => (
+                  <li key={p.id}>
+                    <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 py-2">
+                      <span>
+                        <span className="block font-semibold">{p.label}</span>
+                        <span className="block text-sm text-ink-3">{noteOf(p.id, p.note)}</span>
+                      </span>
+                      <input
+                        type="checkbox"
+                        className="size-5 accent-brand"
+                        disabled={!ready}
+                        checked={visible[p.id]}
+                        onChange={(e) => {
+                          const show = e.target.checked;
+                          setVisible((v) => ({ ...v, [p.id]: show }));
+                          bike.current?.setVisible(p.id, show);
+                        }}
+                      />
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  disabled={!ready}
+                  aria-pressed={apart}
+                  className={`${chip} flex-1 ${apart ? on : off}`}
+                  onClick={() => {
+                    setApart(!apart);
+                    bike.current?.setApart(apart ? 0 : 1);
+                  }}
+                >
+                  Pull apart
+                </button>
+                <button
+                  type="button"
+                  disabled={!ready}
+                  aria-pressed={turning}
+                  className={`${chip} flex-1 ${turning ? on : off}`}
+                  onClick={() => {
+                    setTurning(!turning);
+                    bike.current?.setAutoTurn(!turning);
+                  }}
+                >
+                  Turntable
+                </button>
+              </div>
+            </OptionCard>
+          )}
 
           <OptionCard title="View" {...cardProps("view")}>
             <div className="flex flex-wrap gap-2">
@@ -367,6 +388,20 @@ export function BikeStudio({ bikeId, name }: { bikeId: string; name: string }) {
                   {v.label}
                 </button>
               ))}
+              {options.parts.length === 0 && (
+                <button
+                  type="button"
+                  disabled={!ready}
+                  aria-pressed={turning}
+                  className={`${chip} ${turning ? on : off}`}
+                  onClick={() => {
+                    setTurning(!turning);
+                    bike.current?.setAutoTurn(!turning);
+                  }}
+                >
+                  Turntable
+                </button>
+              )}
             </div>
           </OptionCard>
         </aside>

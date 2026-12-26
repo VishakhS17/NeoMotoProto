@@ -10,8 +10,10 @@ export interface Choice {
 
 export type V3 = [number, number, number];
 
-/** What the options panel offers for one bike. No three.js here, so the page can show it before the 3D code loads. */
+/** What the options panel offers for one bike. An empty list leaves its card out. No three.js here, so the page can show it before the 3D code loads. */
 export interface BikeOptions {
+  /** An early look at the raw 3D scan: it says so on the page, and its lamps do not work yet. */
+  preview?: true;
   /** Folder in public that holds this bike's option pictures. */
   pictures: string;
   colours: { id: string; name: string }[];
@@ -43,7 +45,7 @@ export interface BikeModel {
   url: string;
   /** Contact shadow baked in Blender, laid on the ground under the wheels. */
   shadow: { url: string; size: [number, number]; y: number };
-  /** Parts that can be hidden or pulled apart, each turning about its pivot. Must include `headlight`. */
+  /** Parts that can be hidden or pulled apart, each turning about its pivot. The beam comes from `headlight`. */
   parts: Record<string, { node: string; pivot?: V3; out: V3 }[]>;
   headlights: Record<string, { node: string; lamp: "led" | "halogen" }>;
   seats: Record<string, string[]>;

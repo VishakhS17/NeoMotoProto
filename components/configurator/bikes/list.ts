@@ -7,7 +7,8 @@ export interface Bike {
   name: string;
   brand: Brand;
   type: string;
-  ready?: true;
+  /** `preview` is the raw 3D scan, before its parts are built. */
+  ready?: "full" | "preview";
 }
 
 export const BRANDS: { id: Brand; name: string }[] = [
@@ -19,6 +20,8 @@ export const DEFAULT_BIKE = "continental-gt-650";
 
 const group = (brand: Brand, type: string, names: string[]): Bike[] =>
   names.map((name) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, brand, type }));
+
+const READY: Record<string, Bike["ready"]> = { "continental-gt-650": "full", "390-duke": "preview" };
 
 export const BIKES: Bike[] = [
   ...group("royal-enfield", "Pure sport", ["Continental GT 650"]),
@@ -32,7 +35,7 @@ export const BIKES: Bike[] = [
   ...group("ktm", "Supersport", ["RC 160", "RC 200", "RC 390", "RC GP"]),
   ...group("ktm", "Adventure", ["250 Adventure", "390 Adventure", "390 Adventure X", "390 Adventure S", "390 Adventure R"]),
   ...group("ktm", "Enduro", ["390 Enduro R"]),
-].map((b) => (b.id === DEFAULT_BIKE ? { ...b, ready: true as const } : b));
+].map((b) => ({ ...b, ready: READY[b.id] }));
 
 export const findBike = (id: string) => BIKES.find((b) => b.id === id);
 export const brandName = (id: Brand) => BRANDS.find((b) => b.id === id)!.name;
