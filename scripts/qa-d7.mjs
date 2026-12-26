@@ -309,23 +309,65 @@ async function bikes() {
   check("an unknown bike is not found", (await fetch(`${base}/configurator/no-such-bike`)).status === 404);
   check("bikes: no console errors", errors.length === 0, errors.slice(0, 2).join(" | "));
 }
-// The 390 Duke is an early preview: one solid model, so only the views, zoom and turntable.
-async function dukePreview() {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 2000 } });
-  const errors = [];
+// The 390 Duke: colours, views, lights and parts on one page, every KTM accessory on another.
+async function openDuke(width = 1440, height = 1700) {
+  const page = await browser.newPage({ viewport: { width, height } }), errors = [];
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
   await page.goto(`${base}/configurator/390-duke`);
   const ready = await page.locator('[data-bike-canvas][data-status="ready"]').waitFor({ timeout: 45000 }).then(() => true, () => false);
+  const canvas = plain(page.locator("[data-bike-canvas]")), aside = page.locator("aside");
+  /** A picture once the camera has landed: two in a row that match. */
+  const settled = async (file) => { let last = ""; for (let i = 0; i < 14; i++) { await page.waitForTimeout(350); const now = (await canvas.screenshot()).toString("base64"); if (now === last) break; last = now; } if (file) writeFileSync(`${out}/duke-${file}-${width}.png`, Buffer.from(last, "base64")); return last; };
+  const press = async (name) => aside.getByRole("button", { name, exact: true }).click();
+  return { page, errors, ready, canvas, aside, settled, press };
+}
+const DUKE_CARDS = ["Protection", "Exhaust", "Seat and tail", "Luggage", "Screen, mirrors and trim", "Graphics kits"];
+async function dukeLooks() {
+  const { page, errors, ready, aside, settled, press } = await openDuke();
   check("390 Duke loads in 3D", ready);
-  const cards = await page.locator("aside h2").allTextContents();
-  check("390 Duke shows only the cards that work", cards.length === 1 && cards[0].startsWith("View"), cards.join());
-  check("390 Duke says it is an early preview", await page.getByText("This is an early preview").isVisible());
-  const canvas = plain(page.locator("[data-bike-canvas]")), seen = new Set(), views = ["Three-quarter", "Left", "Right", "Front", "Rear", "Screen", "Headlight", "Engine"];
-  for (const v of views) { await page.locator("aside").getByRole("button", { name: v, exact: true }).click(); await page.waitForTimeout(2200); seen.add((await canvas.screenshot({ path: `${out}/duke-${v.toLowerCase()}-1440.png` })).toString("base64")); }
-  check("390 Duke has eight different views", seen.size === views.length, `${seen.size}`);
-  check("390 Duke: no console errors or warnings", errors.length === 0, errors.slice(0, 2).join(" | "));
+  const cards = (await page.locator("aside h2").allTextContents()).map((c) => c.replace(/\d.*$/, ""));
+  check("390 Duke has every card", cards.join() === ["Exterior colours", ...DUKE_CARDS, "Lights", "Parts shown", "View"].join(), cards.join("|"));
+  check("390 Duke no longer says preview", !(await page.getByText("early preview").count()));
+  const colours = await aside.locator("button[aria-pressed]:visible").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label"))), looks = new Set();
+  for (const c of colours) { await press(c); await page.waitForTimeout(700); looks.add(await settled(`colour-${c.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`)); }
+  check("390 Duke has five different colours", colours.length === 5 && looks.size === 5, `${looks.size}`);
+  await press(colours[0]);
+  await openCard(page, "View"); await page.waitForTimeout(250);
+  const views = await aside.locator("button[aria-pressed]:visible").allTextContents(), seen = new Set();
+  for (const v of views.filter((v) => v !== "Turntable")) { await press(v); seen.add(await settled(`view-${v.toLowerCase().replace(" ", "-")}`)); }
+  check("390 Duke views all differ", seen.size === 10, `${seen.size}`);
+  await press("Three-quarter"); const day = await settled();
+  await openCard(page, "Lights"); await press("Lights on"); await press("Indicators off"); const lit = await settled("lit"); await press("Night"); await page.waitForTimeout(900); const low = await settled("night-low"); await press("High beam"); await page.waitForTimeout(500); const high = await settled("night-high");
+  check("390 Duke lights, night and high beam each change the picture", new Set([day, lit, low, high]).size === 4);
+  await press("Day"); await press("Lights off"); await openCard(page, "Parts shown"); await press("Pull apart"); await page.waitForTimeout(1500); await settled("apart"); await press("Pull apart"); await page.waitForTimeout(1500);
+  const whole = await settled(); await aside.getByRole("checkbox").nth(1).uncheck(); check("390 Duke exhaust can be hidden", (await settled()) !== whole);
+  check("390 Duke looks: no console errors or warnings", errors.length === 0, errors.slice(0, 2).join(" | "));
   await page.close();
+}
+async function dukeParts() {
+  const { page, errors, aside, settled, press } = await openDuke();
+  let fitted = 0; const same = [];
+  for (const card of DUKE_CARDS) {
+    await openCard(page, card); await page.waitForTimeout(250);
+    for (const name of await aside.locator("button[aria-pressed]:visible").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label")))) {
+      await press(name); const on = await settled(`part-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`); await press(name); const off = await settled(); fitted++;
+      if (on === off) same.push(name);
+    }
+  }
+  check("390 Duke: every accessory shows on the bike and comes off", fitted === 25 && !same.length, `${fitted} ${same.join()}`);
+  const pictures = await page.evaluate(async () => (await Promise.all([...document.querySelectorAll("aside img")].map(async (i) => (await i.decode().then(() => i.naturalWidth, () => 0))))).filter((w) => !w).length);
+  check("390 Duke menu pictures load", pictures === 0, `${pictures} missing`);
+  // Parts that need the same place on the bike push each other out.
+  const pressed = async () => (await aside.locator('button[aria-pressed="true"]:visible').evaluateAll((l) => l.map((b) => b.getAttribute("aria-label")))).join();
+  await openCard(page, "Protection"); await press("Crash bars, orange"); await press("Crash bars, black"); check("390 Duke: one set of crash bars at a time", (await pressed()) === "Crash bars, black", await pressed());
+  await openCard(page, "Seat and tail"); await press("Pillion seat cover"); await press("Grab handles"); await openCard(page, "Luggage"); await press("Pillion seat bag"); await openCard(page, "Seat and tail"); check("390 Duke: the seat bag takes the pillion's place", (await pressed()) === "", await pressed());
+  await openCard(page, "Luggage"); await press("Top case and carrier"); await press("Tank bag"); await openCard(page, "Exhaust"); await press("Akrapovi\u010d Slip-On"); await openCard(page, "Screen, mirrors and trim"); await press("Fly screen, carbon"); await press("Bar-end mirrors"); await openCard(page, "View"); await press("Three-quarter"); await settled("loaded");
+  check("390 Duke parts: no console errors or warnings", errors.length === 0, errors.slice(0, 2).join(" | "));
+  await page.close();
+  const phone = await openDuke(360, 780); await openCard(phone.page, "Screen, mirrors and trim"); await phone.page.waitForTimeout(500); await phone.page.screenshot({ path: `${out}/duke-page-360.png`, fullPage: true });
+  check("360 Duke page has no sideways scroll", await phone.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await phone.page.close();
 }
 // The way in: top bar, phone menu and the old address.
 async function entrances() {
@@ -350,7 +392,8 @@ async function entrances() {
   }
   check("entrances: no console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 }
-await Promise.all([entrances(), run(360, 780), run(768, 1024), run(1440, 900), options(), boltOns(), lightsAndZoom(), bikes(), dukePreview()]);
+if (process.env.ONLY === "duke") await Promise.all([dukeLooks(), dukeParts()]);
+else await Promise.all([entrances(), run(360, 780), run(768, 1024), run(1440, 900), options(), boltOns(), lightsAndZoom(), bikes(), dukeLooks(), dukeParts()]);
 await browser.close();
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

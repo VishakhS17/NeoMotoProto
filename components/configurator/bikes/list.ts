@@ -21,7 +21,7 @@ export const DEFAULT_BIKE = "continental-gt-650";
 const group = (brand: Brand, type: string, names: string[]): Bike[] =>
   names.map((name) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, brand, type }));
 
-const READY: Record<string, Bike["ready"]> = { "continental-gt-650": "full", "390-duke": "preview" };
+const READY: Record<string, Bike["ready"]> = { "continental-gt-650": "full", "390-duke": "full" };
 
 export const BIKES: Bike[] = [
   ...group("royal-enfield", "Pure sport", ["Continental GT 650"]),

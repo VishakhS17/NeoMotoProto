@@ -1,0 +1,3 @@
+# pack.sh: export, then squeeze for the web
+B="D:/Vishakh/Projects/15. Neomoto/reference/3d/duke390-build"; cd "$B" && "/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b -P export.py > ex.log 2>&1; grep -q "INFO exported" ex.log || { grep -A9 Traceback ex.log; exit 1; }; grep -hE "INFO (stock|all|exp)|Traceback|Error|line [0-9]+, in" ex.log | grep -v HIPEW
+cd "$B/../gt650-build/gt" && npx gltf-transform webp "$B/duke-parts.glb" "$B/a.glb" --quality 84 | tail -1 && node calm-duke.mjs "$B/a.glb" "$B/b.glb" && npx gltf-transform meshopt "$B/b.glb" "$B/duke-web.glb" --level medium --quantize-normal 14 | tail -1 && cp "$B/duke-web.glb" "$B/../../../public/models/duke390-parts.glb"

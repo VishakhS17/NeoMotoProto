@@ -151,7 +151,7 @@ function withOwnMipmaps(map: THREE.Texture) {
 }
 
 /** Bright-plated and lacquered parts, which mirror the gloss room. */
-const GLOSSY = /^(paint|decal|emblem|chrome|polished|exhaust_|mirror|black_gloss|guard_|cast_lever|lampshell|lamprim|case_|alu_cast|cast_silver|fin_alu|frame_|panel_|bolt|screen_|fly_|rim_|caliper_gold|disc_steel2)/;
+const GLOSSY = /^(paint|livery_gloss|wheel_paint|anodised|carbon_|decal|emblem|chrome|polished|exhaust_|mirror|black_gloss|guard_|cast_lever|lampshell|lamprim|case_|alu_cast|cast_silver|fin_alu|frame_|panel_|bolt|screen_|fly_|rim_|caliper_gold|disc_steel2)/;
 
 const LAMP_MIRROR = /^(led_reflector|led_mirror|lamp_reflector)/;
 
@@ -163,6 +163,7 @@ export interface BikeScene {
   setMirrors(id: string): void;
   setWindshield(id: string): void;
   setProtection(fitted: string[]): void;
+  setAccessories(fitted: string[]): void;
   setColour(id: string): void;
   setApart(amount: number): void;
   setAutoTurn(on: boolean): void;
@@ -274,9 +275,29 @@ export async function createBikeScene(
     // Only the black guard has drain holes and the engraved emblem.
     for (const node of ["sump_black_detail", "sump_black_logo"]) showNode(node, fitted.includes("sump-black"));
   };
+  const accessories = Object.entries(model.accessories ?? {});
+  const setAccessories = (fitted: string[]) => {
+    const worn = accessories.filter(([id]) => fitted.includes(id)).map(([, a]) => a);
+    const showing = new Set(worn.flatMap((a) => a.nodes));
+    const replaced = new Set(worn.flatMap((a) => a.replaces ?? []));
+    for (const [, a] of accessories) {
+      for (const node of a.nodes) showNode(node, showing.has(node));
+      for (const node of a.replaces ?? []) showNode(node, !replaced.has(node));
+    }
+    for (const { nodes, tint } of worn) {
+      if (!tint) continue;
+      const [r, g, b] = tint.rgb;
+      for (const node of nodes)
+        bike.getObjectByName(node)?.traverse((o) => {
+          if (o instanceof THREE.Mesh && o.material.name === tint.material) o.material.color.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+        });
+    }
+    colours.setKit?.(worn.find((a) => a.kit)?.kit ?? null);
+  };
   setMirrors(defaults.mirrors);
   setWindshield("none");
   setProtection([]);
+  setAccessories([]);
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(...model.shadow.size),
@@ -312,7 +333,8 @@ export async function createBikeScene(
     if (model.headlights[id]) lights.set({ lamp: model.headlights[id].lamp });
   };
 
-  setHeadlight(defaults.headlight);
+  // A bike with one lamp offers no choice, so nothing was picked: it wears the lamp it has.
+  setHeadlight(defaults.headlight || (Object.keys(model.headlights)[0] ?? ""));
 
   // Silver spokes are the same wheels with a brushed silver rim. The hub stays black, and only the spoked wheels use rim_black.
   let rim: THREE.MeshStandardMaterial | undefined;
@@ -497,6 +519,7 @@ export async function createBikeScene(
     setMirrors,
     setWindshield,
     setProtection,
+    setAccessories,
     setColour: colours.setColour,
     setApart: (amount) => {
       apartGoal = amount;

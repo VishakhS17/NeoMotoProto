@@ -43,7 +43,7 @@ The configurator holds many bikes. Every Royal Enfield and KTM on sale in India 
    lamp positions, floor). Copy the GT's folder as a start. The shapes are in `bikes/types.ts`.
 2. Give it its own `colours.ts` and `colour-options.ts`: paint schemes and badges are per bike.
 3. Add one line to `STUDIOS` in `BikeStudio.tsx`, and add the bike to `READY` in `bikes/list.ts`.
-   `preview` shows the raw scan early, as the 390 Duke does: leave a list empty in `options.ts` and its card stays away.
+   `preview` shows a raw scan early, as the 390 Duke did at first: leave a list empty in `options.ts` and its card stays away.
 4. Put pictures in `public/configurator/<id>/` and build scripts in `tools/bike/<id>/`. The GT's stay where they are.
 
 Still tied to the GT, to loosen when the next bike needs it: the silver spokes, crash guard and sump guard are found by the GT's node names in `scene.ts`; the light pools on the ground in `lights.ts` are

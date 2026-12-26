@@ -621,3 +621,14 @@ Open / for the owner
   piece: views, zoom and turntable only, and the page says it is an early preview. The parts still have to be built.
 - `tools/bike/390-duke/`: `place.py` scales it by its wheels into the GT's model space, `preview.mjs` slims it. Outline matches the side
   photos closely; mirrors about 3 cm low; shock, headlight, engine, exhaust colour, screen and lettering need rebuilding.
+
+### Configurator: 390 Duke, full model (2026-12-26)
+
+- Replaces the preview. Separate parts, crisp paint borders, new wheels, discs, chain, shock, exhaust, headlight, tail, screen, mudguard.
+  613,000 triangles and 7.9 MB (GT 650: 1,066,000 and 13 MB). Lights, night mode, high beam and pull-apart work.
+- Five colours: Electronic Orange, Atlantic Blue (2024), Atlantic Blue (2026), Liquid Carbon, Slate Grey.
+- 25 KTM PowerParts options in six cards, each with its KTM number. Parts that need the same place replace each other.
+- Not modelled, for lack of a usable picture: lever guards, footpegs, tank pad, splash protection, rear bags, extra mirrors. Radiator
+  spoilers look the same as the stock covers.
+- Graphics kits are taken from KTM's small product pictures, so they are softer up close than the rest.
+- Checks: 95 of 95, TypeScript and lint clean, production build passes. `ONLY=duke node scripts/qa-d7.mjs` runs the Duke alone.

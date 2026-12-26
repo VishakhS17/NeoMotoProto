@@ -8,6 +8,13 @@ export interface Choice {
   picture?: string;
 }
 
+/** A bolt-on part. Two parts that share a slot cannot be fitted together, so the new one replaces the old. */
+export interface Accessory extends Choice {
+  slots?: string[];
+  /** Where the camera goes to show it. */
+  view: string;
+}
+
 export type V3 = [number, number, number];
 
 /** What the options panel offers for one bike. An empty list leaves its card out. No three.js here, so the page can show it before the 3D code loads. */
@@ -25,6 +32,8 @@ export interface BikeOptions {
   mirrors: Choice[];
   windshields: Choice[];
   protection: Choice[];
+  /** Bolt-on parts, one card per group. Any number can be fitted. */
+  accessories?: { id: string; title: string; items: Accessory[] }[];
   parts: Choice[];
   views: { id: string; label: string }[];
 }
@@ -53,9 +62,11 @@ export interface BikeModel {
   windshields: Record<string, string>;
   crashGuards: Record<string, Finish>;
   sumpGuards: Record<string, Finish>;
+  /** What each accessory shows, which stock parts it takes the place of, and its paint or graphics if it has any. */
+  accessories?: Record<string, { nodes: string[]; replaces?: string[]; tint?: { material: string; rgb: V3 }; kit?: string }>;
   views: Record<string, { pos: V3; target: V3 }>;
   /** The box the camera's aim must stay in: the bike and a little air. */
   aimBox: [V3, V3];
   lamps: { head: V3; tail: V3; indicators: V3[] };
-  prepareColours: (bike: THREE.Object3D, anisotropy: number) => Promise<{ setColour: (id: string) => void; dispose: () => void }>;
+  prepareColours: (bike: THREE.Object3D, anisotropy: number) => Promise<{ setColour: (id: string) => void; setKit?: (id: string | null) => void; dispose: () => void }>;
 }

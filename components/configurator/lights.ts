@@ -140,6 +140,7 @@ export function createLights({
     } else if (/^(led_chip|led_phosphor)/.test(m.name)) add(m, "head", 3);
     else if (m.name === "lamp_bulb") add(m, "head", 5);
     else if (m.name === "led_frosted") add(m, "head", 0.16);
+    else if (m.name === "drl_strip") add(m, "head", 1.3); // daytime strips, the same on low and high beam
     else if (m.name.startsWith("lens_red")) add(m, "tail", 1.5, RED);
     else if (m.name === "plate") add(m, "tail", 0.34, new THREE.Color(1, 0.9, 0.78)); // the small lamp over the plate
     else if (m.name.startsWith("lens_amber")) add(m, "blink", 1.7, AMBER);

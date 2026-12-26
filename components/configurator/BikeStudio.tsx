@@ -8,7 +8,7 @@ import { options as gt650 } from "./bikes/continental-gt-650/options";
 import { OptionCard, OptionTiles } from "./OptionCard";
 import type { BikeScene } from "./scene";
 
-type CardId = "colour" | "wheels" | "seat" | "headlight" | "parts" | "view" | "mirrors" | "windshield" | "protection" | "lights";
+type CardId = "colour" | "wheels" | "seat" | "headlight" | "parts" | "view" | "mirrors" | "windshield" | "protection" | "lights" | `add-${string}`;
 /** How much closer each press goes. None means back to the chosen view. */
 const ZOOM = [
   { label: "Zoom in", Icon: Plus, by: 1.6 },
@@ -40,6 +40,7 @@ export function BikeStudio({ bikeId, name }: { bikeId: string; name: string }) {
   const [mirrors, setMirrors] = useState(options.mirrors[0]?.id ?? "");
   const [windshield, setWindshield] = useState(options.windshields[0]?.id ?? "none");
   const [protection, setProtection] = useState<string[]>([]);
+  const [fitted, setFitted] = useState<string[]>([]);
   const [colour, setColour] = useState(options.defaultColour);
   // Empty until the visitor picks: until then each colour shows its factory wheels.
   const [wheelPick, setWheelPick] = useState<string | null>(null);
@@ -279,6 +280,29 @@ export function BikeStudio({ bikeId, name }: { bikeId: string; name: string }) {
               />
             </OptionCard>
           )}
+
+          {options.accessories?.map((group) => (
+            <OptionCard key={group.id} title={group.title} count={group.items.filter((a) => fitted.includes(a.id)).length} {...cardProps(`add-${group.id}`)}>
+              <OptionTiles
+                options={group.items}
+                value={fitted}
+                pictures={options.pictures}
+                folder="accessory"
+                extra="KTM PowerParts, with KTM part numbers. Press again to remove."
+                disabled={!ready}
+                onPick={(id) => {
+                  const all = options.accessories!.flatMap((g) => g.items);
+                  const { slots = [], view: show } = all.find((a) => a.id === id)!;
+                  const others = fitted.filter((f) => f !== id && !all.find((a) => a.id === f)?.slots?.some((s) => slots.includes(s)));
+                  const next = fitted.includes(id) ? others : [...others, id];
+                  setFitted(next);
+                  bike.current?.setAccessories(next);
+                  setView(show);
+                  bike.current?.goTo(show);
+                }}
+              />
+            </OptionCard>
+          ))}
 
           {!options.preview && (
             <OptionCard title="Lights" {...cardProps("lights")}>
