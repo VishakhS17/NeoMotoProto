@@ -581,3 +581,8 @@ Open / for the owner
 
 - Seams redrawn: the passenger panel is one smooth U, the rider panel has wide round corners, stitches are shorter and even, the rider
   cloth is finer. The 120th Anniversary also gets brown handlebar grips. Download 12.66 MB. Checks: 61 of 61.
+
+### Configurator: touring seat reshaped (2026-12-26)
+
+- The cushion was rebuilt from nine more photos: rounded sections with no edge, slim at the tank, full round tail. The rider panel dips
+  down the flanks and sweeps up into the step; the passenger panel is an inset U. Download 12.78 MB.
