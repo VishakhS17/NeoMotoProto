@@ -587,3 +587,8 @@ Open / for the owner
 - The cushion was rebuilt from nine more photos: rounded sections with no edge, slim at the tank, full round tail. The rider panel dips
   down the flanks and sweeps up into the step; the passenger panel is an inset U. Download 12.78 MB.
 - The passenger seam stays wide further back and ends in a fuller U, at the owner's request.
+
+### Configurator: crash guard fits tighter (2026-12-26)
+
+- Each side is now fitted to its own engine cover with about 1 cm of air (it was 3 cm on the right and 5 cm on the left), and the bends are
+  rounder. `extras.py` finds the fit itself, so it follows if the covers change. Download 12.82 MB.

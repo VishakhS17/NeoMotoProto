@@ -42,18 +42,19 @@ def bent(P,rad,n=12):      # straight runs joined by true round bends, like a tu
         u=(a-b).normalized(); w=(c-b).normalized(); th=u.angle(w); t=r/math.tan(th/2); o=b+(u+w).normalized()*(r/math.sin(th/2)); p0=b+u*t-o; p1=b+w*t-o; an=p0.angle(p1)
         out+=[o+(p0*math.sin((1-k)*an)+p1*math.sin(k*an))/math.sin(an) for k in np.linspace(0,1,n)]
     return out+[P[-1]]
+from mathutils.bvhtree import BVHTree as BV3; dg_=bpy.context.evaluated_depsgraph_get(); near_={s_:[BV3.FromObject(bpy.data.objects[n_],dg_) for n_ in("cover_"+T_,"cylinder","header_"+T_,"engine")] for s_,T_ in((1,"right"),(-1,"left"))}
+air=lambda s,P,k:min(b_.find_nearest(p)[3] for p in P for b_ in near_[s][k])-rG
+def guard_path(s,e):      # e: how far out the elbow sits
+    m=lambda P:[V3(x,s*y,z) for x,y,z in P]; return bent(m([(-.2060,.0700,-.0860),(-.2000,e-.0420,-.0790),(-.1020,e+.0040,-.1800),(-.1570,e-.0300,-.2830),(-.1600,.1060,-.2830)]),(.076,.055,.062),18)
 for s in(1,-1):
     m_=lambda P:[V3(x,s*y,z) for x,y,z in P]
-    pth=bent(m_([(-.2060,.0700,-.0860),(-.2010,.2300,-.0760),(-.1000,.2740,-.1800),(-.1580,.2560,-.2830),(-.1600,.1060,-.2830)]),(.046,.060,.036),14); cg.append(tube("loop",pth,rG,CRT,32))
+    e_=next(e for e in np.arange(.2000,.2900,.0010) if air(s,guard_path(s,e),slice(0,1))>=.0110 and air(s,guard_path(s,e)[6:-12],slice(1,3))>=.0040); pth=guard_path(s,e_); cg.append(tube("loop",pth,rG,CRT,32)); print("INFO guard side",s,"elbow",round(float(e_),3),"air to cover",round(air(s,pth,slice(0,1)),4),"cylinder",round(air(s,pth,slice(1,2)),4),"header",round(air(s,pth,slice(2,3)),4))
     for y,(x0,z0),(x1,z1) in((.0700,(-.2060,-.0860),(-.2090,-.1300)),(.1060,(-.1600,-.2830),(-.1500,-.3180))):      # flat tabs with a bolt hole
         a=math.atan2(z1-z0,x1-x0); L=[(x0+.0162*math.cos(a+pi/2+q),z0+.0162*math.sin(a+pi/2+q)) for q in np.linspace(0,pi,18)]+[(x1+.0128*math.cos(a-pi/2+q),z1+.0128*math.sin(a-pi/2+q)) for q in np.linspace(0,pi,18)]
         cg.append(mv(plate("tab",[L],.0052,CRT,.0009),s*(y-.0020))); d_=(pth[1]-pth[0]).normalized() if y<.1 else (pth[-2]-pth[-1]).normalized(); c=pth[0] if y<.1 else pth[-1]
         cg.append(tube("weld",[c-d_*.0004,c+d_*.0012,c+d_*.0034,c+d_*.0046],[rG+.0030,rG+.0027,rG+.0010,rG],CRT,32))
         b=V3(x1,s*(y+.0006),z1); o_=V3(0,s,0); cg.append(tube("washer",[b,b+o_*.0020],.0098,STEEL,32)); cg.append(tube("head",[b+o_*.0018,b+o_*.0070,b+o_*.0080],[.0066,.0066,.0056],BOLT,28)); cg.append(rod(b+o_*.0079,b+o_*.0082,.0034,BLK,6)); cg.append(rod(b,V3(x1,s*(y-.0120),z1),.0060,BOLT,14))
 join("crash_guard",cg)
-from mathutils.bvhtree import BVHTree as BV3; dg_=bpy.context.evaluated_depsgraph_get()
-for n_ in("header_left","header_right","cover_left","cover_right","cylinder","controls_foot"):      # how much air the tube has round it
-    b_=BV3.FromObject(bpy.data.objects[n_],dg_); print("INFO guard clears",n_,round(min(b_.find_nearest(V3(p.x,q*abs(p.y),p.z))[3] for p in pth for q in(1,-1))-rG,4))
 # sump guard: one sheet with a wide bend, soft corners and two button bolts sunk in round dimples. The page recolours guard_sump, and
 # shows sump_black_detail (drain holes and engraved emblem) only with the black finish.
 SMP=mat("guard_sump",(206,205,201),1,.40); HOLE=mat("sump_hole",(2,2,2),0,.9); SLG=texmat("decal_sump","sump-logo.png",.5,0,alpha=True,ext='EXTEND')
