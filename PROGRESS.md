@@ -597,3 +597,4 @@ Open / for the owner
 
 - Smoked screen behind a brushed steel plate that arches over the headlight, engraved name, four button bolts, curved black brackets with
   holes. `extras.py` prints how much air it has to the dials and headlight. Download 13.02 MB.
+- Flattened after review: the sides wrapped back 5 cm, now under 2 cm, as in the photos.
