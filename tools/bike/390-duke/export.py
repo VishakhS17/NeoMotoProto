@@ -32,7 +32,7 @@ for o in acc:
     bake(o)
 print("INFO all baked",round(time.time()-T0))
 blank=bpy.data.images.new("livery",8,8); blank.generated_color=(1,1,1,1); blank.pack()
-for k in("paint","panel"): next(n for n in M_[k].node_tree.nodes if n.type=="TEX_IMAGE").image=blank
+for k in("paint","panel","matte"): next(n for n in M_[k].node_tree.nodes if n.type=="TEX_IMAGE").image=blank
 for m in bpy.data.materials: m.use_backface_culling=m.name not in("spare",)
 for m in bpy.data.materials: m.use_backface_culling=False
 for o in bpy.data.objects: o.hide_render=False

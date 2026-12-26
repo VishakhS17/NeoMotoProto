@@ -15,7 +15,7 @@ def shoot(name,show,d,px,lens=85,pad=1.10,box=None):
 def tint(m,c): next(n for n in bpy.data.materials[m].node_tree.nodes if n.type=="BSDF_PRINCIPLED").inputs["Base Color"].default_value=(*[(x/255)**2.2 for x in c],1)
 def livery(n):
     im=bpy.data.images.load(os.path.abspath(f"tex/livery-{n}.png"))
-    for k in("livery_gloss","livery_satin"): next(q for q in bpy.data.materials[k].node_tree.nodes if q.type=="TEX_IMAGE").image=im
+    for k in("livery_gloss","livery_satin","livery_matte"): next(q for q in bpy.data.materials[k].node_tree.nodes if q.type=="TEX_IMAGE").image=im
     for k,c in zip(("paint_trim","frame_paint","guard_paint","wheel_paint"),SCH["orange" if n.startswith("kit") else n]): tint(k,c)
 STOCK=[o.name for o in M if not(o.name.startswith("acc_") or o.name in("crash_guard","flyscreen","mirrors_bar_end"))]
 RF,LF,RR,RT,LS=(-1,1.1,.45),(-1,-1.1,.45),(1,1.0,.55),(-.12,1,.10),(-.1,-1,.10); half=os.environ.get("PART","0")

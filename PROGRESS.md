@@ -681,3 +681,9 @@ Open / for the owner
 - Behind the headlight the orange box with the black square is gone: real round trellis tubes meeting in a V, a pressed plate with its groove
   and a round steering head, both sides. The jagged smear on the tank's black front corner is fixed too (faces were inside out).
 - Checks for both: Duke 14 of 14, 7.5 MB. GT 650 checks not rerun, nothing of it changed.
+- 390 Duke tank (2026-12-27): rebuilt as creased panels from the rider's view photos (`tank2.py`) instead of the smoothed scan. Gaps at the side
+  panel corner, along the panel's top edge and at the seat closed. New black cover with horns, new fuel lid, dotted inserts.
+- 390 Duke finishes, as told by the user: the left and right "DUKE 390" side panels are GLOSS PLASTIC (`livery_gloss`); the tank that carries the
+  fuel lid and runs into the seat is METAL with a MATTE finish (`livery_matte`). Keep them different in every colour.
+- 390 Duke next steps, in order: engine, rear section, seats. Kept in `tools/bike/390-duke/TODO.md`.
+- 390 Duke tank checks: Duke 14 of 14, 7.4 MB, type check and lint clean. GT 650 checks not rerun, nothing of it changed.

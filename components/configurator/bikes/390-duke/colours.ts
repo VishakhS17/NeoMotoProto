@@ -18,7 +18,7 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
   bike.traverse((o) => {
     if (o instanceof THREE.Mesh) materials.set(o.material.name, o.material);
   });
-  const panels = ["livery_gloss", "livery_satin"].flatMap((name) => materials.get(name) ?? []);
+  const panels = ["livery_gloss", "livery_matte", "livery_satin"].flatMap((name) => materials.get(name) ?? []);
   // Under the studio lights full-strength orange washes out to salmon, so painted parts are held back a little.
   for (const m of panels) {
     m.envMapIntensity = 0.8;
@@ -52,7 +52,7 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
     for (const m of panels) {
       m.map = map;
       // The studio lights pull this orange towards pink; the photos are more golden.
-      if (name === "orange" && m.name === "livery_gloss") m.color.setRGB(0.86, 1.18, 0.4);
+      if (name === "orange" && m.name !== "livery_satin") m.color.setRGB(0.86, 1.18, 0.4);
       else m.color.setScalar(DEPTH);
       m.needsUpdate = true;
     }

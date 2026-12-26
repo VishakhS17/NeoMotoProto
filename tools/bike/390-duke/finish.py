@@ -1,23 +1,28 @@
 # finish.py: fuel cap, frame foot, last scraps of the scan, paint coordinates and surface grain
 fc=[]; Cc=np.array([-.1570,0,0])
-_cv=_B.FromPolygons([v.co.copy() for v in CV.data.vertices],[tuple(p.vertices) for p in CV.data.polygons]); hz=lambda x,y:_cv.ray_cast(_V((x,y,1)),_V((0,0,-1)))[0]; q0,q1,q2=hz(-.198,.004),hz(-.116,.004),hz(-.157,.040); nt_=(q1-q0).cross(q2-q0).normalized(); nt_=nt_ if nt_.z>0 else -nt_; nt_.y=0; nt_.normalize(); cc_=hz(-.157,.004); cc_.y=0
-TRN=lambda prof,m,sg=72:turned([(r,h) for r,h in prof],cc_,nt_,m,sg)
-fc+=[TRN([(.0500,-.0060),(.0500,.0030),(.0485,.0045),(.0440,.0050),(.0425,.0040)],TR_),TRN([(.0425,.0040),(.0415,.0030),(.0405,.0032),(.0400,.0085),(.0385,.0100),(.0330,.0104),(.0318,.0092),(0,.0092)],BLK)]
+nt_,cc_=CAPN,CAPC
+TRN=lambda prof,m,sg=96:turned([(r,h) for r,h in prof],cc_,nt_,m,sg)
+# black ring, a groove, then the dished lid with its flap, as in the rider's view photos
+fc+=[TRN([(.0572,-.0080),(.0572,.0022),(.0560,.0036),(.0520,.0048),(.0502,.0044),(.0490,.0026)],BLK),TRN([(.0490,.0026),(.0474,.0012),(.0462,.0012),(.0456,.0046),(.0446,.0066),(.0424,.0078),(.0400,.0076),(.0384,.0060),(.0360,.0044),(.0330,.0038),(0,.0034)],TR_)]
 bc=basis(nt_); loc=lambda a,b,h:cc_+nt_*h+V3(0,1,0)*a+V3(0,1,0).cross(nt_)*b
-for k in(0,1): sg_=1 if k else -1; T3=[loc(a,b*1.0,h) for h in(.0088,.0112) for a,b in((-.022*sg_,-.004*sg_),(.022*sg_,-.004*sg_),(0*sg_,-.027*sg_))]; fc.append(cage("cap",T3,[(3,4,5),(0,1,4,3),(1,2,5,4),(2,0,3,5)],BLK,.0010,3,mirror=False))
-for k in range(6): a=k*pi/3+.3; p=loc(.0460*math.cos(a),.0460*math.sin(a),.0046); fc.append(rod(p,p+nt_*.0012,.0021,BL_,14))
+FQ=[(-.0100,.0315),(-.0128,.0130),(-.0165,.0020),(-.0108,-.0175),(.0108,-.0175),(.0165,.0020),(.0128,.0130),(.0100,.0315)]; n_=len(FQ)
+fc.append(cage("flap",[loc(a,b,.0030) for a,b in FQ]+[loc(a*.86,b*.93+.0004,.0088) for a,b in FQ],[tuple(range(n_,2*n_))]+[(i,(i+1)%n_,n_+(i+1)%n_,n_+i) for i in range(n_)],TR_,.0016,4,mirror=False))
+p=loc(0,.0140,.0084); fc.append(rod(p,p+nt_*.0012,.0072,BLK,32)); p=loc(0,.0140,.0094); fc.append(rod(p,p+nt_*.0007,.0052,TR_,32))
 join("fuel_cap",fc)
 ff=[rod(V3(.0990,-.112,-.2820),V3(.0990,.112,-.2820),.0135,FR,32),rod(V3(.0480,-.124,-.3140),V3(.0480,.112,-.3140),.0100,FR,28)]+[drape("shoe",[(.1150,-.2680),(.0880,-.2680),(.0380,-.3000),(.0330,-.3220),(.0600,-.3280),(.1120,-.3000)],[],.0090,FR,s,lambda x,z:.1080,.0020,.006) for s in(1,-1)]; join("frame_foot",ff)
 join("seat_pillion",PS)
 for o in bpy.data.objects:
     if o.type!="MESH" or o.name.startswith("scan_") or not o.data.materials: continue
     ms={m.name for m in o.data.materials if m}
-    if ms&{"livery_gloss","livery_satin"}:
+    if ms&{"livery_gloss","livery_satin","livery_matte"}:
         liveryuv(o)
+        if o.name=="tank_top":      # the side panel's lettering stops at its edge: whatever runs down behind it stays in the tank's colour
+            for l in o.data.loops:
+                c=o.data.vertices[l.vertex_index].co; z=max(c.z,float(np.interp(c.x,[-.26,-.20,-.09,.045,.09],[.318,.304,.290,.312,.285]))+.012); T_=(z-LV["Z0"])/(LV["Z1"]-LV["Z0"]); u_=o.data.uv_layers[0].data[l.index].uv; u_[0]=(max(c.x,-.252)-LV["X0"])/(LV["X1"]-LV["X0"]); u_[1]=min(.5+.5*T_,.998) if u_[1]>.5 else min(.5*T_,.498)
         if o.name=="shroud":      # the thin edge that faces up carries no lettering
             for p in o.data.polygons:
                 if p.normal.z>.40 and p.center.z>_zc(p.center.x)+.012 and p.center.x<-.14: [setattr(o.data.uv_layers[0].data[l],"uv",(.012,.030)) for l in p.loop_indices]
-        if o.name=="shroud_band": [setattr(l,"uv",(.012,.030)) for l in o.data.uv_layers[0].data]
+        if o.name in("shroud_band","shroud_lip"): [setattr(l,"uv",(.012,.030)) for l in o.data.uv_layers[0].data]
     elif not o.data.uv_layers and ms&{"seat_cover","trim_black"}:
         k=.075 if "seat_cover" in ms else .060; U=o.data.uv_layers.new(name="UVMap"); me=o.data
         for p in me.polygons:

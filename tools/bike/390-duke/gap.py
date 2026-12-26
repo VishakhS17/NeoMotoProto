@@ -1,14 +1,5 @@
 # gap.py: the space between tank and fork: frame spars into the steering head, ignition cover, inner panels. Closes the view through the bike
 FC=[]; FO_=M_["frame"]
-_o=bpy.data.objects["tank_top"]; bm=bmesh.new(); bm.from_mesh(_o.data)      # straight front edge on the tank, instead of the ragged one
-for s in(1,-1):
-    g=[f for f in bm.faces if f.calc_center_median().y*s>.02]; g=list({v for f in g for v in f.verts}|{e for f in g for e in f.edges})+g
-    bmesh.ops.bisect_plane(bm,geom=g,plane_co=(-.2000,s*.1455,.3),plane_no=V3(-.949,-s*.314,0),clear_outer=True)
-_n=V3(-.949,-.314,0).normalized(); _e=sorted({tuple(round(c,4) for c in v.co) for v in bm.verts if v.co.y>.02 and abs((v.co-V3(-.2000,.1455,.3)).dot(_n))<2e-4},key=lambda p:p[1]); bm.to_mesh(_o.data); bm.free()
-_k=np.array(_e); _k=_k[(_k[:,2]>.27)]; _y=np.linspace(_k[0,1],_k[-1,1],40); _f=np.polyfit(_k[:,1],_k[:,2],4); _x=np.interp(_y,_k[:,1],_k[:,0]); print("INFO seam",len(_k),_k[0],_k[-1])
-for s in(1,-1): FC.append(tube("bead",[V3(x,s*y,float(np.polyval(_f,y))+.0004) for x,y in zip(_x,_y)],.0034,TR_,14))
-_o=bpy.data.objects['tank_flank']; bm=bmesh.new(); bm.from_mesh(_o.data); bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(-.2640,0,.3),plane_no=V3(-1,0,0),clear_outer=True)      # and no torn tip on the flank
-bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=2e-5); bm.normal_update(); _w=[f for f in bm.faces if abs(f.normal.y)>.25 and f.normal.y*f.calc_center_median().y<0]; bmesh.ops.reverse_faces(bm,faces=_w); print("INFO flank faces turned the right way out",len(_w),"of",len(bm.faces)); bm.to_mesh(_o.data); bm.free(); _o.data.polygons.foreach_set("use_smooth",[True]*len(_o.data.polygons)); [_o.data.attributes.remove(_o.data.attributes[k]) for k in [k.name for k in _o.data.attributes] if k=="custom_normal"]; _o.data.set_sharp_from_angle(angle=.6)
 YP=lambda y,w,h:V3(fax(.3720),0,.3720)+V3(0,y,0)+bk_*w+ax_*h
 for s in(1,-1):
     q=lambda x,y,z:(x,s*y,z)
