@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { BikeModel } from "./bikes/types";
 
 /**
  * The bike's own lights, and the night scene around it.
@@ -35,16 +36,6 @@ const LAMPS = {
 };
 const RED = new THREE.Color(1, 0.018, 0.012);
 const AMBER = new THREE.Color(1, 0.3, 0.012);
-
-// Model space, y up: headlight centre, tail light, and the four indicators.
-const LAMP_AT = new THREE.Vector3(-0.559, 0.303, 0);
-const TAIL_AT = new THREE.Vector3(0.968, 0.215, 0);
-const INDICATORS = [
-  [-0.585, 0.3, 0.205],
-  [-0.585, 0.3, -0.205],
-  [0.915, 0.182, 0.14],
-  [0.915, 0.182, -0.14],
-].map((p) => new THREE.Vector3(...(p as [number, number, number])));
 
 const GROUND = /* glsl */ `
   varying vec2 vAt; uniform float uNight,uHead,uHigh,uTail,uBlink; uniform vec3 uColor;
@@ -90,6 +81,7 @@ export function createLights({
   bike,
   renderer,
   lampGroup,
+  lamps,
   still,
 }: {
   scene: THREE.Scene;
@@ -97,12 +89,16 @@ export function createLights({
   renderer: THREE.WebGLRenderer;
   /** The headlight's own group: its light leaves with it when the part is hidden or pulled away. */
   lampGroup: THREE.Object3D;
+  /** Where the lamps sit on this bike: headlight centre, tail light, indicators. */
+  lamps: BikeModel["lamps"];
   /** The visitor prefers no motion, so the indicators stay lit instead of flashing. */
   still: boolean;
 }) {
+  const lampAt = new THREE.Vector3(...lamps.head);
+  const tailAt = new THREE.Vector3(...lamps.tail);
   const state: LightState = { lit: false, high: false, indicators: true, night: false, lamp: "led" };
   const color = LAMPS.led.color.clone();
-  const lampY = { value: LAMP_AT.y };
+  const lampY = { value: lampAt.y };
   const lower = { value: 0 };
 
   // ---- parts that glow. `level` is how bright each looks on screen.
@@ -155,7 +151,7 @@ export function createLights({
   const spot = new THREE.SpotLight(0xffffff, 0, 5, 0.62, 0.7, 2);
   const aim = new THREE.Object3D();
   const tail = new THREE.PointLight(RED, 0, 1.4, 2);
-  tail.position.set(1.06, 0.2, 0);
+  tail.position.copy(tailAt).add(new THREE.Vector3(0.092, -0.015, 0));
   scene.add(tail);
 
   // ---- ground, beam and halos
@@ -208,13 +204,13 @@ export function createLights({
     return sprite;
   };
   const headHalo = halo(new THREE.Vector3(), 0.95, color);
-  const tailHalo = halo(TAIL_AT.clone().add(new THREE.Vector3(0.02, 0, 0)), 0.5, RED);
-  const blinkHalos = INDICATORS.map((p) => halo(p, 0.3, AMBER));
+  const tailHalo = halo(tailAt.clone().add(new THREE.Vector3(0.02, 0, 0)), 0.5, RED);
+  const blinkHalos = lamps.indicators.map((p) => halo(new THREE.Vector3(...p), 0.3, AMBER));
   scene.add(tailHalo, ...blinkHalos);
 
   // The lamp's light is carried by the lamp, so it follows it around.
   const inLamp = (o: THREE.Object3D, x: number, y = 0) => {
-    lampGroup.worldToLocal(o.position.copy(LAMP_AT).add(new THREE.Vector3(x, y, 0)));
+    lampGroup.worldToLocal(o.position.copy(lampAt).add(new THREE.Vector3(x, y, 0)));
     lampGroup.add(o);
   };
   inLamp(spot, -0.075);

@@ -269,6 +269,46 @@ async function lightsAndZoom() {
   check("lights and zoom: no console errors or warnings", errors.length === 0, errors.slice(0, 3).join(" | "));
   await page.close();
 }
+// The bike picker, and the page of every bike that has no 3D model yet.
+async function bikes() {
+  const errors = [];
+  const all = new Set();
+  await Promise.all([[360, 780], [768, 1024], [1440, 900]].map(async ([width, height]) => {
+    const page = await browser.newPage({ viewport: { width, height } });
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.goto(`${base}/configurator/hunter-350`);
+    await page.waitForTimeout(1500);
+    const change = page.getByRole("button", { name: "Change bike" }), dialog = page.getByRole("dialog");
+    await change.click();
+    const count = {};
+    for (const brand of ["KTM", "Royal Enfield"]) {
+      await dialog.getByRole("tab", { name: brand }).click();
+      const links = await dialog.getByRole("tabpanel").getByRole("link").evaluateAll((l) => l.map((e) => [e.getAttribute("href"), e.textContent, e.getAttribute("aria-current")]));
+      count[brand] = links.length; links.forEach((l) => all.add(l[0]));
+      if (brand === "Royal Enfield") check(`${width} picker marks the open bike and the one that is ready`, links.filter((l) => l[2]).map((l) => l[0]).join() === "/configurator/hunter-350" && links.filter((l) => l[1].includes("Ready in 3D")).map((l) => l[0]).join() === "/configurator", links.filter((l) => l[2]).join());
+      await page.screenshot({ path: `${out}/bikes-${brand.toLowerCase().replace(" ", "-")}-${width}.png` });
+    }
+    check(`${width} picker lists 18 Royal Enfields and 15 KTMs`, count["Royal Enfield"] === 18 && count.KTM === 15, JSON.stringify(count));
+    await page.keyboard.press("Escape"); check(`${width} picker closes with Escape`, (await dialog.count()) === 0);
+    await change.click(); await dialog.getByRole("tab", { name: "KTM" }).click(); await dialog.getByRole("link", { name: /^RC 390/ }).click();
+    await page.waitForURL("**/configurator/rc-390"); const heading = await page.getByRole("heading", { level: 1 }).textContent();
+    check(`${width} picking a bike opens its page`, heading === "RC 390" && (await dialog.count()) === 0 && (await page.locator("[data-coming-soon]").count()) === 1, heading);
+    check(`${width} coming-soon page has no sideways scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.screenshot({ path: `${out}/bike-rc-390-${width}.png` });
+    if (width === 1440) {
+      check("top bar still marks Configurator", (await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Configurator" }).getAttribute("aria-current")) === "page");
+      await page.getByRole("link", { name: "Open the Continental GT 650" }).click();
+      const ready = await page.locator('[data-bike-canvas][data-status="ready"]').waitFor({ timeout: 45000 }).then(() => true, () => false);
+      check("the GT 650 opens in 3D from another bike's page", ready && new URL(page.url()).pathname === "/configurator");
+    }
+    await page.close();
+  }));
+  const codes = []; for (const path of all) codes.push([path, (await fetch(base + path)).status]);
+  check("every bike in the picker has a page", codes.length === 33 && codes.every((c) => c[1] === 200), codes.filter((c) => c[1] !== 200).join("; ") || `${codes.length} pages`);
+  check("an unknown bike is not found", (await fetch(`${base}/configurator/no-such-bike`)).status === 404);
+  check("bikes: no console errors", errors.length === 0, errors.slice(0, 2).join(" | "));
+}
 // The way in: top bar, phone menu and the old address.
 async function entrances() {
   const errors = [];
@@ -292,7 +332,7 @@ async function entrances() {
   }
   check("entrances: no console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 }
-await Promise.all([entrances(), run(360, 780), run(768, 1024), run(1440, 900), options(), boltOns(), lightsAndZoom()]);
+await Promise.all([entrances(), run(360, 780), run(768, 1024), run(1440, 900), options(), boltOns(), lightsAndZoom(), bikes()]);
 await browser.close();
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

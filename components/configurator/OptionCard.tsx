@@ -61,6 +61,7 @@ export function OptionCard({
 export function OptionTiles<T extends string>({
   options,
   value,
+  pictures,
   folder,
   wide,
   extra,
@@ -70,7 +71,9 @@ export function OptionTiles<T extends string>({
   /** `picture` replaces the id in the picture name, for an option that looks different on some bikes. */
   options: { id: T; label: string; note?: string; picture?: string }[];
   value: T | T[];
-  /** Start of the picture name in public/configurator. */
+  /** Folder in public that holds the pictures. */
+  pictures: string;
+  /** Start of the picture name. */
   folder: string;
   wide?: boolean;
   extra?: string;
@@ -105,7 +108,7 @@ export function OptionTiles<T extends string>({
             onClick={() => onPick(o.id)}
           >
             <Image
-              src={`/configurator/${folder}-${o.picture ?? o.id}.webp`}
+              src={`${pictures}/${folder}-${o.picture ?? o.id}.webp`}
               alt=""
               width={wide ? 264 : 208}
               height={wide ? 176 : 208}

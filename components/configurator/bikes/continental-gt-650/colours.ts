@@ -218,7 +218,7 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
     tag.material = m;
   }
 
-  const setColour = (id: ColourId) => {
+  const setColour = (id: string) => {
     const index = COLOURS.findIndex((k) => k.id === id);
     const { mark, guard, lamp = STOCK_LAMP, black } = COLOURS[index];
     uniform.value = index;

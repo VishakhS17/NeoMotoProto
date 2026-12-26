@@ -44,8 +44,8 @@ The seat and colour pass:
   hump (`cowl`) from the body, builds the bench (`seat_bench`) from the factory side view, and adds the patches
   that carry the tank badge (`mark_*`), `emblem_*`, `crest`, `panel120_*` and `guard_tag`.
 - `rect.py` / `meas.py`: scale the factory photos to the model by the wheel hubs and read stripe edges.
-- Paint schemes are drawn by a shader in `components/configurator/colours.ts`; names, badges and mudguard
-  finishes are in `colour-options.ts`. A new colour needs an entry in each, no Blender work.
+- Paint schemes are drawn by a shader in `components/configurator/bikes/continental-gt-650/colours.ts`; names, badges and mudguard
+  finishes are in `colour-options.ts` beside it. A new colour needs an entry in each, no Blender work.
 
 The gloss pass (mirror finishes show every ripple of the scan):
 

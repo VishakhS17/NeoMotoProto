@@ -2,86 +2,11 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { DEFAULT_COLOUR, type ColourId } from "./colour-options";
-import { prepareColours } from "./colours";
+import type { BikeModel, Finish, V3 } from "./bikes/types";
 import { createLights, type LightState } from "./lights";
 
-export const MODEL_URL = "/models/gt650-parts.glb";
-const SHADOW_URL = "/models/gt650-shadow.webp"; // contact shadow baked in Blender
-
-export type PartId = "headlight" | "silencers" | "headers" | "wheels";
-export type HeadlightId = "led" | "halogen";
-export type SeatId = "single" | "touring";
-export type MirrorId = "stock" | "bar-end";
-export type WindshieldId = "none" | "flyscreen";
-export type ProtectionId = "crash-black" | "crash-satin" | "crash-chrome" | "sump-guard" | "sump-black";
-export type WheelId = "spoked" | "spoked-silver" | "alloy";
-export type ViewId = "hero" | "left" | "right" | "front" | "rear" | "cockpit" | "headlight" | "wheel" | "exhaust";
-
-type V3 = [number, number, number];
-
-// Model space: 1 unit = 1.03 m, the bike faces -x, up is +y, its right-hand side is -z.
-const PARTS: Record<PartId, { node: string; pivot?: V3; out: V3 }[]> = {
-  headlight: [
-    { node: "headlight_led", pivot: [-0.559, 0.303, 0], out: [-0.34, 0.05, 0] },
-    { node: "headlight", pivot: [-0.559, 0.303, 0], out: [-0.34, 0.05, 0] },
-  ],
-  silencers: [
-    { node: "silencer_left", out: [0.2, 0.02, 0.26] },
-    { node: "silencer_right", out: [0.2, 0.02, -0.26] },
-  ],
-  headers: [
-    { node: "header_left", out: [-0.02, -0.02, 0.3] },
-    { node: "header_right", out: [-0.02, -0.02, -0.3] },
-  ],
-  wheels: [
-    // Tyre and disc, then the two centres. setWheels decides which centre shows.
-    ...["wheel_front", "wheel_front_spoked", "wheel_front_alloy"].map((node) => ({ node, pivot: [-0.6833, -0.2384, 0] as V3, out: [-0.42, 0, 0] as V3 })),
-    ...["wheel_rear", "wheel_rear_spoked", "wheel_rear_alloy"].map((node) => ({ node, pivot: [0.6745, -0.235, 0] as V3, out: [0.46, 0, 0] as V3 })),
-  ],
-};
-
-const HEADLIGHT_NODES: Record<HeadlightId, string> = { led: "headlight_led", halogen: "headlight" };
-
-// The painted hump belongs to the single seat, so it leaves with it.
-const SEAT_NODES: Record<SeatId, string[]> = { single: ["seat_stock", "cowl"], touring: ["seat_bench"] };
-
-const MIRROR_NODES: Record<MirrorId, string> = { stock: "mirrors_stock", "bar-end": "mirrors_bar_end" };
-
-interface Finish {
-  shade: number;
-  metal: number;
-  rough: number;
-  light: number;
-}
-
-/** The same steel crash guard in three finishes. Satin sits between brushed silver and full chrome. */
-const CRASH_FINISHES: Partial<Record<ProtectionId, Finish>> = {
-  "crash-black": { shade: 0.006, metal: 0, rough: 0.28, light: 1 },
-  "crash-satin": { shade: 0.7, metal: 1, rough: 0.17, light: 1.08 },
-  "crash-chrome": { shade: 0.9, metal: 1, rough: 0.04, light: 1.1 },
-};
-
-const SUMP_FINISHES: Partial<Record<ProtectionId, Finish>> = {
-  "sump-guard": { shade: 0.62, metal: 1, rough: 0.4, light: 1.1 },
-  "sump-black": { shade: 0.03, metal: 0, rough: 0.42, light: 1.3 },
-};
-
-const VIEWS: Record<ViewId, { pos: V3; target: V3 }> = {
-  hero: { pos: [-2.15, 0.62, 2.0], target: [0, -0.04, 0] },
-  left: { pos: [0, 0.05, 3.05], target: [0, -0.02, 0] },
-  right: { pos: [0, 0.05, -3.05], target: [0, -0.02, 0] },
-  front: { pos: [-3.0, 0.25, 0.01], target: [0, -0.02, 0] },
-  rear: { pos: [2.5, 0.55, 1.55], target: [0.1, -0.04, 0] },
-  cockpit: { pos: [0.42, 0.98, 0.2], target: [-0.42, 0.36, 0] },
-  headlight: { pos: [-1.27, 0.37, 0.37], target: [-0.56, 0.3, 0] },
-  wheel: { pos: [-1.35, -0.05, 1.15], target: [-0.66, -0.22, 0] },
-  exhaust: { pos: [1.25, 0.12, 1.35], target: [0.45, -0.2, 0.12] },
-};
-
-/** The nearest the camera may come, and the box its aim must stay in: the bike and a little air. */
+/** The nearest the camera may come. */
 const CLOSEST = 0.24;
-const AIM_BOX = new THREE.Box3(new THREE.Vector3(-0.98, -0.54, -0.42), new THREE.Vector3(0.98, 0.58, 0.42));
 
 /** Photo-studio lighting: large soft boxes on a pale room, so metal has something to reflect. */
 function studioEnvironment(renderer: THREE.WebGLRenderer) {
@@ -231,17 +156,17 @@ const GLOSSY = /^(paint|decal|emblem|chrome|polished|exhaust_|mirror|black_gloss
 const LAMP_MIRROR = /^(led_reflector|led_mirror|lamp_reflector)/;
 
 export interface BikeScene {
-  setVisible(part: PartId, visible: boolean): void;
-  setHeadlight(id: HeadlightId): void;
-  setSeat(id: SeatId): void;
-  setWheels(id: WheelId): void;
-  setMirrors(id: MirrorId): void;
-  setWindshield(id: WindshieldId): void;
-  setProtection(fitted: ProtectionId[]): void;
-  setColour(id: ColourId): void;
+  setVisible(part: string, visible: boolean): void;
+  setHeadlight(id: string): void;
+  setSeat(id: string): void;
+  setWheels(id: string): void;
+  setMirrors(id: string): void;
+  setWindshield(id: string): void;
+  setProtection(fitted: string[]): void;
+  setColour(id: string): void;
   setApart(amount: number): void;
   setAutoTurn(on: boolean): void;
-  goTo(view: ViewId, instant?: boolean): void;
+  goTo(view: string, instant?: boolean): void;
   /** Above 1 goes closer to whatever is in the middle of the picture, below 1 backs away. */
   zoom(factor: number): void;
   setLights(next: Partial<Omit<LightState, "lamp">>): void;
@@ -249,16 +174,18 @@ export interface BikeScene {
 }
 
 export async function createBikeScene(
+  model: BikeModel,
+  defaults: { colour: string; seat: string; headlight: string; mirrors: string; wheels: string },
   host: HTMLElement,
   onProgress: (fraction: number) => void,
   signal: AbortSignal,
 ): Promise<BikeScene | null> {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [gltf, shadowMap] = await Promise.all([
-    loader.loadAsync(MODEL_URL, (e) => {
+    loader.loadAsync(model.url, (e) => {
       if (e.total) onProgress(Math.min(1, e.loaded / e.total));
     }),
-    new THREE.TextureLoader().loadAsync(SHADOW_URL),
+    new THREE.TextureLoader().loadAsync(model.shadow.url),
   ]);
   if (signal.aborted) return null;
   shadowMap.colorSpace = THREE.SRGBColorSpace;
@@ -299,30 +226,32 @@ export async function createBikeScene(
     }
   });
 
-  const colours = await prepareColours(bike, Math.min(8, maxAniso));
+  const colours = await model.prepareColours(bike, Math.min(8, maxAniso));
   if (signal.aborted) {
     renderer.dispose();
     renderer.domElement.remove();
     return null;
   }
-  colours.setColour(DEFAULT_COLOUR);
+  colours.setColour(defaults.colour);
 
   const showNode = (node: string, visible: boolean) => {
     const part = bike.getObjectByName(node);
     if (part) part.visible = visible;
   };
 
-  const setSeat = (id: SeatId) => {
-    for (const [key, nodes] of Object.entries(SEAT_NODES))
+  const setSeat = (id: string) => {
+    for (const [key, nodes] of Object.entries(model.seats))
       for (const node of nodes) showNode(node, key === id);
   };
-  setSeat("single");
+  setSeat(defaults.seat);
 
   // Bolt-on options. The bike starts as it leaves the factory.
-  const setMirrors = (id: MirrorId) => {
-    for (const [key, node] of Object.entries(MIRROR_NODES)) showNode(node, key === id);
+  const setMirrors = (id: string) => {
+    for (const [key, node] of Object.entries(model.mirrors)) showNode(node, key === id);
   };
-  const setWindshield = (id: WindshieldId) => showNode("flyscreen", id === "flyscreen");
+  const setWindshield = (id: string) => {
+    for (const [key, node] of Object.entries(model.windshields)) showNode(node, key === id);
+  };
   const finishPart = (node: string, material: string) => {
     let found: THREE.MeshStandardMaterial | undefined;
     bike.getObjectByName(node)?.traverse((o) => {
@@ -339,28 +268,28 @@ export async function createBikeScene(
   };
   const setCrashGuard = finishPart("crash_guard", "guard_crash");
   const setSumpGuard = finishPart("sump_guard", "guard_sump");
-  const setProtection = (fitted: ProtectionId[]) => {
-    setCrashGuard(fitted.map((id) => CRASH_FINISHES[id]).find(Boolean));
-    setSumpGuard(fitted.map((id) => SUMP_FINISHES[id]).find(Boolean));
+  const setProtection = (fitted: string[]) => {
+    setCrashGuard(fitted.map((id) => model.crashGuards[id]).find(Boolean));
+    setSumpGuard(fitted.map((id) => model.sumpGuards[id]).find(Boolean));
     // Only the black guard has drain holes and the engraved emblem.
     for (const node of ["sump_black_detail", "sump_black_logo"]) showNode(node, fitted.includes("sump-black"));
   };
-  setMirrors("stock");
+  setMirrors(defaults.mirrors);
   setWindshield("none");
   setProtection([]);
 
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.45, 1.2),
+    new THREE.PlaneGeometry(...model.shadow.size),
     new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false }),
   );
   floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.5475;
+  floor.position.y = model.shadow.y;
   scene.add(floor);
 
   // Put every swappable part in its own group (at its axle or mount), so it can move, spin or be replaced.
-  const groups = {} as Record<PartId, { group: THREE.Group; home: THREE.Vector3; out: THREE.Vector3 }[]>;
-  for (const id of Object.keys(PARTS) as PartId[]) {
-    groups[id] = PARTS[id].flatMap(({ node, pivot, out }) => {
+  const groups = {} as Record<string, { group: THREE.Group; home: THREE.Vector3; out: THREE.Vector3 }[]>;
+  for (const id of Object.keys(model.parts)) {
+    groups[id] = model.parts[id].flatMap(({ node, pivot, out }) => {
       const part = bike.getObjectByName(node);
       if (!part) return [];
       const group = new THREE.Group();
@@ -373,17 +302,17 @@ export async function createBikeScene(
   }
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lights = createLights({ scene, bike, renderer, lampGroup: groups.headlight[0].group, still: reduced });
+  const lights = createLights({ scene, bike, renderer, lampGroup: groups.headlight[0].group, lamps: model.lamps, still: reduced });
 
-  const setHeadlight = (id: HeadlightId) => {
-    for (const [key, node] of Object.entries(HEADLIGHT_NODES)) {
+  const setHeadlight = (id: string) => {
+    for (const [key, { node }] of Object.entries(model.headlights)) {
       const lamp = bike.getObjectByName(node);
       if (lamp) lamp.visible = key === id;
     }
-    lights.set({ lamp: id });
+    lights.set({ lamp: model.headlights[id].lamp });
   };
 
-  setHeadlight("led");
+  setHeadlight(defaults.headlight);
 
   // Silver spokes are the same wheels with a brushed silver rim. The hub stays black, and only the spoked wheels use rim_black.
   let rim: THREE.MeshStandardMaterial | undefined;
@@ -392,7 +321,7 @@ export async function createBikeScene(
   });
   const blackRim = rim && { color: rim.color.clone(), metal: rim.metalness, rough: rim.roughness };
 
-  const setWheels = (id: WheelId) => {
+  const setWheels = (id: string) => {
     if (rim && blackRim) {
       const silver = id === "spoked-silver";
       if (silver) rim.color.setScalar(0.74);
@@ -407,11 +336,12 @@ export async function createBikeScene(
         if (centre) centre.visible = id.startsWith(kind);
       }
   };
-  setWheels("spoked");
+  setWheels(defaults.wheels);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 30);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
+  const aimBox = new THREE.Box3(new THREE.Vector3(...model.aimBox[0]), new THREE.Vector3(...model.aimBox[1]));
   controls.minDistance = CLOSEST;
   controls.maxPolarAngle = Math.PI * 0.53;
   controls.autoRotateSpeed = 0.9;
@@ -424,8 +354,8 @@ export async function createBikeScene(
   let fit = 1;
   let room = 1; // extra distance while the parts are pulled apart
 
-  const goTo = (view: ViewId, instant = false) => {
-    const v = VIEWS[view];
+  const goTo = (view: string, instant = false) => {
+    const v = model.views[view];
     wantTarget.set(...v.target);
     wantPos.set(...v.pos).sub(wantTarget).multiplyScalar(fit * room).add(wantTarget);
     if (instant || reduced) {
@@ -437,8 +367,8 @@ export async function createBikeScene(
   controls.addEventListener("start", () => (flying = false));
   controls.addEventListener("change", () => {
     // Keep the bike in the picture when it is dragged sideways: move the aim back inside, and the camera with it.
-    if (flying || AIM_BOX.containsPoint(controls.target)) return;
-    const inside = AIM_BOX.clampPoint(controls.target, new THREE.Vector3());
+    if (flying || aimBox.containsPoint(controls.target)) return;
+    const inside = aimBox.clampPoint(controls.target, new THREE.Vector3());
     camera.position.add(inside).sub(controls.target);
     controls.target.copy(inside);
   });
@@ -515,7 +445,7 @@ export async function createBikeScene(
   window.addEventListener("pointerup", onUp);
   window.addEventListener("pointercancel", onUp);
 
-  let currentView: ViewId = "hero";
+  let currentView: string = "hero";
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;

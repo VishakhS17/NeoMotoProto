@@ -82,11 +82,14 @@ export function Header({ data }: { data: ShellData }) {
     setSearchOpen(false);
   }
 
-  const navLink = (href: string, label: string) => (
-    <Link href={href} aria-current={pathname === href ? "page" : undefined} className={cn("nav-tech flex h-12 items-center transition-colors hover:text-brand", pathname === href ? "text-brand" : "text-ink")}>
-      {label}
-    </Link>
-  );
+  const navLink = (href: string, label: string) => {
+    const here = pathname === href || pathname.startsWith(`${href}/`); // pages under it count too
+    return (
+      <Link href={href} aria-current={here ? "page" : undefined} className={cn("nav-tech flex h-12 items-center transition-colors hover:text-brand", here ? "text-brand" : "text-ink")}>
+        {label}
+      </Link>
+    );
+  };
 
   return (
     <>

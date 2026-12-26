@@ -607,3 +607,10 @@ Open / for the owner
 - The GT's build files were only in a temporary folder. They are now in `reference/3d/gt650-build`, and a full rebuild from there gives
   the same file, byte for byte.
 - Next: phase 0, making the configurator hold more than one bike.
+
+### Configurator: bike picker (2026-12-26)
+
+- "Change bike" lists every Royal Enfield (18) and KTM (15) on the makers' own India sites, by brand and type. Each has a page. Only the
+  Continental GT 650 is in 3D; the others say so. It chooses what the configurator shows and does not filter the shop.
+- The GT's data moved to `components/configurator/bikes/continental-gt-650/`; the 3D code takes any bike. Eight settled views of the GT are
+  pixel for pixel the same as before. Checks: 81 of 81.

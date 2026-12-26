@@ -34,17 +34,22 @@ The GT took many rounds because the right photo came late. In order of how much 
 
 Name each file for what it shows. Say which photos show a different model, year or an aftermarket part.
 
-## Phase 0: make the configurator hold more than one bike (once, before bike two)
+## Phase 0: where a bike plugs in (done 2026-12-26)
 
-The page is written around the GT 650. Before the second bike:
+The configurator holds many bikes. Every Royal Enfield and KTM on sale in India is already in the picker and has its own page,
+`/configurator/<id>`, which says "3D model coming soon" until the model exists. To switch one on:
 
-- Move everything about one bike into `components/configurator/bikes/<id>.ts`: name, model and shadow file, part nodes and pivots, camera
-  views, lamp, tail and indicator positions, floor height, colours, options, accessories, factory wheels, and parts tied to one colour.
-- Keep one shared copy of the scene, reflections, zoom, lights, night, cards and tiles.
-- Give each bike its own address, `/configurator/<id>`, with a bike picker. `/configurator` opens the GT 650. Load only the chosen bike.
-- Put pictures in `public/configurator/<id>/` and build scripts in `tools/bike/<id>/`. Shared scripts stay in `tools/bike/`.
-- Make `scripts/qa-d7.mjs` take the bike as an argument and read the expected options from its data file.
-- Done when the GT 650 looks the same as before, picture for picture, and all its checks pass.
+1. Add `components/configurator/bikes/<id>/options.ts` (cards, colours, factory wheels) and `model.ts` (file, node names, camera views,
+   lamp positions, floor). Copy the GT's folder as a start. The shapes are in `bikes/types.ts`.
+2. Give it its own `colours.ts` and `colour-options.ts`: paint schemes and badges are per bike.
+3. Add one line to `STUDIOS` in `BikeStudio.tsx`, and mark the bike `ready` in `bikes/list.ts`.
+4. Put pictures in `public/configurator/<id>/` and build scripts in `tools/bike/<id>/`. The GT's stay where they are.
+
+Still tied to the GT, to loosen when the next bike needs it: a bike without a card (say, no mirrors option) must be able to leave it out;
+the silver spokes, crash guard and sump guard are found by the GT's node names in `scene.ts`; the light pools on the ground in `lights.ts` are
+placed for the GT's length; and `scripts/qa-d7.mjs` tests the GT's options only.
+
+Check the picker's list against the makers' India sites now and then: it was read on 26 December 2026.
 
 ## Phase 1: look before building
 

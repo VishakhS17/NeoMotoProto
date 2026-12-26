@@ -1,0 +1,59 @@
+import type * as THREE from "three";
+
+/** One choice in a card. `picture` replaces the id in the picture name, for an option that looks different on some colours. */
+export interface Choice {
+  id: string;
+  label: string;
+  note: string;
+  picture?: string;
+}
+
+export type V3 = [number, number, number];
+
+/** What the options panel offers for one bike. No three.js here, so the page can show it before the 3D code loads. */
+export interface BikeOptions {
+  /** Folder in public that holds this bike's option pictures. */
+  pictures: string;
+  colours: { id: string; name: string }[];
+  defaultColour: string;
+  factoryWheels: (colour: string) => string;
+  wheels: Choice[];
+  seats: (colour: string) => Choice[];
+  headlights: Choice[];
+  mirrors: Choice[];
+  windshields: Choice[];
+  protection: Choice[];
+  parts: Choice[];
+  views: { id: string; label: string }[];
+}
+
+/** How the page recolours a bare metal part. `light` lifts finishes that would otherwise read as grey. */
+export interface Finish {
+  shade: number;
+  metal: number;
+  rough: number;
+  light: number;
+}
+
+/**
+ * One bike's 3D model: the file, the names of its nodes and where things sit.
+ * Model space: 1 unit = 1.03 m, the bike faces -x, up is +y, its right-hand side is -z.
+ */
+export interface BikeModel {
+  url: string;
+  /** Contact shadow baked in Blender, laid on the ground under the wheels. */
+  shadow: { url: string; size: [number, number]; y: number };
+  /** Parts that can be hidden or pulled apart, each turning about its pivot. Must include `headlight`. */
+  parts: Record<string, { node: string; pivot?: V3; out: V3 }[]>;
+  headlights: Record<string, { node: string; lamp: "led" | "halogen" }>;
+  seats: Record<string, string[]>;
+  mirrors: Record<string, string>;
+  windshields: Record<string, string>;
+  crashGuards: Record<string, Finish>;
+  sumpGuards: Record<string, Finish>;
+  views: Record<string, { pos: V3; target: V3 }>;
+  /** The box the camera's aim must stay in: the bike and a little air. */
+  aimBox: [V3, V3];
+  lamps: { head: V3; tail: V3; indicators: V3[] };
+  prepareColours: (bike: THREE.Object3D, anisotropy: number) => Promise<{ setColour: (id: string) => void; dispose: () => void }>;
+}
