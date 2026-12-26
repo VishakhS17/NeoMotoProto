@@ -675,3 +675,9 @@ Open / for the owner
   photo (`lamps.lowBeam` in the bike's model file; the GT 650 keeps the upper half). 7.6 MB. All configurator checks pass, 95 of 95, both bikes.
 - 390 Duke headlight depth (2026-12-27): side-on it was a thin shell with air behind it. Now measured against the side photos: a solid housing back
   to the forks, a mounting panel with its boss on each side, arms that face further to the side, a lower cowl edge. Duke checks 14 of 14.
+- 390 Duke headlight, final shape (2026-12-27): outline laid over both side photos until they agree (`hover.py` draws ours on the photo), arms
+  slimmer with the strips behind the leading edge, wider and higher top mirrors with upright ribs and a soft angled shoulder, shallower lower
+  pair, a deep channel between the two lenses with the flat-ended visor tongue lying in it.
+- Behind the headlight the orange box with the black square is gone: real round trellis tubes meeting in a V, a pressed plate with its groove
+  and a round steering head, both sides. The jagged smear on the tank's black front corner is fixed too (faces were inside out).
+- Checks for both: Duke 14 of 14, 7.5 MB. GT 650 checks not rerun, nothing of it changed.
