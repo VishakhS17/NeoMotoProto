@@ -73,6 +73,9 @@ float band(float lo,float hi,float v){ return edge(lo,v)*below(hi,v); }
 const branches = () =>
   COLOURS.map(({ id }, i) => (PAINT[id] ? `if(uPaint==${i}){ ${PAINT[id]} }` : "")).filter(Boolean).join("\nelse ");
 
+/** Tints the black leather texture to the dark red-brown of the 120th Anniversary touring seat. */
+const BROWN_LEATHER = [1.7, 1.02, 1];
+
 /** Teaches the tank and cowl paint to draw any of the colour schemes. Rocker Red keeps the model's own texture. */
 function addPaintSchemes(material: THREE.MeshStandardMaterial, uniform: { value: number }) {
   material.onBeforeCompile = (shader) => {
@@ -153,6 +156,24 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
   bike.getObjectByName("seat_stock")?.traverse((o) => {
     if (o instanceof THREE.Mesh && o.material.name === "seat_leather") leather.add(o.material);
   });
+  // The touring seat has its own 120th Anniversary version: brown leather all over, brown thread and no side tag.
+  const touring: THREE.Mesh[] = [];
+  bike.getObjectByName("seat_bench")?.traverse((o) => { if (o instanceof THREE.Mesh) touring.push(o); });
+  const seatPart = (name: string) => touring.find((o) => (o.material as THREE.Material).name === name);
+  const hide = seatPart("bench_leather")?.material as THREE.MeshStandardMaterial | undefined;
+  const cloth = seatPart("seat_cloth");
+  const clothMaterial = cloth?.material;
+  const seatTag = seatPart("seat_tag");
+  const threads = ["thread_red", "thread_dark"].flatMap((name) => {
+    const m = seatPart(name)?.material as THREE.MeshStandardMaterial | undefined;
+    return m ? [{ m, home: m.color.clone() }] : [];
+  });
+  const setTouringSeat = (anniversary: boolean) => {
+    if (hide) hide.color.setRGB(...((anniversary ? BROWN_LEATHER : [1, 1, 1]) as [number, number, number]));
+    if (cloth && clothMaterial) cloth.material = anniversary && hide ? hide : clothMaterial;
+    if (seatTag) seatTag.visible = !anniversary;
+    for (const { m, home } of threads) m.color.copy(anniversary ? linear([58, 40, 40]) : home);
+  };
   const guardHome = new Map([...guards].map((m) => [m, { color: m.color.clone(), metalness: m.metalness, roughness: m.roughness }]));
 
   const place = (tex: THREE.Texture, u: number, v: number, w: number, h: number) => {
@@ -224,6 +245,7 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
       m.metalness = on ? 0 : home.metalness;
       m.roughness = on ? part.rough : home.roughness;
     }
+    setTouringSeat(anniversary);
     for (const m of leather) m.color.setRGB(anniversary ? 2.1 : 1, anniversary ? 1.25 : 1, anniversary ? 1.05 : 1);
     for (const m of lamps) {
       const finish = m.name === "lamprim" ? lamp.rim : lamp.bowl;

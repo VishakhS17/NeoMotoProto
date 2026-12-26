@@ -571,3 +571,8 @@ Open / for the owner
 
 - The bench seat is now the Touring seat, rebuilt from the owner's photos: matte rider panel with red double stitching, leather passenger
   panel, side tag, logo pressed into the tail, round side bolts. Download 12.62 MB.
+
+### Configurator: 120th Anniversary touring seat (2026-12-26)
+
+- On the 120th Anniversary the touring seat is brown leather all over, with brown thread and no side tag. No other colour offers it. It is
+  the same mesh, recoloured on the page (`setTouringSeat` in `colours.ts`), so the download does not grow. Checks: 60 of 60.

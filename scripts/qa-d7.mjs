@@ -29,7 +29,7 @@ const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gp
 const plain = (loc) => { const take = loc.screenshot.bind(loc); loc.screenshot = (o = {}) => take({ ...o, style: "header{visibility:hidden}" }); return loc; };
 
 // The options sit in cards and one is open at a time, so open the right card before pressing something in it.
-const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Touring seat"], Headlight: ["LED", "Halogen"], Mirrors: ["Stock mirrors", "Bar-end mirrors"], Windshield: ["No windshield", "Flyscreen"], Protection: ["Crash guard", "Crash guard, black", "Crash guard, chrome", "Sump guard", "Sump guard, black"], Lights: ["Lights on", "Lights off", "Low beam", "High beam", "Indicators on", "Indicators off", "Day", "Night"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
+const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Touring seat", "Touring seat, 120th Anniversary"], Headlight: ["LED", "Halogen"], Mirrors: ["Stock mirrors", "Bar-end mirrors"], Windshield: ["No windshield", "Flyscreen"], Protection: ["Crash guard", "Crash guard, black", "Crash guard, chrome", "Sump guard", "Sump guard, black"], Lights: ["Lights on", "Lights off", "Low beam", "High beam", "Indicators on", "Indicators off", "Day", "Night"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
 const heading = (page, card) => page.locator("aside h2 button").filter({ hasText: new RegExp(`^${card}`) });
 const openCard = async (page, card) => { const h = heading(page, card); if ((await h.getAttribute("aria-expanded")) !== "true") await h.click(); };
 const pressIn = async (page, name) => { await openCard(page, Object.keys(CARDS).find((c) => CARDS[c]?.includes(name)) ?? "Exterior colours"); await page.locator("aside").getByRole("button", { name, exact: true }).click(); };
@@ -168,6 +168,15 @@ async function options() {
   await press("Apex Grey"); const kept = await wheels();
   await press(alloys); await press("Black Magic");
   check("a picked wheel stays when the colour changes", kept === spokes && (await wheels()) === alloys, `${kept}, ${await wheels()}`);
+  // The brown touring seat belongs to the 120th Anniversary alone.
+  const seatsOn = {};
+  for (const colour of colours) { await press(colour); await openCard(page, "Seat"); seatsOn[colour] = (await page.locator('aside img[src*="seat-"]').evaluateAll((l) => l.map((e) => e.closest("button").getAttribute("aria-label")))).join(" + "); }
+  const wrong = colours.filter((c) => seatsOn[c] !== (c === "120th Anniversary" ? "Single seat + Touring seat, 120th Anniversary" : "Single seat + Touring seat"));
+  check("brown touring seat only on the 120th Anniversary", wrong.length === 0, wrong.map((c) => `${c}: ${seatsOn[c]}`).join("; ") || seatsOn["120th Anniversary"]);
+  await press("120th Anniversary"); await press("Touring seat, 120th Anniversary"); await settled();
+  const seatColour = async () => { const { width, height } = await sharp(await canvas.screenshot()).metadata(); const part = await sharp(await canvas.screenshot()).extract({ left: Math.round(width * 0.59), top: Math.round(height * 0.365), width: Math.round(width * 0.09), height: Math.round(height * 0.02) }).png().toBuffer(); return (await sharp(part).stats()).channels.map((c) => Math.round(c.mean)); };
+  const brown = await seatColour(); await canvas.screenshot({ path: `${out}/seat-touring-120-1440.png` }); await press("Black Magic"); await settled(); const plainSeat = await seatColour(); await canvas.screenshot({ path: `${out}/seat-touring-1440.png` });
+  check("touring seat turns brown on the 120th and back again", brown[0] > brown[2] * 1.15 && plainSeat[0] < plainSeat[2] * 1.12, `${brown} then ${plainSeat}`);
   check("options: no console errors or warnings", errors.length === 0, errors.slice(0, 3).join(" | "));
   await page.close();
 }

@@ -67,7 +67,8 @@ export function OptionTiles<T extends string>({
   disabled,
   onPick,
 }: {
-  options: { id: T; label: string; note?: string }[];
+  /** `picture` replaces the id in the picture name, for an option that looks different on some bikes. */
+  options: { id: T; label: string; note?: string; picture?: string }[];
   value: T | T[];
   /** Start of the picture name in public/configurator. */
   folder: string;
@@ -104,7 +105,7 @@ export function OptionTiles<T extends string>({
             onClick={() => onPick(o.id)}
           >
             <Image
-              src={`/configurator/${folder}-${o.id}.webp`}
+              src={`/configurator/${folder}-${o.picture ?? o.id}.webp`}
               alt=""
               width={wide ? 264 : 208}
               height={wide ? 176 : 208}

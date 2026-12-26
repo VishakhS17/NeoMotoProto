@@ -11,7 +11,7 @@ const HEADLIGHTS: { id: HeadlightId; label: string; note: string }[] = [
   { id: "halogen", label: "Halogen", note: "7-inch round, chrome rim" },
 ];
 
-const SEATS: { id: SeatId; label: string; note: string }[] = [
+const SEATS: { id: SeatId; label: string; note: string; picture?: string }[] = [
   { id: "single", label: "Single seat", note: "Ribbed, with a painted hump" },
   { id: "touring", label: "Touring seat", note: "Two-up, red stitching, grippy rider panel" },
 ];
@@ -32,6 +32,13 @@ const PROTECTION: { id: ProtectionId; label: string; note: string }[] = [
   { id: "crash-chrome", label: "Crash guard, chrome", note: "The same guard, mirror-bright chrome" },
   { id: "sump-guard", label: "Sump guard", note: "Satin aluminium plate under the engine" },
   { id: "sump-black", label: "Sump guard, black", note: "Black plate with drain holes and emblem" },
+];
+
+// Made for one colour only: there it takes the place of the ordinary touring seat, and no other colour offers it.
+const ANNIVERSARY: ColourId = "120th-anniversary";
+const ANNIVERSARY_SEATS: typeof SEATS = [
+  { ...SEATS[0], picture: "single-120" },
+  { id: "touring", label: "Touring seat, 120th Anniversary", note: "Brown leather, only on this edition", picture: "touring-120" },
 ];
 
 // All are the same size, so tyres and brakes stay as they are.
@@ -226,7 +233,7 @@ export function BikeStudio() {
 
           <OptionCard title="Seat" count={1} {...cardProps("seat")}>
             <OptionTiles
-              options={SEATS}
+              options={colour === ANNIVERSARY ? ANNIVERSARY_SEATS : SEATS}
               value={seat}
               folder="seat"
               disabled={!ready}
