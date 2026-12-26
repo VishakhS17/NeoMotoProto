@@ -16,7 +16,7 @@ for s in(1,-1):
 join("mirrors_bar_end",mb)
 # flyscreen: a smoked sheet behind a brushed steel plate that arches over the lamp, on two black brackets from the lamp bolts
 SMOKE.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value=.42; FST=texmat("fly_steel","brushed.png",.30,1); FNM=texmat("decal_fly","fly-name.png",.45,.6,alpha=True,ext='EXTEND'); LZ=.303
-fxc=lambda z:-.6100+.27*(z-.400)+.6*max(0,z-.433)**2; sx=lambda y,z,o=0:fxc(z)+.0170*(abs(y)/.106)**2+o
+fxc=lambda z:-.5920+.20*(z-.400)+.9*max(0,z-.433)**2; sx=lambda y,z,o=0:fxc(z)+.0170*(abs(y)/.106)**2+o
 def even2(P,n): P=np.array(P,float); l=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; e=np.linspace(0,l[-1],n); return np.stack([np.interp(e,l,P[:,c]) for c in(0,1)],1)
 sm2=lambda L,k=8:np.array([list(p) for p in spl([V3(0,y,z) for y,z in L],k)])[:,1:]
 def bentsheet(I,O,off,th,m,nm,n=64,mS=14,uv=None):      # fills the space between an inner and an outer edge (half outlines, centre first), mirrored
@@ -43,7 +43,7 @@ o=obj("name",G,[(i*25+j,i*25+j+1,i*25+26+j,i*25+25+j) for i in range(4) for j in
 if o.data.polygons[40].normal.x>0: o.data.flip_normals()
 for l in o.data.loops: i_,j_=divmod(l.vertex_index,25); U.data[l.index].uv=(1-j_/24,i_/4)
 fs.append(o)
-BY=.1058; bk=cr([(-.5860,.4235),(-.5620,.4205),(-.5450,.4150),(-.5310,.4085),(-.5180,.3930),(-.5070,.3745),(-.5025,.3520),(-.5080,.3270),(-.5230,.3110),(-.5380,.3000),(-.5480,.2915),(-.5590,.2935),(-.5625,.3030),(-.5560,.3130),(-.5440,.3230),(-.5355,.3370),(-.5325,.3530),(-.5350,.3690),(-.5430,.3800),(-.5600,.3830),(-.5880,.3830),(-.5915,.4020)],5)
+BY=.1058; bk=cr([(-.5670,.4235),(-.5540,.4205),(-.5430,.4150),(-.5310,.4085),(-.5180,.3930),(-.5070,.3745),(-.5025,.3520),(-.5080,.3270),(-.5230,.3110),(-.5380,.3000),(-.5480,.2915),(-.5590,.2935),(-.5625,.3030),(-.5560,.3130),(-.5440,.3230),(-.5355,.3370),(-.5325,.3530),(-.5350,.3690),(-.5430,.3800),(-.5530,.3830),(-.5690,.3830),(-.5725,.4020)],5)
 for s in(1,-1):
     for y,z in((.0945,.4185),(.0968,.3915)):
         m=fnor(y,z); m=V3(m.x,m.y*s,m.z); c=V3(sx(y,z),s*y,z)+m*.0011; fs.append(tube("wsh",[c-m*.0004,c+m*.0008,c+m*.0011],[.0064,.0064,.0058],STEEL,28)); fs.append(turned([(.0050,0),(.0050,.0008),(.0045,.0022),(.0033,.0031),(.0022,.0034),(.0022,.0014),(0,.0014)],c+m*.0010,m,STEEL,28)); fs.append(rod(c+m*.0022,c+m*.0024,.0020,BLK,6)); fs.append(tube("post",[c-m*.0015,c-m*.0060,V3(c.x+.0070,s*(BY-.150*(z-.3150)),z)],.0042,CASTB,14))
