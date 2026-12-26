@@ -549,3 +549,11 @@ Open / for the owner
 ### Configurator: real logo on the headlight and number plate (2026-12-26)
 
 - Traced from the supplied logo: raised metal on the LED headlight, printed on the rear plate, rev counter, top yoke and bar clamps. Three menu pictures re-rendered.
+
+### Configurator: zoom, lights and night (2026-12-26)
+
+- Zoom: buttons, double click on a part, pinch, Ctrl and wheel. A plain wheel still scrolls the page.
+- Lights card: bike lights, low and high beam, indicators, day and night. LED is cool white, halogen is warmer and dimmer.
+- Night darkens only the 3D picture, at the owner's request. The site itself stays light, as the brief says.
+- The low beam pattern (upper half of the reflector) and the dial backlight colour are guesses until we have photos of them lit.
+- Speed at 2x resolution on the work computer: day 51 frames a second (49 before), night with lights 32. Checks: 58 of 58.

@@ -1,5 +1,6 @@
 "use client";
 
+import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { COLOURS, DEFAULT_COLOUR, type ColourId } from "./colour-options";
 import { OptionCard, OptionTiles } from "./OptionCard";
@@ -61,7 +62,14 @@ const VIEWS: { id: ViewId; label: string }[] = [
   { id: "exhaust", label: "Exhaust" },
 ];
 
-type CardId = "colour" | "wheels" | "seat" | "headlight" | "parts" | "view" | "mirrors" | "windshield" | "protection";
+type CardId = "colour" | "wheels" | "seat" | "headlight" | "parts" | "view" | "mirrors" | "windshield" | "protection" | "lights";
+/** How much closer each press goes. None means back to the chosen view. */
+const ZOOM = [
+  { label: "Zoom in", Icon: Plus, by: 1.6 },
+  { label: "Zoom out", Icon: Minus, by: 1 / 1.6 },
+  { label: "Reset view", Icon: RotateCcw, by: 0 },
+];
+
 const COLOUR_TILES = COLOURS.map(({ id, name }) => ({ id, label: name }));
 
 const chip =
@@ -85,6 +93,10 @@ export function BikeStudio() {
   const [wheelPick, setWheelPick] = useState<WheelId | null>(null);
   // One card is open at a time, so the panel stays short.
   const [card, setCard] = useState<CardId | null>("colour");
+  const [lit, setLit] = useState(false);
+  const [high, setHigh] = useState(false);
+  const [indicators, setIndicators] = useState(true);
+  const [night, setNight] = useState(false);
   const [apart, setApart] = useState(false);
   const [turning, setTurning] = useState(false);
   const [visible, setVisible] = useState<Record<PartId, boolean>>({
@@ -131,12 +143,12 @@ export function BikeStudio() {
       <p className="eyebrow">Configurator</p>
       <h1 className="mt-2 text-2xl sm:text-3xl">Continental GT 650</h1>
       <p className="mt-2 max-w-2xl text-ink-2">
-        Drag to turn the bike. Open a card to change the colour, wheels, seat, mirrors and more.
+        Drag to turn the bike. Double-click a part, pinch or use the buttons to get closer. Open a card to change the colour, wheels, seat, mirrors and more.
       </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="relative self-start overflow-hidden rounded-xl border border-line bg-sunken lg:sticky lg:top-32">
-          <div aria-hidden className="bg-tech-grid absolute inset-0" />
+        <div className={`relative self-start overflow-hidden rounded-xl border border-line transition-colors duration-700 motion-reduce:transition-none lg:sticky lg:top-32 ${night ? "bg-[#07080a]" : "bg-sunken"}`}>
+          <div aria-hidden className={`bg-tech-grid absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${night ? "opacity-0" : ""}`} />
           <div
             ref={host}
             data-bike-canvas
@@ -145,6 +157,22 @@ export function BikeStudio() {
             aria-label={`3D model of a Royal Enfield Continental GT 650 in ${colourName}`}
             className="relative h-[62vw] max-h-[720px] min-h-[300px] w-full cursor-grab active:cursor-grabbing"
           />
+          {ready && (
+            <div className="absolute right-3 bottom-3 flex gap-2 md:flex-col" role="group" aria-label="Zoom">
+              {ZOOM.map(({ label, Icon, by }) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-label={label}
+                  title={label}
+                  className="grid size-11 place-items-center rounded-lg border border-line-strong bg-surface text-ink shadow-sm transition-colors hover:border-ink"
+                  onClick={() => (by ? bike.current?.zoom(by) : bike.current?.goTo(view))}
+                >
+                  <Icon aria-hidden className="size-5" />
+                </button>
+              ))}
+            </div>
+          )}
           {!ready && (
             <div className="absolute inset-0 grid place-items-center p-6 text-center" role="status">
               {status === "error" ? (
@@ -276,6 +304,41 @@ export function BikeStudio() {
                 bike.current?.goTo("hero");
               }}
             />
+          </OptionCard>
+
+          <OptionCard title="Lights" {...cardProps("lights")}>
+            {(
+              [
+                ["Bike lights", lit, ["Lights off", "Lights on"], setLit, "lit", false],
+                ["Headlight beam", high, ["Low beam", "High beam"], setHigh, "high", !lit],
+                ["Indicators", indicators, ["Indicators off", "Indicators on"], setIndicators, "indicators", !lit],
+                ["Surroundings", night, ["Day", "Night"], setNight, "night", false],
+              ] as const
+            ).map(([name, value, labels, set, key, idle]) => (
+              <div key={name} role="group" aria-label={name} className="mt-4 first:mt-0">
+                <p className="font-semibold">{name}</p>
+                <div className="mt-2 flex gap-2">
+                  {labels.map((label, i) => {
+                    const chosen = value === (i === 1);
+                    return (
+                      <button
+                        key={label}
+                        type="button"
+                        disabled={!ready || idle}
+                        aria-pressed={chosen}
+                        className={`${chip} flex-1 disabled:opacity-45 ${chosen ? on : off}`}
+                        onClick={() => {
+                          set(i === 1);
+                          bike.current?.setLights({ [key]: i === 1 });
+                        }}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </OptionCard>
 
           <OptionCard title="Parts shown" count={PARTS.filter((p) => visible[p.id]).length} {...cardProps("parts")}>

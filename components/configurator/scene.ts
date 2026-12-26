@@ -4,6 +4,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { DEFAULT_COLOUR, type ColourId } from "./colour-options";
 import { prepareColours } from "./colours";
+import { createLights, type LightState } from "./lights";
 
 export const MODEL_URL = "/models/gt650-parts.glb";
 const SHADOW_URL = "/models/gt650-shadow.webp"; // contact shadow baked in Blender
@@ -77,6 +78,10 @@ const VIEWS: Record<ViewId, { pos: V3; target: V3 }> = {
   wheel: { pos: [-1.35, -0.05, 1.15], target: [-0.66, -0.22, 0] },
   exhaust: { pos: [1.25, 0.12, 1.35], target: [0.45, -0.2, 0.12] },
 };
+
+/** The nearest the camera may come, and the box its aim must stay in: the bike and a little air. */
+const CLOSEST = 0.24;
+const AIM_BOX = new THREE.Box3(new THREE.Vector3(-0.98, -0.54, -0.42), new THREE.Vector3(0.98, 0.58, 0.42));
 
 /** Photo-studio lighting: large soft boxes on a pale room, so metal has something to reflect. */
 function studioEnvironment(renderer: THREE.WebGLRenderer) {
@@ -237,6 +242,9 @@ export interface BikeScene {
   setApart(amount: number): void;
   setAutoTurn(on: boolean): void;
   goTo(view: ViewId, instant?: boolean): void;
+  /** Above 1 goes closer to whatever is in the middle of the picture, below 1 backs away. */
+  zoom(factor: number): void;
+  setLights(next: Partial<Omit<LightState, "lamp">>): void;
   dispose(): void;
 }
 
@@ -258,7 +266,6 @@ export async function createBikeScene(
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.05;
   renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:pan-y";
   host.appendChild(renderer.domElement);
 
@@ -365,12 +372,17 @@ export async function createBikeScene(
     });
   }
 
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lights = createLights({ scene, bike, renderer, lampGroup: groups.headlight[0].group, still: reduced });
+
   const setHeadlight = (id: HeadlightId) => {
     for (const [key, node] of Object.entries(HEADLIGHT_NODES)) {
       const lamp = bike.getObjectByName(node);
       if (lamp) lamp.visible = key === id;
     }
+    lights.set({ lamp: id });
   };
+
   setHeadlight("led");
 
   // Silver spokes are the same wheels with a brushed silver rim. The hub stays black, and only the spoked wheels use rim_black.
@@ -400,12 +412,10 @@ export async function createBikeScene(
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 30);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  controls.enablePan = false;
-  controls.enableZoom = false; // keep the wheel for scrolling the page
+  controls.minDistance = CLOSEST;
   controls.maxPolarAngle = Math.PI * 0.53;
   controls.autoRotateSpeed = 0.9;
 
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wantPos = new THREE.Vector3();
   const wantTarget = new THREE.Vector3();
   let flying = false;
@@ -425,6 +435,85 @@ export async function createBikeScene(
     } else flying = true;
   };
   controls.addEventListener("start", () => (flying = false));
+  controls.addEventListener("change", () => {
+    // Keep the bike in the picture when it is dragged sideways: move the aim back inside, and the camera with it.
+    if (flying || AIM_BOX.containsPoint(controls.target)) return;
+    const inside = AIM_BOX.clampPoint(controls.target, new THREE.Vector3());
+    camera.position.add(inside).sub(controls.target);
+    controls.target.copy(inside);
+  });
+
+  // ---- zoom: buttons, pinch, Ctrl and wheel, or a double click on a part
+  const ray = new THREE.Raycaster();
+  /** What the camera sees at a point of the picture (-1 to 1 each way), hidden parts ignored. */
+  const lookUp = (x: number, y: number) => {
+    const shown: THREE.Mesh[] = [];
+    const collect = (o: THREE.Object3D) => {
+      if (!o.visible) return;
+      if (o instanceof THREE.Mesh && !(o.material instanceof THREE.ShaderMaterial)) shown.push(o);
+      o.children.forEach(collect);
+    };
+    collect(bike);
+    ray.setFromCamera(new THREE.Vector2(x, y), camera);
+    return ray.intersectObjects(shown, false)[0]?.point;
+  };
+  const longest = () => Math.max(3.4, wantPos.distanceTo(wantTarget)) * 1.05;
+  const flyTo = (aim: THREE.Vector3, distance: number) => {
+    const back = camera.position.clone().sub(controls.target).normalize();
+    wantTarget.copy(aim);
+    wantPos.copy(aim).addScaledVector(back, THREE.MathUtils.clamp(distance, CLOSEST, longest()));
+    flying = true;
+    if (reduced) {
+      camera.position.copy(wantPos);
+      controls.target.copy(wantTarget);
+      flying = false;
+    }
+  };
+  /** Turns the camera around the part it is looking at, so zooming goes to it and never through it. */
+  const aimAtSurface = () => {
+    const hit = lookUp(0, 0);
+    if (hit) controls.target.copy(hit);
+  };
+  const zoom = (factor: number) => {
+    if (flying) {
+      // Pressed again before the last step ended: carry on from where that one was going.
+      const now = wantPos.distanceTo(wantTarget);
+      flyTo(wantTarget.clone(), now / factor);
+      return;
+    }
+    if (factor > 1) aimAtSurface();
+    const now = camera.position.distanceTo(controls.target);
+    // Backing out, drift towards the middle of the bike so it all comes back into the picture.
+    const aim = controls.target.clone();
+    if (factor < 1) aim.lerp(new THREE.Vector3(0, -0.03, 0), Math.min(1, now / 2.6));
+    flyTo(aim, now / factor);
+  };
+  const onDoubleClick = (e: MouseEvent) => {
+    const box = renderer.domElement.getBoundingClientRect();
+    const hit = lookUp(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2);
+    if (hit) flyTo(hit, Math.min(0.85, camera.position.distanceTo(hit) * 0.6));
+  };
+  let lastWheel = 0;
+  const onWheel = (e: WheelEvent) => {
+    // A plain wheel scrolls the page. With Ctrl, or a trackpad pinch, it zooms.
+    if (!e.ctrlKey) return e.stopImmediatePropagation();
+    if (e.timeStamp - lastWheel > 400) aimAtSurface();
+    lastWheel = e.timeStamp;
+    controls.zoomSpeed = 3;
+  };
+  const touches = new Set<number>();
+  const onDown = (e: PointerEvent) => {
+    if (e.pointerType !== "touch") return;
+    touches.add(e.pointerId);
+    controls.zoomSpeed = 1;
+    if (touches.size === 2) aimAtSurface();
+  };
+  const onUp = (e: PointerEvent) => void touches.delete(e.pointerId);
+  host.addEventListener("dblclick", onDoubleClick);
+  host.addEventListener("wheel", onWheel, { capture: true });
+  host.addEventListener("pointerdown", onDown, { capture: true });
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onUp);
 
   let currentView: ViewId = "hero";
   const resize = () => {
@@ -444,6 +533,8 @@ export async function createBikeScene(
   const ro = new ResizeObserver(resize);
   ro.observe(host);
 
+  void lights.warmUp(camera);
+
   let last = performance.now();
   renderer.setAnimationLoop((now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -462,7 +553,9 @@ export async function createBikeScene(
     apart = reduced || Math.abs(apartGoal - apart) < 0.001 ? apartGoal : apart + (apartGoal - apart) * k;
     for (const list of Object.values(groups))
       for (const { group, home, out } of list) group.position.copy(home).addScaledVector(out, apart);
+    controls.maxDistance = longest();
     controls.update();
+    lights.update(dt, camera);
     renderer.render(scene, camera);
   });
 
@@ -485,7 +578,15 @@ export async function createBikeScene(
       currentView = view;
       goTo(view, instant);
     },
+    zoom,
+    setLights: lights.set,
     dispose: () => {
+      host.removeEventListener("dblclick", onDoubleClick);
+      host.removeEventListener("wheel", onWheel, { capture: true });
+      host.removeEventListener("pointerdown", onDown, { capture: true });
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      lights.dispose();
       renderer.setAnimationLoop(null);
       ro.disconnect();
       controls.dispose();

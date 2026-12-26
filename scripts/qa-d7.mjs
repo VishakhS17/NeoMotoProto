@@ -1,6 +1,7 @@
 // d7 configurator preview: loads the 3D page, checks every control and saves screenshots.
 // Usage: node scripts/qa-d7.mjs [baseUrl]
 import { chromium } from "playwright";
+import { writeFileSync } from "node:fs";
 import sharp from "sharp";
 const base = process.argv[2] ?? "http://localhost:3000";
 const out = "screenshots/d7-configurator";
@@ -8,11 +9,27 @@ let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { if (ok) pass++; else fail++; console.log(`${ok ? "PASS" : "FAIL"} ${name} ${extra}`); };
 const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 
+// Windows now and then locks a picture that is being replaced. Take it in memory, then try the save a few times.
+{
+  const page = await browser.newPage();
+  for (const proto of [Object.getPrototypeOf(page), Object.getPrototypeOf(page.locator("body"))]) {
+    const take = proto.screenshot;
+    proto.screenshot = async function ({ path, ...options } = {}) {
+      const picture = await take.call(this, options);
+      for (let i = 0; path; i++) {
+        try { writeFileSync(path, picture); break; } catch (e) { if (i === 9) throw e; await new Promise((r) => setTimeout(r, 300)); }
+      }
+      return picture;
+    };
+  }
+  await page.close();
+}
+
 // Pictures of the bike only: without this the sticky site header would cover the top of them.
 const plain = (loc) => { const take = loc.screenshot.bind(loc); loc.screenshot = (o = {}) => take({ ...o, style: "header{visibility:hidden}" }); return loc; };
 
 // The options sit in cards and one is open at a time, so open the right card before pressing something in it.
-const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Bench seat", "Diamond-stitched seat"], Headlight: ["LED", "Halogen"], Mirrors: ["Stock mirrors", "Bar-end mirrors"], Windshield: ["No windshield", "Flyscreen"], Protection: ["Crash guard", "Crash guard, black", "Crash guard, chrome", "Sump guard", "Sump guard, black"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
+const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Bench seat", "Diamond-stitched seat"], Headlight: ["LED", "Halogen"], Mirrors: ["Stock mirrors", "Bar-end mirrors"], Windshield: ["No windshield", "Flyscreen"], Protection: ["Crash guard", "Crash guard, black", "Crash guard, chrome", "Sump guard", "Sump guard, black"], Lights: ["Lights on", "Lights off", "Low beam", "High beam", "Indicators on", "Indicators off", "Day", "Night"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
 const heading = (page, card) => page.locator("aside h2 button").filter({ hasText: new RegExp(`^${card}`) });
 const openCard = async (page, card) => { const h = heading(page, card); if ((await h.getAttribute("aria-expanded")) !== "true") await h.click(); };
 const pressIn = async (page, name) => { await openCard(page, Object.keys(CARDS).find((c) => CARDS[c]?.includes(name)) ?? "Exterior colours"); await page.locator("aside").getByRole("button", { name, exact: true }).click(); };
@@ -31,13 +48,13 @@ async function run(width, height) {
   check(`${width} no sideways scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const state = () => page.locator("aside h2 button").evaluateAll((l) => l.map((e) => e.getAttribute("aria-expanded") === "true" ? 1 : 0).join(""));
   const first = await state(), jumps = [], opened = [];
-  for (const card of ["Wheels", "Seat", "Headlight", "Mirrors", "Windshield", "Protection", "Parts shown", "View"]) {
+  for (const card of ["Wheels", "Seat", "Headlight", "Mirrors", "Windshield", "Protection", "Lights", "Parts shown", "View"]) {
     const h = heading(page, card); await h.scrollIntoViewIfNeeded(); const y = (await h.boundingBox()).y; await h.click(); await page.waitForTimeout(150);
     jumps.push(Math.round(Math.abs((await h.boundingBox()).y - y))); opened.push(await state());
     await page.locator("aside").screenshot({ path: `${out}/card-${card.toLowerCase().replace(" ", "-")}-${width}.png`, style: "header,a[href*='wa.me']{visibility:hidden}" });
   }
   await heading(page, "View").click(); const closed = await state();
-  check(`${width} every card opens on its own and closes`, [first, ...opened, closed].join() === [...Array(10).keys()].slice(0, 9).map((i) => "0".repeat(i) + "1" + "0".repeat(8 - i)).concat("000000000").join(), [first, ...opened, closed].join());
+  check(`${width} every card opens on its own and closes`, [first, ...opened, closed].join() === [...Array(10).keys()].map((i) => "0".repeat(i) + "1" + "0".repeat(9 - i)).concat("0000000000").join(), [first, ...opened, closed].join());
   // On desktop the page is too short to scroll, so there the headings simply move up.
   if (width < 1024) check(`${width} pressed heading stays put`, Math.max(...jumps) <= 2, jumps.join());
   await openCard(page, "Exterior colours");
@@ -182,6 +199,63 @@ async function boltOns() {
   check("bolt-ons: no console errors or warnings", errors.length === 0, errors.slice(0, 3).join(" | "));
   await page.close();
 }
+// Zoom, the bike's lights and the night scene, judged by what the picture shows.
+async function lightsAndZoom() {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 2000 } });
+  const errors = [];
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`${base}/configurator`);
+  await page.locator('[data-bike-canvas][data-status="ready"]').waitFor({ timeout: 45000 });
+  const canvas = plain(page.locator("[data-bike-canvas]"));
+  const box = await canvas.boundingBox();
+  // Average brightness and colour of a part of the picture, given as fractions of it.
+  const look = async ([x, y, w, h] = [0, 0, 1, 1], name) => {
+    // Six pages share the graphics card here, so wait until the picture has stopped moving.
+    let shot = await canvas.screenshot();
+    for (let i = 0; i < 25; i++) { await page.waitForTimeout(400); const next = await canvas.screenshot(name ? { path: `${out}/${name}-1440.png` } : {}); const still = next.equals(shot); shot = next; if (still && i > 1) break; }
+    const { width, height } = await sharp(shot).metadata();
+    const part = await sharp(shot).extract({ left: Math.round(x * width), top: Math.round(y * height), width: Math.round(w * width), height: Math.round(h * height) }).png().toBuffer();
+    const s = await sharp(part).stats(); // stats() ignores an extract in the same chain
+    const [r, g, b] = s.channels.map((c) => c.mean);
+    return { r, g, b, sum: r + g + b, shot };
+  };
+  const same = (a, b) => a.shot.equals(b.shot);
+  const press = (n) => pressIn(page, n);
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const bikeShare = async (a) => { const { data, info } = await sharp(a.shot).removeAlpha().raw().toBuffer({ resolveWithObject: true }); let n = 0; for (let i = 0; i < data.length; i += info.channels) if (data[i] < 200) n++; return (n / (data.length / info.channels)) * 100; };
+
+  await press("Three-quarter"); const start = await look();
+  await button("Zoom in").click(); await button("Zoom in").click(); const near = await look(undefined, "zoom-in");
+  check("zoom in brings the bike closer", (await bikeShare(near)) > (await bikeShare(start)) * 1.6, `${(await bikeShare(start)).toFixed(0)}% to ${(await bikeShare(near)).toFixed(0)}% of the picture`);
+  await button("Reset view").click(); const home = await look();
+  const { data: p1 } = await sharp(start.shot).removeAlpha().raw().toBuffer({ resolveWithObject: true }), { data: p2 } = await sharp(home.shot).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let off = 0; for (let i = 0; i < p1.length; i++) if (Math.abs(p1[i] - p2[i]) > 40) off++;
+  check("reset view goes back exactly", off / p1.length < 0.002, `${((off / p1.length) * 100).toFixed(3)}% differs`);
+  await page.mouse.dblclick(box.x + box.width * 0.62, box.y + box.height * 0.43);
+  check("double click goes to a part", !same(home, await look(undefined, "zoom-double-click")));
+  await button("Reset view").click();
+
+  await press("Headlight");
+  const lamp = [0.36, 0.42, 0.1, 0.14]; // glass only: the red tank beside it would tint the average
+  const unlit = await look(lamp); await press("Lights on"); await press("Indicators off"); await press("Night"); await press("Headlight");
+  const low = await look(lamp, "night-led-low"); await press("High beam"); const high = await look(lamp, "night-led-high");
+  await press("Lights off"); const dark = await look(lamp, "night-lights-off"); await press("Lights on");
+  check("night is dark without the lights", dark.sum < unlit.sum * 0.5, `${unlit.sum.toFixed(0)} to ${dark.sum.toFixed(0)}`);
+  check("headlight lights up, high beam brighter than low", low.sum > dark.sum * 1.3 && high.sum > low.sum * 1.1, `off ${dark.sum.toFixed(0)}, low ${low.sum.toFixed(0)}, high ${high.sum.toFixed(0)}`);
+  await press("Halogen"); await press("Headlight"); const warm = await look(lamp, "night-halogen-high");
+  check("halogen is warmer and dimmer than the LED", warm.sum < high.sum * 0.95 && warm.r / warm.b > (high.r / high.b) * 1.25, `sum ${warm.sum.toFixed(0)} against ${high.sum.toFixed(0)}, red to blue ${(warm.r / warm.b).toFixed(2)} against ${(high.r / high.b).toFixed(2)}`);
+  await press("LED"); await press("Dials"); await page.waitForTimeout(1500); await look(undefined, "night-dials");
+  await press("Rear"); await look(undefined, "night-rear"); await press("Three-quarter");
+  const steady = [await look(), await look()]; await press("Indicators on"); const flashes = new Set(); for (let i = 0; i < 6; i++) { await page.waitForTimeout(170); flashes.add((await canvas.screenshot()).toString("base64")); }
+  check("indicators flash only when they are on", same(...steady) && flashes.size > 1, `${flashes.size} different pictures`);
+  await press("Low beam"); await press("Day"); await press("Lights off"); const after = await look();
+  let left = 0; const { data: p3 } = await sharp(after.shot).removeAlpha().raw().toBuffer({ resolveWithObject: true }); for (let i = 0; i < p1.length; i++) if (Math.abs(p1[i] - p3[i]) > 40) left++;
+  check("day with the lights off looks as it did at the start", left / p1.length < 0.002, `${((left / p1.length) * 100).toFixed(3)}% differs`);
+  check("beam and indicators wait for the lights", await page.locator("aside").getByRole("button", { name: "High beam" }).isDisabled());
+  check("lights and zoom: no console errors or warnings", errors.length === 0, errors.slice(0, 3).join(" | "));
+  await page.close();
+}
 // The way in: top bar, phone menu and the old address.
 async function entrances() {
   const errors = [];
@@ -205,7 +279,7 @@ async function entrances() {
   }
   check("entrances: no console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 }
-await Promise.all([entrances(), run(360, 780), run(768, 1024), run(1440, 900), options(), boltOns()]);
+await Promise.all([entrances(), run(360, 780), run(768, 1024), run(1440, 900), options(), boltOns(), lightsAndZoom()]);
 await browser.close();
 console.log(`${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
