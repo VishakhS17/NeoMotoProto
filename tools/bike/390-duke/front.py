@@ -68,7 +68,7 @@ def smooth_patch(cut,P,m,ax,s,lift,lip,c0,deg=2):      # a clean lens through th
 exec(open("lamp.py").read())
 BODY=[bvh(n) for n in("scan_trim","scan_panel")]
 fi_=[]; IL=mat("lens_amber_clear",(222,216,204),0,.08); LEAF=lambda c,w,h,s:[(s*(c[0]+w*math.cos(a)*(1 if math.cos(a)<0 else 1.15)),c[1]+h*math.sin(a)) for a in [2*pi*i/22 for i in range(22)]]
-for s in(1,-1): fi_.append(cutout(LEAF((.199,.3548),.0215,.0088,s),IL,"il",1,lim=(-.52,-.42)))
+for s in(1,-1): fi_.append(cutout(LEAF((.1995,.3548),.0170,.0060,s),IL,"il",1,lim=(-.52,-.42)))
 join("front_indicators",fi_)
 # screen: fit the plane of the scanned face, lay a flat panel on it
 o=bpy.data.objects["scan_trim"]; P=[(p.center.copy(),p.normal.copy(),p.area) for p in o.data.polygons if p.center.x>-.37 and p.center.x<-.27 and abs(p.center.y)<.052 and .452<p.center.z<.522 and p.normal.x>.55]

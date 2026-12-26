@@ -100,6 +100,7 @@ export function createLights({
   const color = LAMPS.led.color.clone();
   const lampY = { value: lampAt.y };
   const lower = { value: 0 };
+  const lowSide = { value: lamps.lowBeam === "lower" ? -1 : 1 };
 
   // ---- parts that glow. `level` is how bright each looks on screen.
   type Glow = { material: THREE.MeshStandardMaterial; kind: "head" | "tail" | "blink" | "dial"; level: number };
@@ -112,20 +113,21 @@ export function createLights({
     material.needsUpdate = true;
     glows.push({ material, kind, level });
   };
-  /** Low beam lights the upper half of the reflector, high beam all of it. Facets turned to the camera are brightest. */
+  /** Low beam lights one half of the reflector, high beam all of it. Facets turned to the camera are brightest. */
   const splitBeam = (material: THREE.MeshStandardMaterial) => {
     material.onBeforeCompile = (shader) => {
       shader.uniforms.uLampY = lampY;
       shader.uniforms.uLower = lower;
+      shader.uniforms.uLowSide = lowSide;
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying float vLampY;")
         .replace("#include <project_vertex>", "#include <project_vertex>\nvLampY=(modelMatrix*vec4(transformed,1.)).y;");
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying float vLampY; uniform float uLampY,uLower;")
+        .replace("#include <common>", "#include <common>\nvarying float vLampY; uniform float uLampY,uLower,uLowSide;")
         .replace(
           "#include <emissivemap_fragment>",
           `#include <emissivemap_fragment>
-          totalEmissiveRadiance*=mix(uLower,1.,smoothstep(-.010,.010,vLampY-uLampY))*(.22+1.35*pow(clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.));`,
+          totalEmissiveRadiance*=mix(uLower,1.,smoothstep(-.010,.010,uLowSide*(vLampY-uLampY)))*(.22+1.35*pow(clamp(dot(normal,normalize(vViewPosition)),0.,1.),5.));`,
         );
     };
     material.customProgramCacheKey = () => "gt650-beam";

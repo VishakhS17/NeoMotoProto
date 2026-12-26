@@ -71,6 +71,7 @@ export const model: BikeModel = {
   ],
   lamps: {
     head: [-0.6, 0.243, 0],
+    lowBeam: "lower",
     tail: [0.745, 0.335, 0],
     indicators: [
       [-0.473, 0.355, 0.189],

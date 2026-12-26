@@ -5,19 +5,30 @@ fax=lambda z:-.565-.46*(-.055-z)
 clear_(("trim","alu","dark","rubber"),lambda c:(c.x<-.17 and c.z>.432) or (c.z>.325 and c.x<-.305 and abs(c.y)<.26) or (c.z>-.032 and c.z<.40 and ((c.x-fax(c.z))*.908)**2+(abs(c.y)-.088)**2<.047**2) or (c.x<-.40 and c.z>.115 and abs(c.y)<.145) or (c.x<-.17 and c.z>.385 and abs(c.y)>.13) or (c.x>.77 and c.z>.04 and abs(c.y)<.20) or (.56<c.x<=.77 and abs(c.y)<.060 and c.z>.190 and c.z<.30))
 for n_ in("scan_rubber","scan_glass"): n_ in bpy.data.objects and bpy.data.objects.remove(bpy.data.objects[n_])
 NS_=dict(globals()); exec(open("bars.py").read(),NS_); globals().update({k:NS_[k] for k in("FY","ax_","bk_","YO","yoke","cy_","half","bar")})      # its own names stay its own
-# indicators: slim arrow bodies with a clear lens
+# indicators: a slim black leaf with a clear ribbed lens let into its face, on a ribbed rubber neck
+IL=mat("lens_amber_leaf",(170,174,178),0,.10)
 def indic(name,x0,f,ya,yb,z0,stalk):
-    ob=[]
+    ob=[]; L=yb-ya; hh=lambda t:float(np.interp(t,[0,.12,.36,.60,.85,.96,1],[.0072,.0098,.0124,.0112,.0062,.0030,.0008])); dd=lambda t:float(np.interp(t,[0,.2,.45,.8,1],[.0080,.0130,.0140,.0080,.0015]))
+    TT=[0,.05,.12,.2,.28,.36,.45,.55,.65,.75,.85,.92,.97,1]; K=24
     for s in(1,-1):
-        ym=ya+(yb-ya)*.45; sec=[(ya,.0110,.0140,.0085),(ym,.0165,.0170,.0125),(yb,.0070,.0080,.0060)]; V=[];F=[]
-        for y,a,b,h in sec: V+=[(x0+f*a,s*y,z0+h*.70),(x0+f*a,s*y,z0-h*.70),(x0-f*b*.3,s*y,z0-h),(x0-f*b,s*y,z0-h*.35),(x0-f*b,s*y,z0+h*.35),(x0-f*b*.3,s*y,z0+h)]
-        F=[(r*6+i,r*6+(i+1)%6,(r+1)*6+(i+1)%6,(r+1)*6+i) for r in range(2) for i in range(6)]+[tuple(range(6)),tuple(range(12,18))]; ob.append(cage("ind",V,F,TR_,.0018,3,mirror=False))
-        LQ=[];q0=ya+(yb-ya)*.10; q1=yb-(yb-ya)*.05
-        for y in(q0,ym,q1): a=float(np.interp(y,[ya,ym,yb],[.0110,.0165,.0070])); h=float(np.interp(y,[ya,ym,yb],[.0085,.0125,.0060]))*.62; LQ+=[(x0+f*(a+.0012),s*y,z0+h),(x0+f*(a+.0012),s*y,z0-h),(x0+f*(a-.003),s*y,z0-h*1.05),(x0+f*(a-.003),s*y,z0+h*1.05)]
-        ob.append(cage("lens",LQ,[(0,1,5,4),(4,5,9,8),(1,2,6,5),(5,6,10,9),(3,0,4,7),(7,4,8,11),(0,3,2,1),(8,9,10,11)],IL,.0008,2,mirror=False)); ob.append(tube("stalk",[V3(x,s*y,z) for x,y,z in stalk],.0068,TR_,18))
+        V=[];F=[]
+        for t in TT:
+            for k in range(K): a=2*pi*k/K; c,q=math.cos(a),math.sin(a); V.append((x0+f*(dd(t)*(c*.45 if c>0 else c)+.0040*(1-t)),s*(ya+L*t),z0+hh(t)*math.copysign(abs(q)**.8,q)))
+        F=[(r*K+i,r*K+(i+1)%K,(r+1)*K+(i+1)%K,(r+1)*K+i) for r in range(len(TT)-1) for i in range(K)]+[tuple(range(K)),tuple(range((len(TT)-1)*K,len(TT)*K))]; ob.append(fixn(obj("pod",V,F,TR_,50)))
+        N=48; M=6; face=lambda t:x0+f*(dd(t)*.45+.0040*(1-t))
+        for nm,m,lo,t0,t1,k_ in(("rim",TR_,.0006,.07,.955,.90),("lens",IL,.0014,.11,.925,.74)):
+            V=[];F=[]
+            for a in range(N+1):
+                t=t0+(t1-t0)*a/N; e=min(1,8*min(a/N,1-a/N))**.5; w=hh(t)*k_*e
+                for b in range(M+1): u=b/M*2-1; V.append((face(t)-f*.0016*u*u+f*(lo+(.0007*abs(math.sin(math.pi*a/3)) if nm=="lens" else 0)),s*(ya+L*t),z0+w*u))
+            F=[(a*(M+1)+b,a*(M+1)+b+1,(a+1)*(M+1)+b+1,(a+1)*(M+1)+b) for a in range(N) for b in range(M)]; o_=obj(nm,V,F,m,30)
+            if sum(p.normal.x*p.area for p in o_.data.polygons)*f<0: o_.data.flip_normals()
+            ob.append(o_)
+        P=[V3(x,s*y,z) for x,y,z in stalk]; e_=P[-1]; ob.append(tube("stalk",P,.0088,TR_,20)); y1=ya+.004; ob.append(tube("neck",[V3(e_.x,e_.y,e_.z),V3(x0,s*y1,z0)],.0052,M_["rubber"],16)); n_=4; g_=abs(y1)-abs(e_.y)
+        for k in range(n_): y=abs(e_.y)+g_*(k+.6)/n_; q_=(y-abs(e_.y))/g_; ob.append(tube("nring",[V3(e_.x+(x0-e_.x)*q_,s*(y-g_*.05),e_.z+(z0-e_.z)*q_),V3(e_.x+(x0-e_.x)*q_,s*(y+g_*.10),e_.z+(z0-e_.z)*q_)],.0074,M_["rubber"],16))
     for n_ in(name,): n_ in bpy.data.objects and bpy.data.objects.remove(bpy.data.objects[n_])
     join(name,ob)
-indic("front_indicators",-.4560,-1,.1500,.2330,.3548,[(-.4180,.0900,.3480),(-.4300,.1180,.3520),(-.4540,.1540,.3548)]); indic("rear_indicators",.8860,1,.0880,.1640,.2130,[(.8860,.0550,.2130),(.8860,.0920,.2130)])
+indic("front_indicators",-.4560,-1,.1500,.2330,.3548,[(-.4180,.0900,.3480),(-.4300,.1120,.3515),(-.4500,.1360,.3548)]); indic("rear_indicators",.8860,1,.0880,.1640,.2130,[(.8860,.0550,.2130),(.8860,.0760,.2130)])
 # number-plate carrier
 SX=[(.5950,.2620,.2000,.0400),(.6600,.2720,.2150,.0400),(.7040,.2735,.2260,.0380),(.7800,.2560,.2220,.0360),(.8480,.2360,.2060,.0360),(.8600,.2335,.1990,.0640),(.9120,.2315,.1980,.0660),(.9600,.2290,.2040,.0520),(.9780,.2270,.2120,.0380)]; V=[]
 for x,t_,b_,w in SX: V+=[(x,0,t_),(x,w*.62,t_-.0005),(x,w,t_-(t_-b_)*.38),(x,w*.90,b_+.002),(x,0,b_)]

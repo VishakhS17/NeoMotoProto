@@ -67,6 +67,7 @@ export interface BikeModel {
   views: Record<string, { pos: V3; target: V3 }>;
   /** The box the camera's aim must stay in: the bike and a little air. */
   aimBox: [V3, V3];
-  lamps: { head: V3; tail: V3; indicators: V3[] };
+  /** `lowBeam` is the half of the lamp that low beam lights; the upper one unless it says otherwise. High beam lights both. */
+  lamps: { head: V3; tail: V3; indicators: V3[]; lowBeam?: "upper" | "lower" };
   prepareColours: (bike: THREE.Object3D, anisotropy: number) => Promise<{ setColour: (id: string) => void; setKit?: (id: string | null) => void; dispose: () => void }>;
 }

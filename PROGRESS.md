@@ -669,3 +669,7 @@ Open / for the owner
 - Second go at the area round the rear shock (2026-12-27), because the first fill was a plain block. Rebuilt from the side photos on a ruler:
   domed tyre hugger with its tongue, slim forked footrest arms with heel plates, frame gusset and strut by the shock, trimmed side panel
   points, one smooth lower left panel, and a slim tray tucked up between the panels. The block is gone. Duke checks 14 of 14, 7.3 MB.
+- 390 Duke headlight rebuilt (2026-12-27) from nine reference photos: wide pointed lens in two halves with a clear edge line, centre spine with
+  the silver insert, domed upper and smaller lower mirrors, stepped cowl with its tongue, and separate folded arms carrying the kite and the long
+  light strip. Indicators are slim black leaves with a clear ribbed lens, front and rear. Low beam now lights the lower pair, as in the night
+  photo (`lamps.lowBeam` in the bike's model file; the GT 650 keeps the upper half). 7.6 MB. All configurator checks pass, 95 of 95, both bikes.
