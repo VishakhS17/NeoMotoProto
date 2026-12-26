@@ -3,7 +3,7 @@ import * as THREE from "three";
 type RGB = [number, number, number];
 /** Body paint is one drawn picture per colour (tools/bike/390-duke/art.py). These are the plain parts that change with it. */
 const SCHEMES: Record<string, { trim: RGB; frame: RGB; guard: RGB; wheels: RGB }> = {
-  orange: { trim: [255, 104, 6], frame: [255, 92, 10], guard: [24, 24, 26], wheels: [255, 88, 8] },
+  orange: { trim: [255, 122, 4], frame: [255, 92, 10], guard: [24, 24, 26], wheels: [255, 88, 8] },
   blue: { trim: [255, 104, 6], frame: [255, 92, 10], guard: [112, 119, 136], wheels: [255, 88, 8] },
   "atlantic-blue": { trim: [34, 34, 36], frame: [30, 30, 32], guard: [92, 94, 99], wheels: [26, 26, 28] },
   "liquid-carbon": { trim: [34, 34, 36], frame: [30, 30, 32], guard: [120, 122, 127], wheels: [26, 26, 28] },
@@ -22,7 +22,6 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
   // Under the studio lights full-strength orange washes out to salmon, so painted parts are held back a little.
   for (const m of panels) {
     m.envMapIntensity = 0.8;
-    m.color.setScalar(DEPTH);
   }
   const blanks = new Set(panels.map((m) => m.map));
   const loader = new THREE.TextureLoader();
@@ -52,6 +51,9 @@ export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {
     if (disposed || scheme !== colour || name !== (kit ?? colour)) return;
     for (const m of panels) {
       m.map = map;
+      // The studio lights pull this orange towards pink; the photos are more golden.
+      if (name === "orange" && m.name === "livery_gloss") m.color.setRGB(0.86, 1.18, 0.4);
+      else m.color.setScalar(DEPTH);
       m.needsUpdate = true;
     }
     for (const [part, material] of Object.entries(PLAIN)) {
