@@ -539,3 +539,9 @@ Open / for the owner
   drain holes and engraved emblem. One sump guard fits at a time, with any crash guard.
 - Moved about 4 cm closer to the engine after a second look at the photos; it clears the header pipes and engine.
 - Download is 13.75 MB, so the 14 MB limit is nearly used up. Checks: 48 of 48, tsc, eslint and build clean.
+
+### Configurator: loose pipe and frame tubes (2026-12-26)
+
+- The oil cooler pipes stopped short of the cooler. Added the braided hoses, sleeves and collars between them. The front frame tubes also
+  ended in mid-air: they now run down and back under the engine, as on the real bike.
+- Download is 13.81 MB. Checks: 48 of 48.

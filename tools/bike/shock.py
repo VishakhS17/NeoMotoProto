@@ -28,7 +28,7 @@ for s,T_ in((1,"right"),(-1,"left")):
     g.append(tube("can",[e,e+d*.0006,e+d*.0998,e+d*.1010,e+d*.1008,e+d*.0975],[.0216,.0224,.0224,.0214,.0200,.0198],GOLD,48,cap=False)); g.append(tube("base",[e+d*.0970,e+d*.0975],[.0200,.0198],BLK,40)); g.append(tube("valve",[e+d*.0970,e+d*.1000,e+d*.1005],[.0068,.0068,.0058],BOLT,6))
     join("shock_"+T_,g)
 # ---------- oil cooler: grille in a grey frame, a finned hose guard down each side, hex unions below
-GUARD=mat("guard_coil",(20,20,22),0,.30); CFR=mat("cooler_frame",(128,129,132),.35,.42); MESH=texmat("cooler_mesh","grille.png",.50,.10); top=Vector((-.3790,0,.1470)); bot=Vector((-.3270,0,-.0460)); ax_=(bot-top); e=ax_.normalized(); nrm=Vector((ax_.z,0,-ax_.x)).normalized(); nrm=nrm if nrm.x<0 else -nrm
+BRAID=mat("hose_braid",(166,163,156),.6,.42); SLEEVE=mat("hose_sleeve",(66,60,54),0,.45); GUARD=mat("guard_coil",(20,20,22),0,.30); CFR=mat("cooler_frame",(128,129,132),.35,.42); MESH=texmat("cooler_mesh","grille.png",.50,.10); top=Vector((-.3790,0,.1470)); bot=Vector((-.3270,0,-.0460)); ax_=(bot-top); e=ax_.normalized(); nrm=Vector((ax_.z,0,-ax_.x)).normalized(); nrm=nrm if nrm.x<0 else -nrm
 def boxq(hw,a,b,d0,d1,m,name):
     V=[p+nrm*dd+Vector((0,yy,0)) for dd in(d0,d1) for p,yy in((a,-hw),(a,hw),(b,hw),(b,-hw))]; return fixn(obj(name,V,[(0,1,2,3),(4,7,6,5),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],m,False))
 co_=[boxq(.0640,top+e*.002,bot-e*.002,-.0160,.0040,BLK,"core")]; Bn=basis(nrm); L_=ax_.length; mid=(top+bot)/2
@@ -43,6 +43,10 @@ for sd in(-1,1):
     for i in range(k):
         for f,r_ in((.0,.0095),(.22,.0128),(.42,.0140),(.62,.0128),(.84,.0095)): P.append(a.lerp(b,(i+f)/k)); R_.append(r_)
     co_.append(tube("guard",P,R_,GUARD,16)); co_[-1].data.set_sharp_from_angle(angle=math.radians(75)); co_.append(tube("tank",[mid+Vector((0,sd*.060,0))-nrm*.006+e*z for z in(-L_/2+.004,L_/2-.004)],.0080,BLK,12))
-    u0=b+e*.001; u1=Vector((-.3000,sd*.0755,-.1000)); w=(u1-u0).normalized()
+    u0=b+e*.001; u1=Vector((-.2795,sd*.0740,-.1760)); w=(u1-u0).normalized()
     co_.append(tube("nut",[u0,u0+w*.0008,u0+w*.0125,u0+w*.0133],[.0118,.0132,.0132,.0118],BOLT,6)); co_.append(tube("col",[u0+w*.0130,u0+w*.0185],.0104,ALU,24)); co_.append(tube("nut2",[u0+w*.0185,u0+w*.0192,u0+w*.0290,u0+w*.0298],[.0106,.0119,.0119,.0106],BOLT,6))
+    # braided hose with a sleeve at each end, down to the collar of the pipe that enters the engine
+    h0=u0+w*.0290; hl=(u1-h0).length; n_h=int(hl/.0040)*2; co_.append(tube("hose",[h0+w*(hl*i/n_h) for i in range(n_h+1)],[.0080 if i%2 else .0074 for i in range(n_h+1)],BRAID,12)); co_[-1].data.set_sharp_from_angle(angle=math.radians(80))
+    for p,q in((0,.016),(hl-.018,hl-.004)): co_.append(tube("sleeve",[h0+w*p,h0+w*(p+.0006),h0+w*(q-.0006),h0+w*q],[.0082,.0090,.0090,.0082],SLEEVE,20))
+    co_.append(tube("ferrule",[u1-w*.0045,u1-w*.0040,u1+w*.0060,u1+w*.0066],[.0084,.0094,.0094,.0082],ALU,24))
 join("oil_cooler",co_)
