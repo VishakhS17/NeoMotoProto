@@ -161,7 +161,7 @@ for s,T in((1,'right'),(-1,'left')):
     join("silencer_"+T,g)
 # ---------- headlight
 LSHELL=mat("lampshell",(12,12,13),0,.2,coat=1.0,coatr=.05); LRIM=mat("lamprim",(236,236,238),1,.05)      # the configurator recolours these two per paint scheme
-Hc=(-.577,0,.303)
+Hc=(-.559,0,.303)
 exec(open("led.py").read())
 for n_ in("headlight","headlight_led"): bpy.data.objects[n_].data.transform(Matrix.Scale(.87,4))      # 7-inch lamp: 188 mm over the rim
 exec(open("front.py").read())

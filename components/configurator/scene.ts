@@ -23,8 +23,8 @@ type V3 = [number, number, number];
 // Model space: 1 unit = 1.03 m, the bike faces -x, up is +y, its right-hand side is -z.
 const PARTS: Record<PartId, { node: string; pivot?: V3; out: V3 }[]> = {
   headlight: [
-    { node: "headlight_led", pivot: [-0.577, 0.303, 0], out: [-0.34, 0.05, 0] },
-    { node: "headlight", pivot: [-0.577, 0.303, 0], out: [-0.34, 0.05, 0] },
+    { node: "headlight_led", pivot: [-0.559, 0.303, 0], out: [-0.34, 0.05, 0] },
+    { node: "headlight", pivot: [-0.559, 0.303, 0], out: [-0.34, 0.05, 0] },
   ],
   silencers: [
     { node: "silencer_left", out: [0.2, 0.02, 0.26] },

@@ -557,3 +557,8 @@ Open / for the owner
 - Night darkens only the 3D picture, at the owner's request. The site itself stays light, as the brief says.
 - The low beam pattern (upper half of the reflector) and the dial backlight colour are guesses until we have photos of them lit.
 - Speed at 2x resolution on the work computer: day 51 frames a second (49 before), night with lights 32. Checks: 58 of 58.
+
+### Configurator: headlight moved back (2026-12-26)
+
+- Removed the amber dot on the headlight bowl: it was the indicator's reflection in the photos, not a part. The lamp sits about 2 cm
+  further back, so the clamp bolts on just behind the chrome rim. Flyscreen and light positions follow. Download 13.79 MB.

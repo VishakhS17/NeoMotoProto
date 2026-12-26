@@ -2,7 +2,7 @@
 # measured on photos flattened to a square front view (photo_lamp.py). x = depth, - is towards the viewer.
 G=.0894; HV=.010
 CHR=mat("led_reflector",(238,240,243),1,.06); DCHR=mat("led_mirror_dark",(186,190,196),1,.30); FROST=mat("led_frosted",(208,209,211),1,.30); DARKM=mat("led_emblem",(34,35,37),.85,.32)
-CLEAR=mat("led_lens",(150,160,170),0,.02,alpha=.06); PCB=mat("led_board",(16,17,18),0,.45); CHIP=mat("led_chip",(236,236,226),.2,.3); PHOS=mat("led_phosphor",(238,208,62),0,.4); LAMB=mat("lamp_amber",(226,104,12),0,.12)
+CLEAR=mat("led_lens",(150,160,170),0,.02,alpha=.06); PCB=mat("led_board",(16,17,18),0,.45); CHIP=mat("led_chip",(236,236,226),.2,.3); PHOS=mat("led_phosphor",(238,208,62),0,.4)
 XF=-.036; RI=.955      # front of the reflector frame, and where the toothed edge ring starts
 P3=lambda u,v,x:Vector((x,-u*G,v*G))
 def face(o):           # open sheets: turn them to the viewer
@@ -33,14 +33,13 @@ def wall(name,L,X,m,x0=XF):      # a side wall from the frame down to the reflec
     return obj(name,V,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(L)-1)],m,sharp=40)
 lin=lambda a,b,n:[a+(b-a)*i/n for i in range(n+1)]
 circ_v=lambda u,r=RI:math.sqrt(max(r*r-u*u,0))
-def housing(L):      # bowl, chrome rim, rubber seal, side reflectors and screws: the same for both lamps
+def housing(L):      # bowl, chrome rim, rubber seal and screws: the same for both lamps
     L.append(lathe("bowl",[(.1020,-.012),(.1036,-.0095),(.1036,.004),(.1022,.022),(.0988,.042),(.0925,.062),(.082,.081),(.066,.0985),(.046,.111),(.024,.118),(0,.120)],LSHELL,128,'x'))
     L.append(lathe("rim",[(.1030,-.0085),(.1052,-.0088),(.1060,-.0100),(.1064,-.0130),(.1068,-.0140),(.1069,-.0300),(.1064,-.0370),(.1050,-.0425),(.1028,-.0465),(.1004,-.0487),(.0986,-.0492),(.0976,-.0484),(.0973,-.0465)],LRIM,160,'x'))
     L.append(lathe("seal",[(.0975,-.0460),(.0968,-.0476),(.0945,-.0482),(.0915,-.0478),(.0898,-.0466),(.0892,-.0445),(.0892,-.040)],BLK,128,'x'))
     L.append(lathe("lens",[(.0895*i/30,-.0456-.0170*(1-(i/30)**2.15)) for i in range(31)],CLEAR,128,'x'))
     for s in(-1,1):
-        L.append(tube("bush",[(.0305,s*.095,-.0017),(.0305,s*.1127,-.0017)],.0098,BLK,28))      # rubber bush that meets the bracket arm
-        d=Vector((0,s,0)); c=Vector((.0045,s*.1030,0)); L.append(tube("refl_base",[c,c+d*.0022,c+d*.0030],[.0066,.0066,.0058],CHROME,32)); L.append(tube("refl",[c+d*.0028,c+d*.0042,c+d*.0056,c+d*.0062],[.0054,.0052,.0036,.0014],LAMB,32))
+        L.append(tube("bush",[(.0098,s*.095,-.0017),(.0098,s*.1127,-.0017)],.0098,BLK,28))      # rubber bush that meets the bracket arm
         d=Vector((0,s*.826,-.563)); c=Vector((.0095,0,0))+d*.1022; L.append(tube("screw",[c,c+d*.0016,c+d*.0024],[.0056,.0056,.0044],STEEL,28))
         t=Vector((1,0,0)); w=d.cross(t)
         for a in(t,w): L.append(tube("slot",[c+d*.00245-a*.0028,c+d*.00245+a*.0028],.0006,BLK,6))

@@ -14,7 +14,7 @@ for s in(1,-1):
     p0=C+d*.0410-fw*0+up_*.0200; mb.append(tube("plug",[p0,p0+up_*.0030,p0+up_*.0042],[.0070,.0070,.0055],RUB,24))      # blanking plug where the stock stem screwed in
 join("mirrors_bar_end",mb)
 # flyscreen: one smoked sheet, cut round the lamp and wrapped back at the sides
-sx=lambda y,z:-.6120+.4100*(z-.4050)+.0100*(abs(y)/.06)**2.5
+sx=lambda y,z:-.5960+.2900*(z-.4050)+.0100*(abs(y)/.06)**2.5
 R0_=.1015; a0,a1=pi/2,math.radians(20); inn=[(R0_*math.cos(a),.303+R0_*math.sin(a)) for a in np.linspace(a0,a1,40)]; tip=[(.1000,.3300),(.1050,.3255)]
 I=np.array([list(p) for p in spl([V3(0,y,z) for y,z in inn[::3]+tip],6)])[:,1:]; O=np.array([list(p) for p in spl([V3(0,y,z) for y,z in((0,.5230),(.024,.5205),(.046,.5120),(.0660,.4960),(.0830,.4710),(.0965,.4380),(.1070,.4040),(.1150,.3700),(.1185,.3440),(.1165,.3300),(.1105,.3248),(.1050,.3255))],8)])[:,1:]
 def even(P,n): l=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; e=np.linspace(0,l[-1],n); return np.stack([np.interp(e,l,P[:,c]) for c in(0,1)],1)
@@ -30,7 +30,7 @@ for s in(1,-1):
     for y,z in((.1085,.3820),(.1090,.3480)):
         c=V3(sx(y,z),s*y,z); e=.002; ty=V3(sx(y+e,z)-sx(y-e,z),s*2*e,0); tz=V3(sx(y,z+e)-sx(y,z-e),0,2*e); nn=ty.cross(tz).normalized(); nn=nn if nn.y*s>0 else -nn
         fs.append(tube("w",[c+nn*.0010,c+nn*.0024,c+nn*.0028],[.0078,.0078,.0066],RUB,28)); fs.append(tube("b",[c+nn*.0026,c+nn*.0048,c+nn*.0060],[.0058,.0054,.0034],STEEL,28)); fs.append(rod(c+nn*.0061,c+nn*.0062,.0026,BLK,6)); fs.append(rod(c-nn*.0010,V3(c.x+.010,s*.1040,c.z-.002),.0042,BLK,14))
-    pl=plate("bk",[cr([(-.590,.330),(-.592,.386),(-.578,.396),(-.548,.388),(-.516,.362),(-.494,.334),(-.490,.312),(-.506,.304),(-.532,.310),(-.560,.322)],5)]+[circ(r,20,x,z)[::-1] for r,x,z in((.0070,-.553,.364),(.0060,-.531,.347),(.0050,-.513,.329))],.0040,CASTB,.0008); fs.append(mv(pl,s*.1030)); fs.append(rod(V3(-.500,s*.1000,.3160),V3(-.500,s*.1110,.3160),.0062,BOLT,6))
+    pl=plate("bk",[cr([(-.590,.330),(-.592,.386),(-.578,.396),(-.548,.388),(-.516,.362),(-.494,.334),(-.490,.312),(-.506,.304),(-.532,.310),(-.560,.322)],5)]+[circ(r,20,x,z)[::-1] for r,x,z in((.0070,-.553,.364),(.0060,-.531,.347),(.0050,-.513,.329))],.0040,CASTB,.0008); pl.data.transform(Matrix.Translation((0,0,0))); [setattr(v_.co,'x',v_.co.x+.018*min(max((-.50-v_.co.x)/.08,0),1)) for v_ in pl.data.vertices]; fs.append(mv(pl,s*.1030)); fs.append(rod(V3(-.500,s*.1000,.3160),V3(-.500,s*.1110,.3160),.0062,BOLT,6))
 join("flyscreen",fs)
 # crash guard: one bent tube a side. It leaves the frame bracket behind the header, sweeps back over the engine cover to an elbow and
 # returns to the lower engine mount. The page recolours guard_crash for the black, silver and chrome finishes.

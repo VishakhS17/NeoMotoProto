@@ -37,7 +37,7 @@ const RED = new THREE.Color(1, 0.018, 0.012);
 const AMBER = new THREE.Color(1, 0.3, 0.012);
 
 // Model space, y up: headlight centre, tail light, and the four indicators.
-const LAMP_AT = new THREE.Vector3(-0.577, 0.303, 0);
+const LAMP_AT = new THREE.Vector3(-0.559, 0.303, 0);
 const TAIL_AT = new THREE.Vector3(0.968, 0.215, 0);
 const INDICATORS = [
   [-0.585, 0.3, 0.205],
