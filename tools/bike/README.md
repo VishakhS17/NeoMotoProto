@@ -98,6 +98,7 @@ The part-by-part pass:
   for the outline of the single seat, so its textures are no longer in the file. The node is still called `body`.
 - `extras.py` (last step): bar-end mirrors, flyscreen, crash guard and sump guard, one node each. `diamond.py` (run from `seat.py`): the
   quilted seat. The stock mirrors are their own node, `mirrors_stock`, so they can be swapped.
+- The crash guard is one mesh. The page recolours its `guard_crash` material for black, silver and chrome (`CRASH_FINISHES` in `scene.ts`).
 - `badge.py`: draws the side-panel badge. Run it once before `build.py`.
 - `photo_crop.py <folder> view:x0,y0,x1,y1 ...`: renders only small crops through the photo cameras, in seconds instead of minutes.
 - Engine covers are in `rear.py`: `pillow` shapes them, `shoulder` gives a flat face with rounded edges, `carve` cuts the

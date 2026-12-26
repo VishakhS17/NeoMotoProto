@@ -27,7 +27,9 @@ const WINDSHIELDS: { id: WindshieldId; label: string; note: string }[] = [
 ];
 
 const PROTECTION: { id: ProtectionId; label: string; note: string }[] = [
-  { id: "crash-guard", label: "Crash guard", note: "Black steel loops on both sides of the engine" },
+  { id: "crash-black", label: "Crash guard, black", note: "Bent steel tube on both sides of the engine" },
+  { id: "crash-silver", label: "Crash guard, silver", note: "The same guard in brushed silver" },
+  { id: "crash-chrome", label: "Crash guard, chrome", note: "The same guard, chrome plated" },
   { id: "sump-guard", label: "Sump guard", note: "Aluminium plate under the engine" },
 ];
 
@@ -261,12 +263,14 @@ export function BikeStudio() {
               options={PROTECTION}
               value={protection}
               folder="protection"
-              extra="Fit either one, or both"
+              extra="One crash guard, the sump guard, or both. Press again to remove."
               disabled={!ready}
               onPick={(id) => {
-                const fitted = !protection.includes(id);
-                setProtection(fitted ? [...protection, id] : protection.filter((p) => p !== id));
-                bike.current?.setProtection(id, fitted);
+                // Only one crash guard fits at a time, so a new finish replaces the old one.
+                const others = protection.filter((p) => p !== id && !(p.startsWith("crash") && id.startsWith("crash")));
+                const next = protection.includes(id) ? others : [...others, id];
+                setProtection(next);
+                bike.current?.setProtection(next);
                 setView("hero");
                 bike.current?.goTo("hero");
               }}

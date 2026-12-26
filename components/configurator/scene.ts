@@ -13,7 +13,7 @@ export type HeadlightId = "led" | "halogen";
 export type SeatId = "single" | "bench" | "diamond";
 export type MirrorId = "stock" | "bar-end";
 export type WindshieldId = "none" | "flyscreen";
-export type ProtectionId = "crash-guard" | "sump-guard";
+export type ProtectionId = "crash-black" | "crash-silver" | "crash-chrome" | "sump-guard";
 export type WheelId = "spoked" | "spoked-silver" | "alloy";
 export type ViewId = "hero" | "left" | "right" | "front" | "rear" | "cockpit" | "headlight" | "wheel" | "exhaust";
 
@@ -47,7 +47,12 @@ const SEAT_NODES: Record<SeatId, string[]> = { single: ["seat_stock", "cowl"], b
 
 const MIRROR_NODES: Record<MirrorId, string> = { stock: "mirrors_stock", "bar-end": "mirrors_bar_end" };
 
-const PROTECTION_NODES: Record<ProtectionId, string> = { "crash-guard": "crash_guard", "sump-guard": "sump_guard" };
+/** The same steel crash guard in three finishes. `light` lifts brushed silver, which otherwise reads as grey. */
+const CRASH_FINISHES: Partial<Record<ProtectionId, { shade: number; metal: number; rough: number; light: number }>> = {
+  "crash-black": { shade: 0.006, metal: 0, rough: 0.28, light: 1 },
+  "crash-silver": { shade: 0.5, metal: 0.9, rough: 0.33, light: 1.15 },
+  "crash-chrome": { shade: 0.9, metal: 1, rough: 0.04, light: 1.1 },
+};
 
 const VIEWS: Record<ViewId, { pos: V3; target: V3 }> = {
   hero: { pos: [-2.15, 0.62, 2.0], target: [0, -0.04, 0] },
@@ -215,7 +220,7 @@ export interface BikeScene {
   setWheels(id: WheelId): void;
   setMirrors(id: MirrorId): void;
   setWindshield(id: WindshieldId): void;
-  setProtection(id: ProtectionId, fitted: boolean): void;
+  setProtection(fitted: ProtectionId[]): void;
   setColour(id: ColourId): void;
   setApart(amount: number): void;
   setAutoTurn(on: boolean): void;
@@ -299,11 +304,23 @@ export async function createBikeScene(
     for (const [key, node] of Object.entries(MIRROR_NODES)) showNode(node, key === id);
   };
   const setWindshield = (id: WindshieldId) => showNode("flyscreen", id === "flyscreen");
-  const setProtection = (id: ProtectionId, fitted: boolean) => showNode(PROTECTION_NODES[id], fitted);
+  let guard: THREE.MeshStandardMaterial | undefined;
+  bike.getObjectByName("crash_guard")?.traverse((o) => {
+    if (o instanceof THREE.Mesh && o.material.name === "guard_crash") guard = o.material;
+  });
+  const setProtection = (fitted: ProtectionId[]) => {
+    const finish = fitted.map((id) => CRASH_FINISHES[id]).find(Boolean);
+    showNode("crash_guard", !!finish);
+    showNode("sump_guard", fitted.includes("sump-guard"));
+    if (!finish || !guard) return;
+    guard.color.setScalar(finish.shade);
+    guard.metalness = finish.metal;
+    guard.roughness = finish.rough;
+    guard.envMapIntensity = finish.light;
+  };
   setMirrors("stock");
   setWindshield("none");
-  setProtection("crash-guard", false);
-  setProtection("sump-guard", false);
+  setProtection([]);
 
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(2.45, 1.2),

@@ -32,15 +32,27 @@ for s in(1,-1):
         fs.append(tube("w",[c+nn*.0010,c+nn*.0024,c+nn*.0028],[.0078,.0078,.0066],RUB,28)); fs.append(tube("b",[c+nn*.0026,c+nn*.0048,c+nn*.0060],[.0058,.0054,.0034],STEEL,28)); fs.append(rod(c+nn*.0061,c+nn*.0062,.0026,BLK,6)); fs.append(rod(c-nn*.0010,V3(c.x+.010,s*.1040,c.z-.002),.0042,BLK,14))
     pl=plate("bk",[cr([(-.590,.330),(-.592,.386),(-.578,.396),(-.548,.388),(-.516,.362),(-.494,.334),(-.490,.312),(-.506,.304),(-.532,.310),(-.560,.322)],5)]+[circ(r,20,x,z)[::-1] for r,x,z in((.0070,-.553,.364),(.0060,-.531,.347),(.0050,-.513,.329))],.0040,CASTB,.0008); fs.append(mv(pl,s*.1030)); fs.append(rod(V3(-.500,s*.1000,.3160),V3(-.500,s*.1110,.3160),.0062,BOLT,6))
 join("flyscreen",fs)
-# crash guard: one loop a side, from the front down tube round the outside of the header and back in behind it
-cg=[]
+# crash guard: one bent tube a side. It leaves the frame bracket behind the header, sweeps back over the engine cover to an elbow and
+# returns to the lower engine mount. The page recolours guard_crash for the black, silver and chrome finishes.
+CRT=mat("guard_crash",(17,17,18),0,.30); cg=[]; rG=.0121
+def bent(P,rad,n=12):      # straight runs joined by true round bends, like a tube bender makes
+    P=[Vector(p) for p in P]; out=[P[0]]
+    for a,b,c,r in zip(P,P[1:],P[2:],rad):
+        u=(a-b).normalized(); w=(c-b).normalized(); th=u.angle(w); t=r/math.tan(th/2); o=b+(u+w).normalized()*(r/math.sin(th/2)); p0=b+u*t-o; p1=b+w*t-o; an=p0.angle(p1)
+        out+=[o+(p0*math.sin((1-k)*an)+p1*math.sin(k*an))/math.sin(an) for k in np.linspace(0,1,n)]
+    return out+[P[-1]]
 for s in(1,-1):
     m_=lambda P:[V3(x,s*y,z) for x,y,z in P]
-    lp=spl(m_([(-.2960,.0480,.0880),(-.2780,.0900,.0960),(-.2720,.1500,.0980),(-.2720,.2050,.0920),(-.2720,.2420,.0680),(-.2705,.2590,.0240),(-.2620,.2640,-.0450),(-.2470,.2640,-.1080),(-.2320,.2570,-.1620),(-.2235,.2370,-.1950),(-.2215,.2050,-.2060),(-.2215,.1560,-.2070)]),8); cg.append(tube("loop",lp,.0124,PWD,28))
-    cg.append(tube("brace",m_([(-.2560,.2560,-.0700),(-.2300,.2050,-.0700),(-.1950,.1450,-.0720)]),.0080,PWD,20))
-    c=m_([(-.2960,.0480,.0880)])[0]; ax=Vector((-.32,0,1)).normalized(); cg.append(tube("cl",[c-ax*.0170,c-ax*.0160,c+ax*.0160,c+ax*.0170],[.0165,.0180,.0180,.0165],PWD,36)); cg.append(rod(c+V3(.004,s*.0170,.007),c+V3(.004,s*.0225,.007),.0052,BOLT,6)); cg.append(rod(c+V3(.004,s*.0170,-.007),c+V3(.004,s*.0225,-.007),.0052,BOLT,6))
-    for x,y,z in((-.2215,.1600,-.2070),(-.1950,.1480,-.0720)): cg.append(tube("fl",m_([(x,y-.004,z),(x,y+.001,z)]),.0190,PWD,32)); cg.append(rod(*m_([(x+.0125,y,z+.0100),(x+.0125,y+.0060,z+.0100)]),.0046,BOLT,6))
+    pth=bent(m_([(-.2060,.0700,-.0860),(-.2010,.2300,-.0760),(-.1000,.2740,-.1800),(-.1580,.2560,-.2830),(-.1600,.1060,-.2830)]),(.046,.060,.036),14); cg.append(tube("loop",pth,rG,CRT,32))
+    for y,(x0,z0),(x1,z1) in((.0700,(-.2060,-.0860),(-.2090,-.1300)),(.1060,(-.1600,-.2830),(-.1500,-.3180))):      # flat tabs with a bolt hole
+        a=math.atan2(z1-z0,x1-x0); L=[(x0+.0162*math.cos(a+pi/2+q),z0+.0162*math.sin(a+pi/2+q)) for q in np.linspace(0,pi,18)]+[(x1+.0128*math.cos(a-pi/2+q),z1+.0128*math.sin(a-pi/2+q)) for q in np.linspace(0,pi,18)]
+        cg.append(mv(plate("tab",[L],.0052,CRT,.0009),s*(y-.0020))); d_=(pth[1]-pth[0]).normalized() if y<.1 else (pth[-2]-pth[-1]).normalized(); c=pth[0] if y<.1 else pth[-1]
+        cg.append(tube("weld",[c-d_*.0004,c+d_*.0012,c+d_*.0034,c+d_*.0046],[rG+.0030,rG+.0027,rG+.0010,rG],CRT,32))
+        b=V3(x1,s*(y+.0006),z1); o_=V3(0,s,0); cg.append(tube("washer",[b,b+o_*.0020],.0098,STEEL,32)); cg.append(tube("head",[b+o_*.0018,b+o_*.0070,b+o_*.0080],[.0066,.0066,.0056],BOLT,28)); cg.append(rod(b+o_*.0079,b+o_*.0082,.0034,BLK,6)); cg.append(rod(b,V3(x1,s*(y-.0120),z1),.0060,BOLT,14))
 join("crash_guard",cg)
+from mathutils.bvhtree import BVHTree as BV3; dg_=bpy.context.evaluated_depsgraph_get()
+for n_ in("header_left","header_right","cover_left","cover_right","cylinder","controls_foot"):      # how much air the tube has round it
+    b_=BV3.FromObject(bpy.data.objects[n_],dg_); print("INFO guard clears",n_,round(min(b_.find_nearest(V3(p.x,q*abs(p.y),p.z))[3] for p in pth for q in(1,-1))-rG,4))
 # sump guard: a bent aluminium plate, turned up in front of the engine and flat below it
 pr=np.array([list(p) for p in spl([V3(x,0,z) for x,z in((-.3270,-.1960),(-.3230,-.2320),(-.3080,-.2860),(-.2820,-.3390),(-.2470,-.3740),(-.2050,-.3880),(-.1400,-.3890),(-.0400,-.3830))],8)])[:,[0,2]]; l=np.r_[0,np.cumsum(np.hypot(*np.diff(pr,axis=0).T))]; e=np.r_[np.linspace(0,.016,10)[:-1],np.linspace(.016,l[-1]-.016,46),l[-1]-np.linspace(.016,0,10)[1:]]; pr=np.stack([np.interp(e,l,pr[:,c]) for c in(0,1)],1)
 T_=np.gradient(pr,axis=0); T_/=np.linalg.norm(T_,axis=1)[:,None]; NB=np.stack([-T_[:,1],T_[:,0]],1); NB*=np.where(NB[:,:1]*.6+NB[:,1:]>0,1,-1)      # towards the engine
@@ -66,6 +78,6 @@ if not DRAFT:
     for n_ in NEW_: bpy.data.objects[n_].hide_render=True
     for n_ in NEW_:
         o=bpy.data.objects[n_]; o.hide_render=False; bpy.data.objects["mirrors_stock"].hide_render=n_=="mirrors_bar_end"
-        a_=o.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); o.data.color_attributes.active_color=a_; o.data.color_attributes.render_color_index=0; sel(o); bpy.ops.object.bake(type='AO',target='VERTEX_COLORS'); q=np.empty(len(a_.data)*4,np.float32); a_.data.foreach_get("color",q); q=q.reshape(-1,4); q[:,:3]=.35+.65*np.clip(q[:,:3],0,1); q[:,3]=1
+        a_=o.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); o.data.color_attributes.active_color=a_; o.data.color_attributes.render_color_index=0; sel(o); bpy.ops.object.bake(type='AO',target='VERTEX_COLORS'); q=np.empty(len(a_.data)*4,np.float32); a_.data.foreach_get("color",q); q=q.reshape(-1,4); lo_=.62 if n_=="crash_guard" else .35; q[:,:3]=lo_+(1-lo_)*np.clip(q[:,:3],0,1); q[:,3]=1
         mi_=np.empty(len(o.data.polygons),np.int32); o.data.polygons.foreach_get('material_index',mi_); lt_=np.empty(len(o.data.polygons),np.int32); o.data.polygons.foreach_get('loop_total',lt_); q[np.repeat(np.isin(mi_,[i for i,m in enumerate(o.data.materials) if m.name.startswith(("mirror","screen"))]),lt_),:3]=1; a_.data.foreach_set("color",q.ravel()); o.hide_render=True
     bpy.data.objects["mirrors_stock"].hide_render=False

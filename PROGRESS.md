@@ -526,3 +526,9 @@ Open / for the owner
   the diamond-stitched bench. All modelled from the reference photos; the bike still starts stock.
 - Download is 13.59 MB (limit we set: 14). The next added part needs savings elsewhere, or parts that load only when picked.
 - Checks: 44 of 44, tsc, eslint and build clean.
+
+### Configurator: new crash guard (2026-12-26)
+
+- Replaced the crash guard with the swept-back one from the new reference photos, mounted on the frame bracket and the lower engine
+  mount. Three finishes: black, silver, chrome. Only one fits at a time; the sump guard can go with any of them.
+- Download is 13.55 MB. Checks: 47 of 47, tsc, eslint and build clean.
