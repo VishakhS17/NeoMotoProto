@@ -663,3 +663,6 @@ Open / for the owner
 - Low on the left there was daylight round the rear shock: two real parts were missing. `rear.py` adds the mudguard that hugs the front of
   the rear tyre, with its arms and bolts, and brings the left side panel down to the swingarm as in the photos.
 - Model is 7.3 MB of the 15 MB limit. Checks: Duke 14 of 14, TypeScript clean, lint has no errors. GT 650 checks not rerun, nothing of it changed.
+- Low on the right there was a hole between the point of the side panel and the shock. `rear.py` now also has the inner fender ahead of the
+  tyre, the tray behind the shock and a crisp panel point in place of the ragged one. Duke checks 14 of 14 again.
+- Still rough: one orange frame tube ends in a visible flat cut under the tank.
