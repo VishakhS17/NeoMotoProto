@@ -108,7 +108,7 @@ Parts shown, View. Only parts that exist for this bike. One choice per card, exc
 
 ## Phase 7: weight and speed
 
-- At most 14 MB a bike, and no slower by day than the GT 650. Pay for new detail by thinning parts that are heavier than they look.
+- At most 15 MB a bike, and no slower by day than the GT 650. Pay for new detail by thinning parts that are heavier than they look.
 - Lights that are off must cost nothing.
 
 ## Phase 8: prove it

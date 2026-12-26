@@ -84,16 +84,16 @@ FP=[(0,.360),(.030,.362),(.044,.374),(.090,.440),(.0985,.472),(.0800,.522),(.070
 for y,z in((.052,.462),(-.052,.462),(0,.408)): p=fx(y,z); n=(fx(y+.002,z)-fx(y-.002,z)).cross(fx(y,z+.002)-fx(y,z-.002)).normalized(); n=n if n.x<0 else -n; fs+=[tube("st",[p-n*.018,p+n*.0020],.0060,BLK,18)]+bolt_(p+n*.0014,n,.0068,BLK)
 p=fx(0,.376); n=V3(-.87,0,.49); fs.append(glyph("ktm",p+n*.0068,(0,-1,0),n.cross(V3(0,-1,0)).normalized()*(1 if n.cross(V3(0,-1,0)).z>0 else -1),n,.0260,WHT)); join("flyscreen",fs)
 # ---- bar-end mirrors (00010000417) and handlebar ends (93002904144)
-GE=lambda s,o=0:V3(-.2500,s*(.3760+o),.4290); bm_=[]; he=[]
+_ge=(V3(-.2315,.3765,.4370)-V3(-.2965,.2360,.4478)).normalized(); GE=lambda s,o=0:V3(-.2315-_ge.x*.0015,s*(.3765-_ge.y*.0015+o),.4370-_ge.z*.0015); bm_=[]; he=[]
 HX=[(-.056,.004),(-.044,.036),(-.012,.047),(.036,.043),(.058,.020),(.050,-.018),(.014,-.043),(-.030,-.036)]
 for s in(1,-1):
-    e=GE(s); Y=V3(0,s,0); bm_+=[tube("cl",[e+Y*.001,e+Y*.013],.0205,SAT,36),tube("pl",[e+Y*.013,e+Y*.0170,e+Y*.0180],[.0150,.0150,.0130],SAT,32),rb(e+V3(-.004,s*.007,.024),(.020,.011,.020),.003,SAT),pipe([e+V3(-.004,s*.007,.026),e+V3(-.010,s*.016,.052),e+V3(-.016,s*.022,.088)],[.0066]*1 and .0066,SAT,.02)]
+    e=GE(s); Y=V3(_ge.x,s*_ge.y,_ge.z); bm_+=[tube("cl",[e+Y*.001,e+Y*.013],.0205,SAT,36),tube("pl",[e+Y*.013,e+Y*.0170,e+Y*.0180],[.0150,.0150,.0130],SAT,32),rb(e+V3(-.004,s*.007,.024),(.020,.011,.020),.003,SAT),pipe([e+V3(-.004,s*.007,.026),e+V3(-.010,s*.016,.052),e+V3(-.016,s*.022,.088)],[.0066]*1 and .0066,SAT,.02)]
     H=e+V3(-.0200,s*.0200,.1000); n=V3(1,-s*.10,-.04).normalized(); B=basis(n).to_4x4(); D=[(s*a,b) for a,b in HX]
     for th,k,m,dx in(((.0,1),.0,SAT,0),):
         rgs=[(-.0150,.62),(-.0120,.80),(-.0050,.97),(.0020,1.0),(.0050,1.0),(.0058,.975)]; Q=rr_(D,.010,6); V=[V3(x,a*q,b*q) for x,q in rgs for a,b in Q]; N_=len(Q); F=[(i*N_+j,i*N_+(j+1)%N_,(i+1)*N_+(j+1)%N_,(i+1)*N_+j) for i in range(len(rgs)-1) for j in range(N_)]+[tuple(range(N_)),tuple(range((len(rgs)-1)*N_,len(rgs)*N_))]; o=fixn(obj("mh",V,F,SAT,30)); o.data.transform(Matrix.Translation(H)@B); bm_.append(o)
         g=obj("mg",[V3(.0063,a*.94,b*.94) for a,b in Q],[tuple(range(N_))],M_["glass"]); g.data.polygons[0].normal.x<0 and g.data.flip_normals(); g.data.transform(Matrix.Translation(H)@B); bm_.append(g)
     bm_+=[tube("op",[H-n*.0145,H-n*.0200,H-n*.0210],[.0095,.0095,.0080],OR,32)]
-    he+=[tube("he",[e-Y*.001,e+Y*.0002,e+Y*.0110,e+Y*.0130],[.0185,.0200,.0200,.0180],OR,64),tube("hc",[e+Y*.0128,e+Y*.0133],.0088,BLK,32)]+bolt_(e+Y*.0125,Y,.0055)+[glyph("ktm",e+V3(0,s*.0131,-.0128),(-s,0,0),(0,0,1),(0,s,0),.0125,WHT,.0002)]
+    he+=[tube("he",[e-Y*.001,e+Y*.0002,e+Y*.0110,e+Y*.0130],[.0185,.0200,.0200,.0180],OR,64),tube("hc",[e+Y*.0128,e+Y*.0133],.0088,BLK,32)]+bolt_(e+Y*.0125,Y,.0055)+[glyph("ktm",e+Y*.0131-V3(0,0,.0128),-Y.cross(V3(0,0,1)).normalized(),(0,0,1),Y,.0125,WHT,.0002)]
 join("mirrors_bar_end",bm_); join("acc_bar_ends",he)
 # ---- Akrapovic slip-on (96005979000): titanium can with a carbon end piece, and the exhaust cover (96305990044)
 ak=[loft("can",[((.1200,.070,-.3310),(1,0,0),.0300,.0265,3),((.1500,.074,-.3240),(1,0,0),.0380,.0310,3.2),((.1800,.078,-.3130),(1,0,0),.0520,.0400,3.6),((.2300,.080,-.3050),(1,0,0),.0560,.0440,3.8),((.3150,.080,-.3020),(1,0,0),.0560,.0400,3.8),((.3400,.080,-.3020),(1,0,0),.0480,.0320,3.4)],TIT,56)]

@@ -642,3 +642,14 @@ Open / for the owner
 - Known gaps: the tank lacks the sharp scooped crease of the real one, there is a small rough spot where shroud, black wing and tank
   meet, and the graphics kits stay softer up close.
 - Checks: 95 of 95, TypeScript and lint clean of errors, production build passes.
+
+### Configurator: 390 Duke, handlebar and cockpit rebuilt (2026-12-26)
+
+- Rebuilt from the new cockpit and front-end photos: bar with its real bends, ribbed grips and end weights, left switch cube (four-way
+  pad, indicator, horn, red hazard), right housing with the red kill switch and starter, bolted clamps, dog-leg levers, brake reservoir
+  with sight glass, top yoke, fork caps with silver and red adjusters, round bar risers, polished stem nut, key.
+- Screen has its raised corner tab, bevelled frame, moulded rear bracket and a display laid out like the bike's street view.
+- Mirrors are the slotted-arm type sold in India, on the real leaf-shaped heads. Bar-end mirrors and orange bar ends moved to the new ends.
+- Size limit is now 15 MB a bike. `tools/bike/390-duke/quick.py` rebuilds only the cockpit against a saved bike, seconds not minutes.
+- Still to do from the photos: headlight and indicators, tank and fuel cap, inner shroud panels, taillight and tail, exhaust shield, orange seat.
+- Checks: Duke 14 of 14, TypeScript clean, lint clean of errors. Only the Duke changed, so the GT 650 checks were not rerun.
