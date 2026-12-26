@@ -1,17 +1,9 @@
 # meshy_prompts.py: writes one ready-to-paste Meshy prompt per bike into tools/bike/meshy/, plus the blank template. Run from the repo root.
 import re
-T = """These 9 attached images show ONE single object from 9 different camera angles: a factory-stock {name} in {colour}. They are NOT 9 separate objects. Treat them as a complete multi-view reference set for ONE 360-degree 3D model. Use ONLY these attached images. Do not regenerate, redraw, replace or "improve" any of them.
+T = """These {n} attached images show ONE single object from {n} different camera angles: a factory-stock {name} in {colour}. They are NOT {n} separate objects. Treat them as a complete multi-view reference set for ONE 360-degree 3D model. Use ONLY these attached images. Do not regenerate, redraw, replace or "improve" any of them.
 
 IMAGE ORDER AND VIEWPOINTS
-Image 1: front-right three-quarter
-Image 2: front-left three-quarter
-Image 3: rear-left three-quarter
-Image 4: rear-right three-quarter
-Image 5: rear centre (straight from behind)
-Image 6: right side profile (bike facing right)
-Image 7: left side profile (bike facing left)
-Image 8: front, slightly from the left
-Image 9: front, slightly from the right
+{views}
 
 TASK
 Generate ONE high-quality, fully textured 3D model of this exact bike, accurate from every angle. Use every image to resolve the geometry. Do not invent, redesign or simplify anything. If this text and the images disagree, the images are right.
@@ -34,6 +26,21 @@ REQUIREMENTS
 - Sharp edges, clean surfaces, no holes, no floating fragments, no melted or blobby details.
 - Upright, wheels level on the ground, bike facing the +Z direction, scale matching the real {name}.
 """
+NINE = """Image 1: front-right three-quarter
+Image 2: front-left three-quarter
+Image 3: rear-left three-quarter
+Image 4: rear-right three-quarter
+Image 5: rear centre (straight from behind)
+Image 6: right side profile (bike facing right)
+Image 7: left side profile (bike facing left)
+Image 8: front, slightly from the left
+Image 9: front, slightly from the right"""
+DUKE = """Image 1: right side profile (bike facing right)
+Image 2: left side profile (bike facing left)
+Image 3: front-left three-quarter
+Image 4: rear-left three-quarter
+Image 5: rear-right three-quarter, seen from above
+Image 6: front-right three-quarter"""
 B = {
 "int-650": dict(name="Royal Enfield Interceptor INT 650", colour="glossy Canyon Red with spoked wheels", wheelbase="1398 mm", front="18 inch with a 100/90-18 tyre", rear="18 inch with a 130/70-18 tyre", body="the teardrop fuel tank and the side panels",
  details="""- Tank: rounded classic teardrop tank with a badge on each side and a round filler cap on top.
@@ -71,15 +78,15 @@ B = {
 - Seat and tail: one stepped seat, a short tail, and rear lights as shown in the images.
 - Rear: ONE central shock, chain drive.
 - Wheels: cast alloy wheels.""", single="There is only ONE silencer and ONE rear shock. Do not mirror them."),
-"duke-390": dict(name="KTM 390 Duke (third generation)", colour="Electronic Orange", wheelbase="1357 mm", front="17 inch with a 110/70-17 tyre", rear="17 inch with a 150/60-17 tyre", body="the sharp tank shrouds, tank and tail panels, with crisp creases between flat faces",
+"duke-390": dict(views=DUKE, name="KTM 390 Duke (third generation)", colour="Electronic Orange", wheelbase="1357 mm", front="17 inch with a 110/70-17 tyre", rear="17 inch with a 150/60-17 tyre", body="the sharp tank shrouds, tank and tail panels, with crisp creases between flat faces",
  details="""- Stance: compact, aggressive street bike with a high short tail and sharp, angular panels.
-- Front end: angular split LED headlight with bright daytime strips at its edges, thick upside-down fork, wide tapered handlebar, rectangular colour screen.
-- Tank: large pointed shrouds reaching forward on both sides, with KTM graphics.
-- Frame: exposed tubular lattice frame, with a cast rear subframe.
-- Engine: single cylinder, liquid cooled, with the exhaust box under the engine.
-- Seat and tail: split seat, very slim tail light, number plate on a long hanger.
-- Rear: curved cast swingarm, ONE shock mounted to one side. Take the side from the images.
-- Wheels: thin-spoke cast alloy wheels in the colour shown.""", single="There is only ONE rear shock and it sits off-centre. Do not mirror it."),
+- Paint: orange tank and pointed tank shrouds with a dark red and black DUKE 390 graphic on each side. Black front mudguard, black tail and side panels with an orange stripe along the seat.
+- Front end: angular split LED headlight in a black surround with bright strips at its edges, black upside-down fork with silver lower legs, tapered black handlebar, rectangular screen, angular mirrors on tall stems.
+- Frame: exposed ORANGE tubular lattice frame.
+- Engine: black single cylinder, liquid cooled. The bare metal exhaust pipe runs under the engine into a low black box on the right side, ahead of the rear wheel. No silencer beside the wheel.
+- Seat and tail: two-piece black seat with a raised passenger pad, slim tail, long black hanger carrying the rear indicators and a red reflector.
+- Rear: black curved cast swingarm, ONE shock with a WHITE spring, visible on the RIGHT side only. Chain on the left side.
+- Wheels: ORANGE cast alloy wheels with thin spokes. One front brake disc and one smaller rear disc.""", single="There is only ONE rear shock and it sits off-centre. Do not mirror it."),
 "rc-390": dict(name="KTM RC 390", colour="the orange factory scheme shown", wheelbase="1355 mm", front="17 inch with a 110/70-17 tyre", rear="17 inch with a 150/60-17 tyre", body="the full fairing, windscreen surround, tank cover and tail, with clean panel gaps and crisp graphics",
  details="""- Stance: small sports bike with a full fairing, low clip-on handlebars and a raised tail.
 - Fairing: layered side panels with openings that show parts of the engine and frame. Keep every opening and panel gap.
@@ -99,8 +106,9 @@ B = {
 - Exhaust and rear shock: ONE of each. Take their positions from the images.
 - Wheels: cast alloy wheels, larger at the front.""", single="There is only ONE silencer and ONE rear shock. Do not mirror them."),
 }
-HEAD = "# Meshy prompt: {t}\n\nCheck the colour and the details against your nine photos before pasting. Use photos of one stock bike in one colour, with no accessories.\n\n```text\n{p}```\n"
+HEAD = "# Meshy prompt: {t}\n\nCheck the colour and the details against your photos before pasting. Use photos of one stock bike in one colour, with no accessories.\n\n```text\n{p}```\n"
+for v in B.values(): v.setdefault("views", NINE); v.setdefault("n", len(v["views"].splitlines()))
 for k, v in B.items(): open(f"tools/bike/meshy/{k}.md", "w", encoding="utf8", newline="\n").write(HEAD.format(t=v["name"], p=T.format(**v)))
-blank = {k: "{{" + n + "}}" for k, n in dict(name="MAKE AND MODEL", colour="COLOUR AND FINISH", wheelbase="WHEELBASE", front="FRONT WHEEL AND TYRE", rear="REAR WHEEL AND TYRE", body="PAINTED PARTS", details="ONE LINE EACH: tank, seat and tail, handlebar and dials, front end, frame, engine, exhaust, rear suspension, wheels. Say how many of each and only what the photos show.", single="WHICH PARTS EXIST ONLY ONCE, OR THE PAIRS THAT MUST MATCH").items()}
+blank = dict(views="{{ONE LINE PER IMAGE, IN UPLOAD ORDER}}", n="{{NUMBER}}") | {k: "{{" + n + "}}" for k, n in dict(name="MAKE AND MODEL", colour="COLOUR AND FINISH", wheelbase="WHEELBASE", front="FRONT WHEEL AND TYRE", rear="REAR WHEEL AND TYRE", body="PAINTED PARTS", details="ONE LINE EACH: tank, seat and tail, handlebar and dials, front end, frame, engine, exhaust, rear suspension, wheels. Say how many of each and only what the photos show.", single="WHICH PARTS EXIST ONLY ONCE, OR THE PAIRS THAT MUST MATCH").items()}
 open("tools/bike/meshy/TEMPLATE.md", "w", encoding="utf8", newline="\n").write(HEAD.format(t="blank template", p=T.format(**blank)))
 print({k: len(T.format(**v)) for k, v in B.items()})

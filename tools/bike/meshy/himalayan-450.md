@@ -1,6 +1,6 @@
 # Meshy prompt: Royal Enfield Himalayan 450
 
-Check the colour and the details against your nine photos before pasting. Use photos of one stock bike in one colour, with no accessories.
+Check the colour and the details against your photos before pasting. Use photos of one stock bike in one colour, with no accessories.
 
 ```text
 These 9 attached images show ONE single object from 9 different camera angles: a factory-stock Royal Enfield Himalayan 450 in Kaza Brown. They are NOT 9 separate objects. Treat them as a complete multi-view reference set for ONE 360-degree 3D model. Use ONLY these attached images. Do not regenerate, redraw, replace or "improve" any of them.

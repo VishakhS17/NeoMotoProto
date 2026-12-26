@@ -45,7 +45,10 @@ Every "can reuse" is from general knowledge of the bikes. Check it in the photos
 ## 5. KTM 390 Duke
 
 - Tyres 110/70-17 and 150/60-17. The 2026 Indian bike has a 349 cc engine and a different brand of tyre from the one sold abroad.
-- Colours: **confirm.** One source lists Gun Metal Grey, Electronic Orange and Atlantic Blue, another Slate Grey, Atlantic Blue and Liquid Carbon.
+- Colours: KTM India's page offers Atlantic Blue, Liquid Carbon and Slate Grey (read 26 December 2026). Orange is not on it, but build it too:
+  the owner has full photos of it. That makes four. Photos of Liquid Carbon and Slate Grey are still needed.
+- Photos: `reference/bikes/390-duke/` (private). Its `README.md` says which to trust. Several of KTM's close-ups carry accessories or show another
+  version, so the owner's twelve photos win. `meshy-upload/` holds the six orange ones, numbered in the order the prompt expects.
 
 ## 6. KTM 390 Adventure
 
