@@ -23,7 +23,7 @@ const MIRRORS: { id: MirrorId; label: string; note: string }[] = [
 
 const WINDSHIELDS: { id: WindshieldId; label: string; note: string }[] = [
   { id: "none", label: "No windshield", note: "As it leaves the factory" },
-  { id: "flyscreen", label: "Flyscreen", note: "Dark smoked screen above the headlight" },
+  { id: "flyscreen", label: "Flyscreen", note: "Smoked screen with a brushed steel plate" },
 ];
 
 const PROTECTION: { id: ProtectionId; label: string; note: string }[] = [

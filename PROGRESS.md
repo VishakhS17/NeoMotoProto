@@ -592,3 +592,8 @@ Open / for the owner
 
 - Each side is now fitted to its own engine cover with about 1 cm of air (it was 3 cm on the right and 5 cm on the left), and the bends are
   rounder. `extras.py` finds the fit itself, so it follows if the covers change. Download 12.82 MB.
+
+### Configurator: flyscreen rebuilt (2026-12-26)
+
+- Smoked screen behind a brushed steel plate that arches over the headlight, engraved name, four button bolts, curved black brackets with
+  holes. `extras.py` prints how much air it has to the dials and headlight. Download 13.02 MB.

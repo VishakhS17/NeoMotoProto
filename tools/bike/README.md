@@ -104,6 +104,7 @@ The part-by-part pass:
 - Lights and night are done on the page, in `components/configurator/lights.ts`, by material name: `led_reflector`, `led_mirror_dark`,
   `led_chip`, `led_phosphor`, `led_frosted`, `lamp_reflector`, `lamp_bulb`, `lens_red`, `lens_amber`, `dial_*`, `needle`, `plate`. Keep these names.
 - `touring.py`: rider cloth, pressed-in logo and side tag for the touring seat (node `seat_bench`). Run it after `logo.py`.
+- `flyart.py`: brushed steel and the engraved name for the flyscreen plate. Run it once before `build.py`.
 - `badge.py`: draws the side-panel badge. Run it once before `build.py`.
 - `photo_crop.py <folder> view:x0,y0,x1,y1 ...`: renders only small crops through the photo cameras, in seconds instead of minutes.
 - Engine covers are in `rear.py`: `pillow` shapes them, `shoulder` gives a flat face with rounded edges, `carve` cuts the

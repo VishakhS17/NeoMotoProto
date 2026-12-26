@@ -14,25 +14,45 @@ for s in(1,-1):
     mb.append(turned([(0,-.0125),(.0110,-.0125),(.0125,-.0112),(.0130,-.0092),(.0330,-.0088),(.0415,-.0076),(.0450,-.0050),(.0458,-.0020),(.0458,.0010),(.0450,.0024),(.0438,.0026),(.0430,.0018)],hd,nm,CASTB,96)); mb.append(turned([(.0432,.0017),(.025,.0021),(0,.0023)],hd,nm,MIR,96))
     p0=C+d*.0410-fw*0+up_*.0200; mb.append(tube("plug",[p0,p0+up_*.0030,p0+up_*.0042],[.0070,.0070,.0055],RUB,24))      # blanking plug where the stock stem screwed in
 join("mirrors_bar_end",mb)
-# flyscreen: one smoked sheet, cut round the lamp and wrapped back at the sides
-sx=lambda y,z:-.5960+.2900*(z-.4050)+.0100*(abs(y)/.06)**2.5
-R0_=.1015; a0,a1=pi/2,math.radians(20); inn=[(R0_*math.cos(a),.303+R0_*math.sin(a)) for a in np.linspace(a0,a1,40)]; tip=[(.1000,.3300),(.1050,.3255)]
-I=np.array([list(p) for p in spl([V3(0,y,z) for y,z in inn[::3]+tip],6)])[:,1:]; O=np.array([list(p) for p in spl([V3(0,y,z) for y,z in((0,.5230),(.024,.5205),(.046,.5120),(.0660,.4960),(.0830,.4710),(.0965,.4380),(.1070,.4040),(.1150,.3700),(.1185,.3440),(.1165,.3300),(.1105,.3248),(.1050,.3255))],8)])[:,1:]
-def even(P,n): l=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; e=np.linspace(0,l[-1],n); return np.stack([np.interp(e,l,P[:,c]) for c in(0,1)],1)
-I,O=even(I,56),even(O,56); I=np.r_[I[:0:-1]*[-1,1],I]; O=np.r_[O[:0:-1]*[-1,1],O]; mS=16; n=len(I); V=[]
-g=np.stack([I*(1-t)+O*t for t in np.linspace(0,1,mS)]); P=np.stack([sx(g[...,0],g[...,1]),g[...,0],g[...,1]],-1); Nn=np.cross(np.gradient(P,axis=0),np.gradient(P,axis=1)); Nn/=np.maximum(np.linalg.norm(Nn,axis=2),1e-9)[...,None]; Nn*=np.where(Nn[...,:1]>0,-1,1)      # forwards
-V=np.r_[(P+Nn*.0012).reshape(-1,3),(P-Nn*.0012).reshape(-1,3)]; k=mS*n; F=[]
-for i in range(mS-1):
-    for j in range(n-1): q=(i*n+j,(i+1)*n+j,(i+1)*n+j+1,i*n+j+1); F+=[q,tuple(a+k for a in q[::-1])]
-for j in range(n-1):
-    for i in(0,mS-1): F.append((i*n+j,i*n+j+1,k+i*n+j+1,k+i*n+j))
-fs=[fixn(obj("sheet",V,F,SMOKE,sharp=50))]
+# flyscreen: a smoked sheet behind a brushed steel plate that arches over the lamp, on two black brackets from the lamp bolts
+SMOKE.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value=.42; FST=texmat("fly_steel","brushed.png",.30,1); FNM=texmat("decal_fly","fly-name.png",.45,.6,alpha=True,ext='EXTEND'); LZ=.303
+fxc=lambda z:-.6100+.24*(z-.400)+1.5*max(0,z-.433)**2; sx=lambda y,z,o=0:fxc(z)+.0100*(abs(y)/.06)**3.2+o
+def even2(P,n): P=np.array(P,float); l=np.r_[0,np.cumsum(np.hypot(*np.diff(P,axis=0).T))]; e=np.linspace(0,l[-1],n); return np.stack([np.interp(e,l,P[:,c]) for c in(0,1)],1)
+sm2=lambda L,k=8:np.array([list(p) for p in spl([V3(0,y,z) for y,z in L],k)])[:,1:]
+def bentsheet(I,O,off,th,m,nm,n=64,mS=14,uv=None):      # fills the space between an inner and an outer edge (half outlines, centre first), mirrored
+    I,O=even2(I,n),even2(O,n); I=np.r_[I[:0:-1]*[-1,1],I]; O=np.r_[O[:0:-1]*[-1,1],O]; n=len(I); g=np.stack([I*(1-t_)+O*t_ for t_ in np.linspace(0,1,mS)]); P=np.stack([np.vectorize(sx)(g[...,0],g[...,1],off),g[...,0],g[...,1]],-1)
+    Nn=np.cross(np.gradient(P,axis=0),np.gradient(P,axis=1)); Nn/=np.maximum(np.linalg.norm(Nn,axis=2),1e-9)[...,None]; Nn*=np.where(Nn[...,:1]>0,-1,1); V=np.r_[(P+Nn*th/2).reshape(-1,3),(P-Nn*th/2).reshape(-1,3)]; k=mS*n; F=[]
+    for i in range(mS-1):
+        for j in range(n-1): q=(i*n+j,(i+1)*n+j,(i+1)*n+j+1,i*n+j+1); F+=[q,tuple(a+k for a in q[::-1])]
+    for j in range(n-1):
+        for i in(0,mS-1): F.append((i*n+j,i*n+j+1,k+i*n+j+1,k+i*n+j))
+    o=fixn(obj(nm,V,F,m,sharp=50))
+    if uv:
+        U=o.data.uv_layers.new(name="UVMap")
+        for l in o.data.loops: v=o.data.vertices[l.vertex_index].co; U.data[l.index].uv=(v.y/uv+.5,v.z/uv)
+    return o
+arch=[(.0995*math.sin(a),LZ+.0995*math.cos(a)) for a in np.linspace(0,math.radians(48.5),40)]
+tip=sm2([arch[-1],(.0800,.3650),(.0865,.3645),(.0930,.3690)]); outer=np.r_[[(y,.4335) for y in np.linspace(0,.0990,30)],sm2([(.0990,.4335),(.1030,.4322),(.1048,.4285),(.1068,.4150),(.1062,.3980),(.1015,.3810),(.0930,.3690)])[1:]]
+fs=[bentsheet(np.r_[arch,tip[1:]],outer,0,.0022,FST,"plate",72,12,.09)]
+fs.append(bentsheet([(y,.4080) for y in np.linspace(0,.0960,20)],np.r_[sm2([(0,.5340),(.030,.5334),(.0570,.5292),(.0775,.5180),(.0905,.4990),(.0975,.4750),(.1012,.4480),(.1020,.4280),(.1005,.4150)]),[(.0960,.4080)]],.0032,.0026,SMOKE,"sheet",64,14))
+def fnor(y,z): e=.002; ty=V3(sx(y+e,z)-sx(y-e,z),2*e,0); tz=V3(sx(y,z+e)-sx(y,z-e),0,2*e); m=ty.cross(tz).normalized(); return m if m.x<0 else -m
+NW=.0640; NH=NW/6.3210; G=[]
+for b in np.linspace(-1,1,5):
+    for a in np.linspace(-1,1,25): y,z=a*NW/2,.4175+b*NH/2; m=fnor(y,z); G.append(V3(sx(y,z),y,z)+m*.0015)
+o=obj("name",G,[(i*25+j,i*25+j+1,i*25+26+j,i*25+25+j) for i in range(4) for j in range(24)],FNM,sharp=180); U=o.data.uv_layers.new(name="UVMap")
+if o.data.polygons[40].normal.x>0: o.data.flip_normals()
+for l in o.data.loops: i_,j_=divmod(l.vertex_index,25); U.data[l.index].uv=(1-j_/24,i_/4)
+fs.append(o)
+BY=.1058; bk=cr([(-.5545,.4225),(-.5440,.4190),(-.5310,.4085),(-.5180,.3930),(-.5070,.3745),(-.5025,.3520),(-.5080,.3270),(-.5230,.3110),(-.5380,.3000),(-.5480,.2915),(-.5590,.2935),(-.5625,.3030),(-.5560,.3130),(-.5440,.3230),(-.5355,.3370),(-.5325,.3530),(-.5350,.3690),(-.5430,.3820),(-.5530,.3880),(-.5570,.4030)],5)
 for s in(1,-1):
-    for y,z in((.1085,.3820),(.1090,.3480)):
-        c=V3(sx(y,z),s*y,z); e=.002; ty=V3(sx(y+e,z)-sx(y-e,z),s*2*e,0); tz=V3(sx(y,z+e)-sx(y,z-e),0,2*e); nn=ty.cross(tz).normalized(); nn=nn if nn.y*s>0 else -nn
-        fs.append(tube("w",[c+nn*.0010,c+nn*.0024,c+nn*.0028],[.0078,.0078,.0066],RUB,28)); fs.append(tube("b",[c+nn*.0026,c+nn*.0048,c+nn*.0060],[.0058,.0054,.0034],STEEL,28)); fs.append(rod(c+nn*.0061,c+nn*.0062,.0026,BLK,6)); fs.append(rod(c-nn*.0010,V3(c.x+.010,s*.1040,c.z-.002),.0042,BLK,14))
-    pl=plate("bk",[cr([(-.590,.330),(-.592,.386),(-.578,.396),(-.548,.388),(-.516,.362),(-.494,.334),(-.490,.312),(-.506,.304),(-.532,.310),(-.560,.322)],5)]+[circ(r,20,x,z)[::-1] for r,x,z in((.0070,-.553,.364),(.0060,-.531,.347),(.0050,-.513,.329))],.0040,CASTB,.0008); pl.data.transform(Matrix.Translation((0,0,0))); [setattr(v_.co,'x',v_.co.x+.018*min(max((-.50-v_.co.x)/.08,0),1)) for v_ in pl.data.vertices]; fs.append(mv(pl,s*.1030)); fs.append(rod(V3(-.500,s*.1000,.3160),V3(-.500,s*.1110,.3160),.0062,BOLT,6))
+    for y,z in((.0945,.4185),(.0968,.3915)):
+        m=fnor(y,z); m=V3(m.x,m.y*s,m.z); c=V3(sx(y,z),s*y,z)+m*.0011; fs.append(tube("wsh",[c-m*.0004,c+m*.0008,c+m*.0011],[.0064,.0064,.0058],STEEL,28)); fs.append(turned([(.0050,0),(.0050,.0008),(.0045,.0022),(.0033,.0031),(.0022,.0034),(.0022,.0014),(0,.0014)],c+m*.0010,m,STEEL,28)); fs.append(rod(c+m*.0022,c+m*.0024,.0020,BLK,6)); fs.append(tube("post",[c-m*.0015,c-m*.0060,V3(c.x+.0090,s*(BY-.150*(z-.3150)),z)],.0042,CASTB,14))
+    pl=plate("bk",[bk]+[[(hx+r_*math.cos(q),hz+r_*math.sin(q)) for q in np.linspace(0,2*pi,n_,endpoint=False)[::-1]+ph] for hx,hz,r_,n_,ph in((-.5330,.3960,.0062,3,.5),(-.5215,.3745,.0056,4,.4),(-.5185,.3500,.0056,6,0),(-.5280,.3260,.0046,20,0))],.0030,CASTB,.0007); [setattr(v_.co,'y',v_.co.y+BY-.150*max(0,v_.co.z-.3150)) for v_ in pl.data.vertices]; fs.append(pl) if s>0 else (pl.data.transform(Matrix.Scale(-1,4,(0,1,0))),fs.append(fixn(pl)))
+    b=V3(-.5505,s*(BY+.0015),.3015); w=V3(0,s,0); fs.append(tube("bw",[b,b+w*.0016],.0100,STEEL,28)); fs.append(rod(b+w*.0014,b+w*.0072,.0066,BOLT,6))
 join("flyscreen",fs)
+dg_=bpy.context.evaluated_depsgraph_get()
+from mathutils.bvhtree import BVHTree as BVf; fb_=BVf.FromObject(bpy.data.objects["flyscreen"],dg_)
+for n_ in("clocks","headlight_led","controls","yoke"): o_=bpy.data.objects[n_]; print("INFO flyscreen air",n_,min((round(fb_.find_nearest(o_.matrix_world@v.co)[3],4),tuple(round(q,3) for q in o_.matrix_world@v.co)) for v in list(o_.data.vertices)[::2]))
 # crash guard: one bent tube a side. It leaves the frame bracket behind the header, sweeps back over the engine cover to an elbow and
 # returns to the lower engine mount. The page recolours guard_crash for the black, silver and chrome finishes.
 CRT=mat("guard_crash",(17,17,18),0,.30); cg=[]; rG=.0121
