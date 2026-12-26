@@ -1,4 +1,5 @@
 # ---------- bolt-on options: bar-end mirrors, flyscreen, crash guard, sump guard. Each is its own node, hidden until chosen.
+f01=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))      # smooth step from a to b
 PWD=mat("guard_tube",(17,17,18),0,.34); SMOKE=mat("screen_smoke",(24,24,27),0,.05,alpha=.50); SLOT=mat("slot_dark",(6,6,7),0,.8)
 # bar-end mirrors: a clamp on the bar end, a flat arm, a ball joint and a slim round mirror
 mb=[]

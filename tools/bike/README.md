@@ -96,8 +96,8 @@ The part-by-part pass:
   `alloy: true` in `colour-options.ts` marks the colours that start on the alloy.
 - `frame.py` (run from `parts2.py`): frame tubes, side panels, engine plates, tail sheet and inner mudguard. The scan is now used only
   for the outline of the single seat, so its textures are no longer in the file. The node is still called `body`.
-- `extras.py` (last step): bar-end mirrors, flyscreen, crash guard and sump guard, one node each. `diamond.py` (run from `seat.py`): the
-  quilted seat. The stock mirrors are their own node, `mirrors_stock`, so they can be swapped.
+- `extras.py` (last step): bar-end mirrors, flyscreen, crash guard and sump guard, one node each. The stock
+  mirrors are their own node, `mirrors_stock`, so they can be swapped.
 - The crash guard is one mesh. The page recolours its `guard_crash` material for black, satin chrome and chrome (`CRASH_FINISHES` in `scene.ts`).
   The sump guard works the same way (`guard_sump`, `SUMP_FINISHES`); `sump_black_detail` and `sump_black_logo` show only on the black one.
 - `logo.py <logo.png>`: traces the round winged-R logo into `logo.json` (headlight badge) and prints the number plate. Run it after `lens.py` and before `dials.py`.

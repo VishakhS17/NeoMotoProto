@@ -29,7 +29,7 @@ const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gp
 const plain = (loc) => { const take = loc.screenshot.bind(loc); loc.screenshot = (o = {}) => take({ ...o, style: "header{visibility:hidden}" }); return loc; };
 
 // The options sit in cards and one is open at a time, so open the right card before pressing something in it.
-const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Bench seat", "Diamond-stitched seat"], Headlight: ["LED", "Halogen"], Mirrors: ["Stock mirrors", "Bar-end mirrors"], Windshield: ["No windshield", "Flyscreen"], Protection: ["Crash guard", "Crash guard, black", "Crash guard, chrome", "Sump guard", "Sump guard, black"], Lights: ["Lights on", "Lights off", "Low beam", "High beam", "Indicators on", "Indicators off", "Day", "Night"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
+const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Bench seat"], Headlight: ["LED", "Halogen"], Mirrors: ["Stock mirrors", "Bar-end mirrors"], Windshield: ["No windshield", "Flyscreen"], Protection: ["Crash guard", "Crash guard, black", "Crash guard, chrome", "Sump guard", "Sump guard, black"], Lights: ["Lights on", "Lights off", "Low beam", "High beam", "Indicators on", "Indicators off", "Day", "Night"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
 const heading = (page, card) => page.locator("aside h2 button").filter({ hasText: new RegExp(`^${card}`) });
 const openCard = async (page, card) => { const h = heading(page, card); if ((await h.getAttribute("aria-expanded")) !== "true") await h.click(); };
 const pressIn = async (page, name) => { await openCard(page, Object.keys(CARDS).find((c) => CARDS[c]?.includes(name)) ?? "Exterior colours"); await page.locator("aside").getByRole("button", { name, exact: true }).click(); };
@@ -96,7 +96,7 @@ async function run(width, height) {
   check(`${width} no console errors`, errors.length === 0, errors.slice(0, 3).join(" | "));
   await page.close();
 }
-// Every colour with every seat. The 36 pictures must all differ, or an option is not wired up.
+// Every colour with every seat. The 24 pictures must all differ, or an option is not wired up.
 async function options() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [];
@@ -110,7 +110,7 @@ async function options() {
   check("12 colours offered", colours.length === 12, colours.join(", "));
   check("starts on Rocker Red with the single seat", (await page.locator('aside [aria-label][aria-pressed="true"]').evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")))).join() === 'Rocker Red,Stock 18" spokes,Single seat,LED,Stock mirrors,No windshield');
   const seen = new Set();
-  for (const seat of ["Single seat", "Bench seat", "Diamond-stitched seat"]) {
+  for (const seat of ["Single seat", "Bench seat"]) {
     await press(seat);
     await page.waitForTimeout(1500);
     for (const colour of colours) {
@@ -121,7 +121,7 @@ async function options() {
       if (!(await canvas.getAttribute("aria-label")).endsWith(colour)) errors.push(`label does not say ${colour}`);
     }
   }
-  check("all 36 colour and seat combinations look different", seen.size === 36, `${seen.size}/36`);
+  check("all 24 colour and seat combinations look different", seen.size === 24, `${seen.size}/24`);
   await press("Rocker Red");
   for (let i = 0; i < 4; i++) { await press("Single seat"); await page.waitForTimeout(700); } // let the camera settle fully
   // Share of pixels that clearly differ. The camera eases a hair closer on every click, so exact equality is not expected.
@@ -191,7 +191,7 @@ async function boltOns() {
   const looks = new Set();
   for (const c of ["Crash guard", "Crash guard, black", "Crash guard, chrome"]) { await pressIn(page, c); await page.waitForTimeout(600); looks.add((await pixels()).toString("base64")); }
   check("a new crash guard finish replaces the last one", looks.size === 3 && (await picked()) === "Stock mirrors,No windshield,Crash guard, chrome", `${looks.size} looks, ${await picked()}`);
-  for (const n of ["Bar-end mirrors", "Flyscreen", "Sump guard, black", "Sump guard", "Diamond-stitched seat"]) await pressIn(page, n);
+  for (const n of ["Bar-end mirrors", "Flyscreen", "Sump guard, black", "Sump guard"]) await pressIn(page, n);
   check("both guards fit together", (await picked()) === "Bar-end mirrors,Flyscreen,Crash guard, chrome,Sump guard", await picked());
   await openCard(page, "View"); const badge = await heading(page, "Protection").textContent();
   check("protection badge counts two", badge.includes("2"), badge);

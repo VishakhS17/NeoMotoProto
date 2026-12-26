@@ -55,18 +55,14 @@ X=np.linspace(.142,.7900,230)
 for s in(1,-1):
     bn.append(tube("welt",flip([on(x,0,.0004) for x in X],s),.0013,LTH,8)); bn.append(stitches(flip([on(x,.0,.0004)+(on(x,1.4,.0002)-on(x,0,0)).normalized()*.0042 for x in X],s))); bn.append(stitches(flip([on(x,0,.0003)+(on(x,-1,.0)-on(x,0,0)).normalized()*.0042 for x in X],s)))
     p=Vector((.555,float(HW(.555))+.0008,.2150)); bn.append(tube("plug",flip([p+Vector((0,d,0)) for d in(-.004,.0006,.0012,.0012)],s),[.0088,.0088,.0075,.0045],SBASE,28)); bn.append(tube("plug2",flip([p+Vector((0,d,0)) for d in(-.004,.0004,.0004)],s),[.0036,.0036,.0010],BLK,16))
-bnD=[]
-for o in bn[1:]: c_=o.copy(); c_.data=o.data.copy(); col.objects.link(c_); bnD.append(c_)      # the quilted seat shares the seams and plugs
 # seam across the crest between rider and passenger
 for x0,mt in((.4935,0),(.4892,1),(.4978,1)):
     P=[on(x0,k,.0003) for k in np.linspace(0,nC-.001,40)]; P=[Vector((p.x,-abs(p.y),p.z)) for p in P]+[Vector((p.x,abs(p.y),p.z)) for p in P[::-1]]; P=[p for i,p in enumerate(P) if i==0 or (p-P[i-1]).length>1e-6]; bn.append(stitches(P) if mt else tube("welt",P,.0012,LTH,8))
 # moulded base the cushion sits on
 rx=np.linspace(.146,.794,70); q=[(float(x),-float(HW(x))*.965) for x in rx]; q=q+[(x,-y) for x,y in q[::-1]]; V=[(x,y,float(BOT(x))+dz) for dz in(-.0085,.002) for x,y in q]; m_=len(q); bn.append(fixn(obj("base",V,[tuple(range(m_))[::-1],tuple(range(m_,2*m_))]+[(i,(i+1)%m_,m_+(i+1)%m_,m_+i) for i in range(m_)],SBASE,sharp=40)))
-o=bn[-1]; c_=o.copy(); c_.data=o.data.copy(); col.objects.link(c_); bnD.append(c_)
 if any(o.data.color_attributes for o in bpy.data.objects if o.type=='MESH'):
     pass
 SB=join("seat_bench",bn)
-exec(open("diamond.py").read())
 exec(open("seat1.py").read())
 # ---------- decal patches for the colour options (textures are swapped in by the page)
 MK=texmat("decal_mark","lettering.png",.3,0,alpha=True,ext='EXTEND',coat=1); P12=texmat("decal_panel","panel-120.png",.35,.3,alpha=True,ext='EXTEND'); CRE=texmat("decal_crest","crest-120.png",.3,.4,alpha=True,ext='EXTEND',coat=1); EMB=texmat("emblem_brass","emblem.png",.30,.9)
@@ -113,6 +109,6 @@ for c_ in me_.color_attributes:      # even out the shading the pits had baked i
     q=np.empty(len(c_.data)*4,np.float32); c_.data.foreach_get("color",q); q=q.reshape(-1,4); q[:,:3]=np.maximum(q[:,:3],.80); q[:,3]=1; c_.data.foreach_set("color",q.ravel())
 if not DRAFT:      # soft shading for the new parts, each with the seat it belongs to
     hid=lambda ns,v:[setattr(bpy.data.objects[k],"hide_render",v) for k in ns]; hid(("seat_stock","cowl","mark_left","mark_right","panel120_left","panel120_right","crest","guard_tag","emblem_left","emblem_right"),True); hid(("seat_bench",),False)
-    for SB,h_,v_ in((SB,("seat_stock","cowl","seat_diamond"),("seat_bench",)),(SD,("seat_stock","cowl","seat_bench"),("seat_diamond",)),(S1,("seat_bench","seat_diamond"),("seat_stock","cowl"))):
+    for SB,h_,v_ in((SB,("seat_stock","cowl"),("seat_bench",)),(S1,("seat_bench",),("seat_stock","cowl"))):
      hid(h_,True); hid(v_,False)
      a_=SB.data.color_attributes.new("AO",'BYTE_COLOR','CORNER'); SB.data.color_attributes.active_color=a_; SB.data.color_attributes.render_color_index=0; sel(SB); bpy.ops.object.bake(type='AO',target='VERTEX_COLORS'); q=np.empty(len(a_.data)*4,np.float32); a_.data.foreach_get("color",q); q=q.reshape(-1,4); q[:,:3]=.30+.70*np.clip(q[:,:3],0,1); q[:,3]=1; a_.data.foreach_set("color",q.ravel()); print("INFO bench AO")

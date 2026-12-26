@@ -562,3 +562,7 @@ Open / for the owner
 
 - Removed the amber dot on the headlight bowl: it was the indicator's reflection in the photos, not a part. The lamp sits about 2 cm
   further back, so the clamp bolts on just behind the chrome rim. Flyscreen and light positions follow. Download 13.79 MB.
+
+### Configurator: diamond seat removed (2026-12-26)
+
+- Taken out of the menu, the 3D file and the build scripts at the owner's request. Download 12.52 MB.

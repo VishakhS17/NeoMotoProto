@@ -13,7 +13,7 @@ From all 81 photos in the reference folder, checked 2026-12-26. File names are t
 | 7 | Passenger grab rail | General Reference 4, 6 and 7, Dr. Mayhem 2 and 4, Dux Deluxe 2 and 4, Ice Queen 2, Ventura Blue 2, Ventura Storm 3 |
 | 8 | Saree guard | General Reference 4 and 6, Ventura Blue 2, Ventura Storm 3 |
 | 9 | Long rear mudguard with reflector and road number plate | General Reference 4, 6 and 7, Dr. Mayhem 4, Ventura Blue 2, Ventura Storm 3 |
-| 10 | Diamond-stitched bench seat **(added 2026-12-26)** | Dux Deluxe 2 |
+| 10 | Diamond-stitched bench seat **(added, then removed at the owner's request, 2026-12-26)** | Dux Deluxe 2 |
 | 11 | Slimmer silencer | Black Magic 5 |
 | 12 | Wrapped header pipes | Black Magic 5 |
 | 13 | Finned black engine cover | Black Magic 5 |

@@ -11,7 +11,7 @@ const SHADOW_URL = "/models/gt650-shadow.webp"; // contact shadow baked in Blend
 
 export type PartId = "headlight" | "silencers" | "headers" | "wheels";
 export type HeadlightId = "led" | "halogen";
-export type SeatId = "single" | "bench" | "diamond";
+export type SeatId = "single" | "bench";
 export type MirrorId = "stock" | "bar-end";
 export type WindshieldId = "none" | "flyscreen";
 export type ProtectionId = "crash-black" | "crash-satin" | "crash-chrome" | "sump-guard" | "sump-black";
@@ -44,7 +44,7 @@ const PARTS: Record<PartId, { node: string; pivot?: V3; out: V3 }[]> = {
 const HEADLIGHT_NODES: Record<HeadlightId, string> = { led: "headlight_led", halogen: "headlight" };
 
 // The painted hump belongs to the single seat, so it leaves with it.
-const SEAT_NODES: Record<SeatId, string[]> = { single: ["seat_stock", "cowl"], bench: ["seat_bench"], diamond: ["seat_diamond"] };
+const SEAT_NODES: Record<SeatId, string[]> = { single: ["seat_stock", "cowl"], bench: ["seat_bench"] };
 
 const MIRROR_NODES: Record<MirrorId, string> = { stock: "mirrors_stock", "bar-end": "mirrors_bar_end" };
 
