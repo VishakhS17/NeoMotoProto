@@ -12,7 +12,7 @@ const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gp
 const plain = (loc) => { const take = loc.screenshot.bind(loc); loc.screenshot = (o = {}) => take({ ...o, style: "header{visibility:hidden}" }); return loc; };
 
 // The options sit in cards and one is open at a time, so open the right card before pressing something in it.
-const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Bench seat", "Diamond-stitched seat"], Headlight: ["LED", "Halogen"], Mirrors: ["Stock mirrors", "Bar-end mirrors"], Windshield: ["No windshield", "Flyscreen"], Protection: ["Crash guard, black", "Crash guard, satin chrome", "Crash guard, chrome", "Sump guard"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
+const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Bench seat", "Diamond-stitched seat"], Headlight: ["LED", "Halogen"], Mirrors: ["Stock mirrors", "Bar-end mirrors"], Windshield: ["No windshield", "Flyscreen"], Protection: ["Crash guard", "Crash guard, black", "Crash guard, chrome", "Sump guard"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
 const heading = (page, card) => page.locator("aside h2 button").filter({ hasText: new RegExp(`^${card}`) });
 const openCard = async (page, card) => { const h = heading(page, card); if ((await h.getAttribute("aria-expanded")) !== "true") await h.click(); };
 const pressIn = async (page, name) => { await openCard(page, Object.keys(CARDS).find((c) => CARDS[c]?.includes(name)) ?? "Exterior colours"); await page.locator("aside").getByRole("button", { name, exact: true }).click(); };
@@ -165,14 +165,14 @@ async function boltOns() {
   const pixels = async () => sharp(await canvas.screenshot()).removeAlpha().raw().toBuffer();
   const share = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 3) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 90) n++; return (n / (a.length / 3)) * 100; };
   await pressIn(page, "Stock mirrors"); await page.waitForTimeout(2500);
-  for (const [fit, undo, says] of [["Bar-end mirrors", "Stock mirrors", "Bar-end mirrors,No windshield"], ["Flyscreen", "No windshield", "Stock mirrors,Flyscreen"], ...["black", "satin chrome", "chrome"].map((c) => [`Crash guard, ${c}`, `Crash guard, ${c}`, `Stock mirrors,No windshield,Crash guard, ${c}`]), ["Sump guard", "Sump guard", "Stock mirrors,No windshield,Sump guard"]]) {
+  for (const [fit, undo, says] of [["Bar-end mirrors", "Stock mirrors", "Bar-end mirrors,No windshield"], ["Flyscreen", "No windshield", "Stock mirrors,Flyscreen"], ...["Crash guard", "Crash guard, black", "Crash guard, chrome"].map((c) => [c, c, `Stock mirrors,No windshield,${c}`]), ["Sump guard", "Sump guard", "Stock mirrors,No windshield,Sump guard"]]) {
     const before = await pixels();
     await pressIn(page, fit); await page.waitForTimeout(1200); const fitted = await pixels(), now = await picked();
     await pressIn(page, undo); await page.waitForTimeout(1200); const after = await pixels();
     check(`${fit} goes on and comes off`, share(before, fitted) > 0.15 && share(before, after) < 0.05 && now === says, `changed ${share(before, fitted).toFixed(2)}% then back to ${share(before, after).toFixed(3)}%, ${now}`);
   }
   const looks = new Set();
-  for (const c of ["black", "satin chrome", "chrome"]) { await pressIn(page, `Crash guard, ${c}`); await page.waitForTimeout(600); looks.add((await pixels()).toString("base64")); }
+  for (const c of ["Crash guard", "Crash guard, black", "Crash guard, chrome"]) { await pressIn(page, c); await page.waitForTimeout(600); looks.add((await pixels()).toString("base64")); }
   check("a new crash guard finish replaces the last one", looks.size === 3 && (await picked()) === "Stock mirrors,No windshield,Crash guard, chrome", `${looks.size} looks, ${await picked()}`);
   for (const n of ["Bar-end mirrors", "Flyscreen", "Sump guard", "Diamond-stitched seat"]) await pressIn(page, n);
   check("both guards fit together", (await picked()) === "Bar-end mirrors,Flyscreen,Crash guard, chrome,Sump guard", await picked());

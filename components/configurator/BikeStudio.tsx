@@ -27,8 +27,8 @@ const WINDSHIELDS: { id: WindshieldId; label: string; note: string }[] = [
 ];
 
 const PROTECTION: { id: ProtectionId; label: string; note: string }[] = [
-  { id: "crash-black", label: "Crash guard, black", note: "Bent steel tube on both sides of the engine" },
-  { id: "crash-satin", label: "Crash guard, satin chrome", note: "The same guard with a soft chrome shine" },
+  { id: "crash-satin", label: "Crash guard", note: "Bent steel tube on both sides, satin chrome" },
+  { id: "crash-black", label: "Crash guard, black", note: "The same guard in black" },
   { id: "crash-chrome", label: "Crash guard, chrome", note: "The same guard, mirror-bright chrome" },
   { id: "sump-guard", label: "Sump guard", note: "Aluminium plate under the engine" },
 ];
