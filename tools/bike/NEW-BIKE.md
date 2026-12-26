@@ -79,6 +79,9 @@ For each part: crop the photos, measure, model, render from the photo's own angl
 
 - Model real shapes, not texture tricks. Use smooth sections, true round bends and shapes that continue behind what covers them.
 - Paint must be one smooth surface. Any ripple shows as a wobble in the reflections.
+- **Walk round it for gaps before showing anyone.** `tools/bike/390-duke/gaps.py` paints daylight pink and the hollow back of every panel
+  green, from above, level and below on both sides. Pink where the photos show a part means a part is missing (on the Duke: frame spars by
+  the headstock, the tyre hugger). Green means a panel needs a back: `fill.py`. Compare left with right.
 - Check every hose, pipe, cable and tube at **both** ends. Nothing may stop in mid-air.
 - Something coloured on chrome or glass may be a reflection. Find it in two photos from different angles before modelling it.
 - When something is meant to be flush, tight or level, measure it and print the number. Do not judge it from one angle.

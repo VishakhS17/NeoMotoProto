@@ -653,3 +653,13 @@ Open / for the owner
 - Size limit is now 15 MB a bike. `tools/bike/390-duke/quick.py` rebuilds only the cockpit against a saved bike, seconds not minutes.
 - Still to do from the photos: headlight and indicators, tank and fuel cap, inner shroud panels, taillight and tail, exhaust shield, orange seat.
 - Checks: Duke 14 of 14, TypeScript clean, lint clean of errors. Only the Duke changed, so the GT 650 checks were not rerun.
+
+### Configurator: 390 Duke, gaps closed (2026-12-26)
+
+- The hole between tank and fork is filled the way the real bike fills it: cast frame spars, ignition cover, inner panels, black infill.
+- The rest of the bike was walked round with daylight painted pink and the inside of every panel painted green (`gaps.py`, 28 angles).
+  Open backs turned up on the shrouds, under the seat and tail, at the radiator guards and under the tank cover. `fill.py` now gives every
+  open panel a black inner skin with a closed edge. Skins on parts that come off (pillion seat, headlight, silencer cover) go with the part.
+- Low on the left there was daylight round the rear shock: two real parts were missing. `rear.py` adds the mudguard that hugs the front of
+  the rear tyre, with its arms and bolts, and brings the left side panel down to the swingarm as in the photos.
+- Model is 7.3 MB of the 15 MB limit. Checks: Duke 14 of 14, TypeScript clean, lint has no errors. GT 650 checks not rerun, nothing of it changed.
