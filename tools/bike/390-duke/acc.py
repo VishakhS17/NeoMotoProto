@@ -1,5 +1,5 @@
 # acc.py: KTM PowerParts for the 390 Duke, modelled from KTM's own product pictures. Every part is one node called acc_<name>.
-SOL=[bvh(o.name) for o in bpy.data.objects if o.type=="MESH" and o.name.startswith("scan_") and o.name not in("scan_glass",)]
+SOL=[bvh(o.name) for o in bpy.data.objects if o.type=="MESH" and not o.name.startswith(("wheel","disc","mirrors","exhaust","chain")) and len(o.data.polygons)]
 def hit(p,d,far=9):
     b=[t.ray_cast(Vector(p),Vector(d)) for t in SOL]; b=[q for q in b if q[0]]; return min(b,key=lambda q:q[3]) if b else None
 side=lambda x,z,s=1,dflt=.1: (lambda h:abs(h[0].y) if h else dflt)(hit((x,s*.6,z),(0,-s,0)))
@@ -43,9 +43,8 @@ def inpoly(P):
 MIR=lambda o:(lambda c:(col.objects.link(c),c.data.transform(Matrix.Diagonal((1,-1,1,1))),c.data.flip_normals(),c)[-1])((lambda c:(setattr(c,"data",o.data.copy()),c)[-1])(o.copy()))
 # ---- KTM logos on the radiator covers
 lg=[]
-al=take("scan_alu",lambda c:abs(c.y)>.10 and -.50<c.x<-.33 and -.03<c.z<.07,"alu_cover"); al.data.materials.clear(); al.data.materials.append(M_["panel"]); [setattr(al.data.uv_layers[0].data[l.index],"uv",(.5,.02)) for l in al.data.loops] if al.data.uv_layers else al.data.uv_layers.new(name="UVMap"); [setattr(al.data.uv_layers[0].data[l.index],"uv",(.27,.62)) for l in al.data.loops]; join("scan_panel",[bpy.data.objects["scan_panel"],al])
 # ---- front mudguard, rebuilt from the side photo: a crowned blade over the tyre and a plate down each fork leg
-bpy.data.objects.remove(bpy.data.objects["scan_guard"]); GM=M_["guard"]; X_=[-.770,-.758,-.740,-.700,-.660,-.620,-.580,-.540,-.500,-.488]; ZT=[.0250,.0300,.0355,.0440,.0475,.0450,.0370,.0215,-.0010,-.0090]; ZL=[.0225,.0170,.0110,-.0060,-.0240,-.0300,-.0300,-.0330,-.0400,-.0440]; WD=[.0080,.0270,.0430,.0600,.0660,.0670,.0660,.0640,.0600,.0560]; V=[]; m_=31; xs=np.linspace(X_[0],X_[-1],60)
+"scan_guard" in bpy.data.objects and bpy.data.objects.remove(bpy.data.objects["scan_guard"]); GM=M_["guard"]; X_=[-.770,-.758,-.740,-.700,-.660,-.620,-.580,-.540,-.500,-.488]; ZT=[.0250,.0300,.0355,.0440,.0475,.0450,.0370,.0215,-.0010,-.0090]; ZL=[.0225,.0170,.0110,-.0060,-.0240,-.0300,-.0300,-.0330,-.0400,-.0440]; WD=[.0080,.0270,.0430,.0600,.0660,.0670,.0660,.0640,.0600,.0560]; V=[]; m_=31; xs=np.linspace(X_[0],X_[-1],60)
 for x in xs:
     zt,zl,w=[float(np.interp(x,X_,k)) for k in(ZT,ZL,WD)]
     for j in range(m_): g=pi*j/(m_-1); c,s_=math.cos(g),math.sin(g); y=-w*abs(c)**(2/2.9)*(1 if c>0 else -1); z=zl+(zt-zl)*abs(s_)**(2/2.3); z+=.0030*math.exp(-((abs(y)-w*.55)/.006)**2)*min(1,(x+.770)/.04); V.append((x,y,z))
@@ -63,24 +62,7 @@ for o in lg:
     bm.to_mesh(o.data); bm.free(); (sum(p.normal.y for p in o.data.polygons)*(1 if o.data.vertices[0].co.y>0 else -1))<0 and o.data.flip_normals()
 join("logos",lg)
 # ---- things that come off when a part replaces them
-mir=take("scan_trim",lambda c:c.x<-.18 and ((abs(c.y)>.105 and c.z>.5000) or (c.z>.4840 and abs(c.x+.341)<.030 and abs(abs(c.y)-.162)<.034)),"mirrors_stock"); MV=[v.co.copy() for v in mir.data.vertices]; stub=[]
-for s in(1,-1):
-    w=[v for v in MV if v.y*s>0 and v.z<.4900 and abs(v.x+.341)<.024]; e=sum(w,Vector())/len(w); r=max((v-e).length for v in w); print("INFO stem",s,tuple(round(c,3) for c in e),round(r,4)); stub.append(tube("stub",[e-V3(0,0,.012),e+V3(0,0,.0010),e+V3(0,0,.0040),e+V3(0,0,.0052)],[min(r,.012)+.0012,min(r,.012)+.0012,min(r,.012),min(r,.012)*.7],BLK,28))
-bm=bmesh.new(); bm.from_mesh(bpy.data.objects["scan_trim"].data); seen=set(); gone=[]      # crumbs of the cut mirror stems, left floating
-for f in bm.faces:
-    if f in seen: continue
-    st_=[f]; seen.add(f); isl=[f]
-    while st_:
-        for e_ in st_.pop().edges:
-            for g_ in e_.link_faces:
-                if g_ not in seen: seen.add(g_); isl.append(g_); st_.append(g_)
-    if len(isl)<1500:
-        cs=[g_.calc_center_median() for g_ in isl]
-        if all(abs(p.x+.341)<.07 and abs(abs(p.y)-.162)<.06 and p.z>.462 for p in cs): gone+=isl
-print("INFO crumbs",len(gone)); bmesh.ops.delete(bm,geom=gone,context="FACES"); bm.to_mesh(bpy.data.objects["scan_trim"].data); bm.free()
-join("mirror_plugs",stub); g=bpy.data.objects["scan_glass"]; join("mirrors_stock",[mir,g])
-pil=[take("scan_seat",lambda c:c.x>.440 and c.z>.300,"seat_pillion")]; join("seat_pillion",pil)
-SIL=[(.168,-.372),(.205,-.345),(.280,-.262),(.318,-.240),(.345,-.246),(.470,-.292),(.452,-.335),(.395,-.366)]; ins=inpoly(SIL); silo=take("scan_trim",lambda c:c.y>(.098 if c.x<.300 else .030) and ins(c.x,c.z),"silencer_cover")
+SIL=[(.168,-.372),(.205,-.345),(.280,-.262),(.318,-.240),(.345,-.246),(.470,-.292),(.452,-.335),(.395,-.366)]; ins=inpoly(SIL)
 # ---- crash bars (96012968044)
 cbars=[]
 for s in(1,-1):

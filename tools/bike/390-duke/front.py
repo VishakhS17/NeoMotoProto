@@ -21,27 +21,6 @@ def cutout(P,m,name,d=1,src="scan_trim",depth=.012,lim=None,inset=None):
     o=obj(name,VV,FO,m,60); 
     if inset: [setattr(v,"co",v.co+n_*inset) for v,n_ in zip(o.data.vertices,[v.normal.copy() for v in o.data.vertices])]
     print("INFO cut",name,len(FO)); return o
-GH=[(0,.166),(.040,.172),(.060,.192),(.0665,.225),(.0640,.262),(.0540,.300),(.0400,.322),(.0215,.312),(0,.280)]
-GL_=[cutout([(s*a,b) for a,b in GH],M_["lampglass"],"scan_lampglass",1,depth=.010) for s in(1,-1)]; join("scan_lampglass",GL_); bmx=bmesh.new(); bmx.from_mesh(GL_[0].data); bmesh.ops.remove_doubles(bmx,verts=bmx.verts,dist=1e-5); bmx.to_mesh(GL_[0].data); bmx.free()
-glass=bvh("scan_lampglass")
-S_=[(p.center.copy(),p.area) for p in bpy.data.objects["scan_lampglass"].data.polygons]; YZ=np.array([(abs(c.y),c.z-.24) for c,_ in S_]); XX=np.array([c.x for c,_ in S_]); WW=np.array([a for _,a in S_])
-def terms(y,z): y=np.abs(y); return np.stack([np.ones_like(y),y,y*y,z,z*z,z**3,y*z,y*y*z,y*z*z],-1)
-w_=np.sqrt(WW)
-for _ in range(6): co_=np.linalg.lstsq(terms(YZ[:,0],YZ[:,1])*w_[:,None],XX*w_,rcond=None)[0]; e_=XX-terms(YZ[:,0],YZ[:,1])@co_; w_=np.sqrt(WW)/np.maximum(1,abs(e_)/.002)
-print("INFO glass fit",float(np.median(abs(e_)))); GX=lambda y,z:float(terms(np.array(float(y)),np.array(float(z)-.24))@co_)-.0012
-gx=GX
-hl=[]
-# dark tub behind the glass: follows it, deepest in the middle
-GLP=GH
-def sd(y,z):      # distance inside the glass outline
-    y=abs(y); P=[Vector(p) for p in GLP]; q=Vector((y,z)); d=9; c=False
-    for a,b in zip(P,P[1:]+P[:1]):
-        if a.x==0 and b.x==0: 
-            if (a.y>z)!=(b.y>z) : c=not c if y<0 else c
-            continue
-        e=b-a; t=max(0,min(1,(q-a).dot(e)/e.length_squared)); d=min(d,(q-a-e*t).length)
-        if (a.y>z)!=(b.y>z) and y<a.x+(z-a.y)/(b.y-a.y)*(b.x-a.x): c=not c
-    return d if c else -d
 def rr_(P,r,n=5):      # round the corners of an outline
     P=[Vector(p) for p in P]; out=[]
     for i,p in enumerate(P):
@@ -54,35 +33,6 @@ def fan(P,h):      # triangulated outline, cut small, as a flat (y,z) mesh
         n_=int((hi[i]-lo[i])/h)
         for k in range(1,n_+1): no=[0,0,0]; no[i+1]=1; co=[0,0,0]; co[i+1]=lo[i]+k*(hi[i]-lo[i])/(n_+1); bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=co,plane_no=no)
     bmesh.ops.triangulate(bm,faces=bm.faces); return bm
-GF=GLP[:-1]+[(-a,b) for a,b in GLP[1:-1][::-1]]; GF=[(0,.284) if False else p for p in GF]; GF=GLP+[(-a,b) for a,b in GLP[1:-1][::-1]]
-bm=fan(GF,.0030)
-for v in bm.verts: d=max(0,sd(v.co.y,v.co.z)); v.co.x=gx(v.co.y,v.co.z)+.0012+.036*min(1,d/.012)**.6
-me=bpy.data.meshes.new("tub"); bm.to_mesh(me); bm.free(); me.materials.append(LDARK); tub=bpy.data.objects.new("tub",me); col.objects.link(tub); fixn(tub)
-if sum(p.normal.x for p in me.polygons)>0: me.flip_normals()
-hl.append(tub)
-so=bpy.data.objects["scan_trim"]; bm=bmesh.new(); bm.from_mesh(so.data); bad=[p for p in bm.faces if abs(p.calc_center_median().y)<.068 and .164<p.calc_center_median().z<.324 and (lambda c:sd(c.y,c.z)>.0015 and c.x<GX(c.y,c.z)+.055)(p.calc_center_median())]; print("INFO lamp leftovers",len(bad)); bmesh.ops.delete(bm,geom=bad,context='FACES'); bm.to_mesh(so.data); bm.free()
-def cell(yc,zc,w,h,lean,k):      # one LED cell: a ribbed bowl with a chip under a hood
-    x0=gx(yc,zc)+.0085; g=[]; V=[];F=[]; N,M=17,33; sg=1 if yc>0 else -1
-    for i in range(N):
-        t=i/(N-1); 
-        for j in range(M):
-            u=-1+2*j/(M-1); r_=1-.50*t**1.3; a=u*w*r_; b=(1-2*0)*0; q=u*abs(u)**.0; rib=.0011*abs(math.sin(u*pi*4.5))*t*(1-t)*4; V.append((x0+.0185*math.sin(t*pi/2)+rib+zc*0,yc+a,zc+h*(1-1.55*t*(1-.10*u*u))-lean*0))
-    F=[(i*M+j,i*M+j+1,(i+1)*M+j+1,(i+1)*M+j) for i in range(N-1) for j in range(M-1)]; o=obj("bowl",V,F,REFL,25); o.data.polygons[40].normal.x>0 and o.data.flip_normals(); g.append(o)
-    g.append(rb((x0+.0160,yc,zc-h*.60),(.010,w*1.05,h*.30),.0012,LDARK)); g.append(rb((x0+.0118,yc,zc-h*.52),(.0022,w*.44,.0042),.0004,CHIP)); g.append(rb((x0+.001,yc,zc-h-.0006),(.0070,w*2,.0018),.0005,CHR))
-    for o in g:
-        for v in o.data.vertices: v.co.x=max(v.co.x,GX(v.co.y,v.co.z)+.0030)
-    return g
-for s in(1,-1): hl+=cell(s*.0335,.2700,.0215,.0215,0,0)+cell(s*.0310,.2140,.0190,.0200,0,1)
-SP=[(z,gx(0,z)) for z in np.linspace(.172,.300,14)]; V=[]      # the black spine down the middle, just under the glass
-for z,x in SP: V+=[(x+.0020,-.0062,z),(x-.0012,-.0040,z),(x-.0012,.0040,z),(x+.0020,.0062,z),(x+.030,.0062,z),(x+.030,-.0062,z)]
-hl.append(fixn(obj("spine",V,[(i*6+j,i*6+(j+1)%6,(i+1)*6+(j+1)%6,(i+1)*6+j) for i in range(len(SP)-1) for j in range(6)],LDARK,30)))
-o=bpy.data.objects["scan_lampglass"]; bpy.data.objects.remove(o)
-for s in(1,-1):      # two clear shells, each with a lip that runs back into the housing
-    HP=[(a+(.0062 if a==0 else 0),b) for a,b in GH]; bm=fan(rr_([(s*a,b) for a,b in HP],.004,4),.0040)
-    for v in bm.verts: v.co.x=GX(v.co.y,v.co.z)
-    ed=[e_ for e_ in bm.edges if e_.is_boundary]; g_=bmesh.ops.extrude_edge_only(bm,edges=ed)["geom"]; [setattr(v.co,"x",v.co.x+.020) for v in g_ if isinstance(v,bmesh.types.BMVert)]
-    me=bpy.data.meshes.new("gl"); bm.to_mesh(me); bm.free(); me.materials.append(M_["lampglass"]); o=bpy.data.objects.new("gl",me); col.objects.link(o); fixn(o); me.polygons.foreach_set("use_smooth",[True]*len(me.polygons)); me.set_sharp_from_angle(angle=.7); hl.append(o)
-BODY=[bvh(n) for n in("scan_trim","scan_panel")]
 def decal(P,m,off,d=1,h=.004,r=.003,xmin=None,name="decal"):      # a crisp outline laid on the bodywork, looking along x
     bm=fan(rr_(P,r),h); X=[]
     for v in bm.verts:
@@ -95,8 +45,6 @@ def decal(P,m,off,d=1,h=.004,r=.003,xmin=None,name="decal"):      # a crisp outl
     N_=[v.normal.copy() for v in me.vertices]
     for v,n_ in zip(me.vertices,N_): v.co+=n_*off
     me.materials.append(m); o=bpy.data.objects.new(name,me); col.objects.link(o); me.polygons.foreach_set("use_smooth",[True]*len(me.polygons)); return o
-DRL=mat("drl_strip",(240,241,240),0,.18); UP=[(.0735,.3350),(.0965,.3045),(.1215,.3060),(.1225,.3140),(.1060,.3310),(.0885,.3380)]; LOW=[(.0785,.2125),(.0830,.2055),(.0955,.2055),(.1090,.2270),(.1210,.2770),(.1065,.2765)]
-UP=[(.0735,.3350),(.0965,.3035),(.1215,.3050),(.1225,.3140),(.1060,.3310),(.0885,.3385)]
 def smooth_patch(cut,P,m,ax,s,lift,lip,c0,deg=2):      # a clean lens through the points of the pieces that were cut out; ax: 0 faces x, 1 faces y
     W=np.array([v.co[:] for o in cut for v in o.data.vertices]); o_=1-ax; T=lambda a,b:np.stack([np.ones_like(a),a,b]+([a*a,a*b,b*b] if deg>1 else []),-1); A_=T(W[:,o_]-c0[0],W[:,2]-c0[1]); h=W[:,ax]; k_=np.ones(len(W))
     for _ in range(10): cf=np.linalg.lstsq(A_*k_[:,None],h*k_,rcond=None)[0]; e_=h-A_@cf; k_=1/np.maximum(1,abs(e_)/.0012)
@@ -117,27 +65,8 @@ def smooth_patch(cut,P,m,ax,s,lift,lip,c0,deg=2):      # a clean lens through th
     me=bpy.data.meshes.new("sp"); bm.to_mesh(me); bm.free(); me.materials.append(m); o=bpy.data.objects.new("sp",me); col.objects.link(o); fixn(o)
     if sum(p.normal[ax]*p.area for p in me.polygons)*s<0: me.flip_normals()
     me.polygons.foreach_set("use_smooth",[True]*len(me.polygons)); me.set_sharp_from_angle(angle=.6); [bpy.data.objects.remove(c) for c in cut]; return o
-UP=[(.0735,.3350),(.0965,.3035),(.1200,.3050),(.1205,.3130),(.1050,.3310),(.0885,.3385)]
-for P in(UP,LOW):
-    R0=rr_(P,.0025,4); cut=[cutout([(s*a,b) for a,b in R0],DRL,"strip",1,lim=(-.66,-.42)) for s in(1,-1)]
-    for v in cut[1].data.vertices: v.co.y*=-1      # both sides together give a steadier surface
-    for _ in range(3):      # clear the layers behind, or they poke through
-        for s in(1,-1): bpy.data.objects.remove(cutout([(s*a,b) for a,b in R0],DRL,"spare",1,lim=(-.66,-.40),depth=.030))
-    o=smooth_patch(cut,R0,DRL,0,-1,.0026 if P is UP else .0018,.012,(.095,sum(b for _,b in P)/len(P)),1 if P is UP else 2); o2=o.copy(); o2.data=o.data.copy(); col.objects.link(o2); o2.data.transform(Matrix.Diagonal((1,-1,1,1))); o2.data.flip_normals()
-    for w_ in(o,o2):      # black tray behind, so nothing shows through the cut
-        t_=w_.copy(); t_.data=w_.data.copy(); col.objects.link(t_); t_.data.materials.clear(); t_.data.materials.append(M_["trim"]); cc_=sum((v.co for v in t_.data.vertices),Vector())/len(t_.data.vertices)
-        for v in t_.data.vertices: v.co=cc_+(v.co-cc_)*1.10+Vector((.0042,0,0))
-        hl.append(t_)
-    if P is UP:      # the scanned bodywork bulges over the strip's edge: press it back behind
-        for w_ in(o,o2):
-            c_=sum((v.co for v in w_.data.vertices),Vector())/len(w_.data.vertices); front_=[p for p in w_.data.polygons if abs(p.normal.x)>.3 and p.area>0]; g_=BVHTree.FromPolygons([c_+(v.co-c_)*1.28 for v in w_.data.vertices],[tuple(p.vertices) for p in front_]) if "BVHTree" in globals() else BVT.FromPolygons([c_+(v.co-c_)*1.28 for v in w_.data.vertices],[tuple(p.vertices) for p in front_]); n_=0
-            for v in bpy.data.objects["scan_trim"].data.vertices:
-                if -.62<v.co.x<-.40 and .055<abs(v.co.y)<.140 and .280<v.co.z<.355 and v.co.y*c_.y>0:
-                    h=g_.ray_cast(Vector((-1,v.co.y,v.co.z)),Vector((1,0,0)))
-                    if h[0] and v.co.x<h[0].x+.0022 and v.co.x>h[0].x-.03: v.co.x=h[0].x+.0022; n_+=1
-            print("INFO pressed",n_)
-    hl+=[o,o2]
-join("headlight",hl)
+exec(open("lamp.py").read())
+BODY=[bvh(n) for n in("scan_trim","scan_panel")]
 fi_=[]; IL=mat("lens_amber_clear",(222,216,204),0,.08); LEAF=lambda c,w,h,s:[(s*(c[0]+w*math.cos(a)*(1 if math.cos(a)<0 else 1.15)),c[1]+h*math.sin(a)) for a in [2*pi*i/22 for i in range(22)]]
 for s in(1,-1): fi_.append(cutout(LEAF((.199,.3548),.0215,.0088,s),IL,"il",1,lim=(-.52,-.42)))
 join("front_indicators",fi_)

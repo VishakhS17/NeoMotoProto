@@ -1,6 +1,6 @@
 # export.py: the whole bike with baked soft shading, as one file of named nodes. Paint pictures stay outside: the page swaps them per colour.
 import time; T0=time.time()
-for f in("base.py","helpers.py","wheels.py","under.py","front.py","acc.py"): exec(open(f).read())
+for f in("base.py","helpers.py","facet.py","wheels.py","under.py","tank.py","front.py","seat.py","chassis.py","cockpit.py","engine.py","internals.py","finish.py","acc.py"): exec(open(f).read())
 stock=[o for o in bpy.data.objects if o.type=="MESH" and not(o.name.startswith("acc_") or o.name in("crash_guard","flyscreen","mirrors_bar_end"))]; acc=[o for o in bpy.data.objects if o.type=="MESH" and o not in stock]
 # one node per job: everything that never changes becomes "body"
 KEEP=("headlight","seat_pillion","mirrors_stock","silencer_cover","disc_front","wheel_front","wheel_front_rim","wheel_rear","wheel_rear_rim","exhaust_pipe","chain"); body=[o for o in stock if o.name not in KEEP]; print("INFO body from",[o.name for o in body])

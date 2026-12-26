@@ -68,6 +68,10 @@ Check the picker's list against the makers' India sites now and then: it was rea
 
 ## Phase 3: parts, most visible first
 
+**Never ship smoothed scan surfaces.** On the 390 Duke they looked melted from every side, and no amount of smoothing helped. Use the
+scan as a ruler only: read corner points off a grid, then build each panel as flat faces with narrow rounded folds, real gaps and
+bolts. `tools/bike/390-duke/facet.py` has the tools (`Facets`, `cage`, `drape`, `skin_`). Delete the scan as the last modelling step.
+
 Paint surface, wheels and tyres, front brake, headlight, engine both sides, cylinder and head, exhaust, handlebar and controls, dials, seat,
 tail, rear suspension and brake, cooler or radiator, frame and side panels, fork and mudguards, fasteners.
 

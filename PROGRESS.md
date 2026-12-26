@@ -632,3 +632,13 @@ Open / for the owner
   spoilers look the same as the stock covers.
 - Graphics kits are taken from KTM's small product pictures, so they are softer up close than the rest.
 - Checks: 95 of 95, TypeScript and lint clean, production build passes. `ONLY=duke node scripts/qa-d7.mjs` runs the Duke alone.
+
+### Configurator: 390 Duke, sharp rebuild (2026-12-26)
+
+- The smoothed scan looked melted, so none of it is used any more. Every part is modelled as clean panels, folds and bolts: tank,
+  shrouds, headlight, seats, tail, frame, swingarm, engine, radiator, brakes, bars, switches, mirrors, indicators, plate carrier.
+- Lighter than before: 522176 triangles and 5.5 MB (was 613,000 and 7.9 MB). All 25 accessories refitted, menu pictures redone.
+- The lettered strip on the shroud now leans like the photos, so "DUKE" reads in full from the front quarter.
+- Known gaps: the tank lacks the sharp scooped crease of the real one, there is a small rough spot where shroud, black wing and tank
+  meet, and the graphics kits stay softer up close.
+- Checks: 95 of 95, TypeScript and lint clean of errors, production build passes.
