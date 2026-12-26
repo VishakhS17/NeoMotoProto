@@ -127,14 +127,8 @@ def flat(loops,x,t,m,bev=0):      # outlines in glass-radius units
     return solid(cu,x,m)
 XE=-.0520; EMB=mat("led_badge",(226,226,222),1,.28)
 led.append(flat([circ(.157,64)],XE,.0006,DARKM)); led.append(flat([circ(.157,64),circ(.148,64)],XE-.0008,.0012,EMB,.0002))
-led.append(flat([[(0,.146),(.030,.136),(.096,.088),(.096,-.088),(.030,-.136),(0,-.146),(-.030,-.136),(-.096,-.088),(-.096,.088),(-.030,.136)]],XE-.0008,.0010,EMB,.0002))
-for q in(-1,1):      # wings: three dark feathers a side with bright gaps
-    led.append(flat([[(q*.050,-.040),(q*.112,-.040),(q*.146,.062),(q*.050,.062)]],XE-.0013,.0008,EMB,.0002))
-    for v0,u1 in((.034,.140),(.002,.129),(-.030,.117)):
-        L=[(q*.052,v0),(q*(u1-.010),v0),(q*u1,v0+.021),(q*.052,v0+.021)]; led.append(flat([L],XE-.0018,.0008,DARKM))
-def letter(size,x,ext,off,m):
-    tx=bpy.data.curves.new("R",'FONT'); tx.body="R"; tx.font=bpy.data.fonts.load("C:/Windows/Fonts/georgiab.ttf"); tx.size=size; tx.align_x='CENTER'; tx.align_y='CENTER'; tx.extrude=ext; tx.offset=off; tx.resolution_u=6; return solid(tx,x,m)
-led.append(letter(.0172,XE-.0019,.0007,.0008,EMB)); led.append(letter(.0172,XE-.0026,.0006,.0002,DARKM))
+import json      # the winged R, traced from the logo: bright raised metal over the dark disc
+led.append(flat([[(a*.1485,b*.1485) for a,b in L] for L in json.load(open("logo.json"))],XE-.0010,.0012,EMB,.00012))
 join("headlight_led",[mv(o,Hc[1],Hc[0],Hc[2]) for o in led],Hc)
 # ---------- halogen: the same housing with a clear glass, a faceted mirror and an H4 bulb with a black tip
 hd=[]; housing(hd)

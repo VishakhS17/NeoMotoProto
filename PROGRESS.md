@@ -545,3 +545,7 @@ Open / for the owner
 - The oil cooler pipes stopped short of the cooler. Added the braided hoses, sleeves and collars between them. The front frame tubes also
   ended in mid-air: they now run down and back under the engine, as on the real bike.
 - Download is 13.81 MB. Checks: 48 of 48.
+
+### Configurator: real logo on the headlight and number plate (2026-12-26)
+
+- Traced from the supplied logo: raised metal on the LED headlight, printed on the rear plate. Three menu pictures re-rendered.

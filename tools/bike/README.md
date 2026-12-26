@@ -100,6 +100,7 @@ The part-by-part pass:
   quilted seat. The stock mirrors are their own node, `mirrors_stock`, so they can be swapped.
 - The crash guard is one mesh. The page recolours its `guard_crash` material for black, satin chrome and chrome (`CRASH_FINISHES` in `scene.ts`).
   The sump guard works the same way (`guard_sump`, `SUMP_FINISHES`); `sump_black_detail` and `sump_black_logo` show only on the black one.
+- `logo.py <logo.png>`: traces the round winged-R logo into `logo.json` (headlight badge) and prints the number plate. Run it after `lens.py`.
 - `badge.py`: draws the side-panel badge. Run it once before `build.py`.
 - `photo_crop.py <folder> view:x0,y0,x1,y1 ...`: renders only small crops through the photo cameras, in seconds instead of minutes.
 - Engine covers are in `rear.py`: `pillow` shapes them, `shoulder` gives a flat face with rounded edges, `carve` cuts the
