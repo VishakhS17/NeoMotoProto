@@ -548,4 +548,4 @@ Open / for the owner
 
 ### Configurator: real logo on the headlight and number plate (2026-12-26)
 
-- Traced from the supplied logo: raised metal on the LED headlight, printed on the rear plate. Three menu pictures re-rendered.
+- Traced from the supplied logo: raised metal on the LED headlight, printed on the rear plate, rev counter, top yoke and bar clamps. Three menu pictures re-rendered.

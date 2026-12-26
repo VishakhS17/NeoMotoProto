@@ -1,13 +1,12 @@
 # clock faces, ignition ring and yoke badge, drawn after the owner's close-up photos
-import math
-from PIL import Image,ImageDraw,ImageFont
+import math,json
+from PIL import Image,ImageChops,ImageDraw,ImageFont
 n=2048; c=n/2; W=(232,232,228); RD=(206,34,30); BG=(13,13,15); f=lambda s,k="bahnschrift.ttf":ImageFont.truetype("C:/Windows/Fonts/"+k,s)
 P=lambda r,a:(c+r*math.cos(math.radians(a)),c-r*math.sin(math.radians(a))); ang=lambda t:205-230*t
-def emblem(im,cx,cy,R,w):
-    d=ImageDraw.Draw(im); d.ellipse([cx-R,cy-R,cx+R,cy+R],outline=w,width=max(2,int(R*.09)))
-    for s in(-1,1):
-        for yy,l in((-.26,.80),(-.04,.76),(.18,.66)): d.polygon([(cx+s*R*.36,cy+yy*R),(cx+s*R*l,cy+yy*R),(cx+s*R*(l-.07),cy+(yy+.13)*R),(cx+s*R*.36,cy+(yy+.13)*R)],fill=w)
-    d.text((cx,cy-R*.02),"R",font=f(int(R*1.12),"georgiab.ttf"),fill=w,anchor="mm")
+def emblem(im,cx,cy,R,w):      # the winged R traced by logo.py, inside a thin ring
+    d=ImageDraw.Draw(im); d.ellipse([cx-R,cy-R,cx+R,cy+R],outline=w,width=max(2,int(R*.055))); m=Image.new("1",im.size,0)
+    for L in json.load(open("logo.json")): q=Image.new("1",im.size,0); ImageDraw.Draw(q).polygon([(cx+a*R*.915,cy-b*R*.915) for a,b in L],fill=1); m=ImageChops.logical_xor(m,q)
+    im.paste(w,(0,0),m)
 def face(name,labels,minor,major):
     im=Image.new("RGB",(n,n),BG); d=ImageDraw.Draw(im); d.arc([c-930,c-930,c+930,c+930],-ang(0),-ang(1),fill=W,width=7)
     N=(len(labels)-1)*minor
@@ -18,7 +17,7 @@ def face(name,labels,minor,major):
     if name=="speedo":
         d.text((c,c-430),"km/h",font=f(76),fill=W,anchor="mm"); d.text((c,c+372),"ROYAL ENFIELD",font=f(108,"georgiab.ttf"),fill=W,anchor="mm")
         d.rounded_rectangle([c-420,c+490,c+420,c+735],20,fill=(118,134,122),outline=(48,50,50),width=10); d.text((c+385,c+612),"006500",font=f(150),fill=(38,46,42),anchor="rm"); d.text((c-385,c+660),"ODO km",font=f(64),fill=(38,46,42),anchor="lm")
-    else: d.text((c,c-430),"R.P.M. x 1000",font=f(76),fill=W,anchor="mm"); emblem(im,c,c+430,135,W)
+    else: d.text((c,c-430),"R.P.M. x 1000",font=f(76),fill=W,anchor="mm"); emblem(im,c,c+440,175,W)
     im.resize((1024,1024),Image.LANCZOS).save(f"tex/{name}.png")
 face("speedo",[str(i) for i in range(0,201,20)],10,0); face("tacho",[str(i) for i in range(10)],10,0)
 m=1024; K=Image.new("RGB",(m,m),(17,17,18))
