@@ -21,7 +21,11 @@ clear=[m for m in bpy.data.materials if m.name in("led_lens",)]
 def bake(o):
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.bake(type='AO'); n=len(o.data.vertices); a=np.empty(n*4,np.float32); c=o.data.color_attributes["shade"]; c.data.foreach_get("color",a); a=a.reshape(-1,4); v=a[:,:3].mean(1)
     e=np.empty(len(o.data.edges)*2,np.int32); o.data.edges.foreach_get("vertices",e); e=e.reshape(-1,2)      # one light smoothing pass takes the speckle out
-    s=v.copy(); k=np.ones(n); np.add.at(s,e[:,0],v[e[:,1]]); np.add.at(s,e[:,1],v[e[:,0]]); np.add.at(k,e[:,0],1); np.add.at(k,e[:,1],1); v=.4*v+.6*s/k; v=.30+.70*np.clip(v,0,1)**.85; a[:,:3]=v[:,None]; a[:,3]=1; c.data.foreach_set("color",a.ravel())
+    s=v.copy(); k=np.ones(n); np.add.at(s,e[:,0],v[e[:,1]]); np.add.at(s,e[:,1],v[e[:,0]]); np.add.at(k,e[:,0],1); np.add.at(k,e[:,1],1); v=.4*v+.6*s/k; v=.30+.70*np.clip(v,0,1)**.85; li=[k for k,m in enumerate(o.data.materials) if m and m.name in("tail_guide","brake_cells","tail_prism")]
+    if li:      # parts behind the lamp glass are lit from inside, so the shade must not darken them
+        for p in o.data.polygons:
+            if p.material_index in li: v[list(p.vertices)]=np.maximum(v[list(p.vertices)],.88)
+    a[:,:3]=v[:,None]; a[:,3]=1; c.data.foreach_set("color",a.ravel())
 for o in acc: o.hide_render=True
 for o in stock: bake(o)
 print("INFO stock baked",round(time.time()-T0)); 

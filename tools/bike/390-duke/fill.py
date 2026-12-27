@@ -1,5 +1,5 @@
 # fill.py: every open panel gets a black inner skin, so no gap shows the hollow back of the bodywork
-LIN=M_["trim"]; SKIP=("tank_wing","tank_top","tank_cover","shroud","panel_back","shut_seal","tank_flank","fuel_cap","cockpit","mirror","screen","wheel","disc","chain","front_core","seam","vent","internals","acc_","crash_guard","flyscreen","glass"); tot=0
+LIN=M_["trim"]; SKIP=("tank_wing","seat","pil_","strap","stitch","side_panel","tail_","tank_top","tank_cover","shroud","panel_back","shut_seal","tank_flank","fuel_cap","cockpit","mirror","screen","wheel","disc","chain","front_core","seam","vent","internals","acc_","crash_guard","flyscreen","glass"); tot=0
 for o in list(bpy.data.objects):
     if o.type!="MESH" or o.name.startswith(SKIP): continue
     bm=bmesh.new(); bm.from_mesh(o.data); ok=[bool(sl.material) and not any(k in sl.material.name for k in("lens","glass","led","drl","lamp","refl","logo","text","decal","plate_","emblem")) for sl in o.material_slots]

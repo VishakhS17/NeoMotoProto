@@ -35,6 +35,8 @@ export interface BikeOptions {
   /** Bolt-on parts, one card per group. Any number can be fitted. */
   accessories?: { id: string; title: string; items: Accessory[] }[];
   parts: Choice[];
+  /** The tail lamp has separate brake cells, so the Lights card offers a brake switch. */
+  brakeLight?: true;
   views: { id: string; label: string }[];
 }
 

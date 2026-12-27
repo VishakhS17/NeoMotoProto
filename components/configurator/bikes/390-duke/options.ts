@@ -19,6 +19,7 @@ export const options: BikeOptions = {
   mirrors: [],
   windshields: [],
   protection: [],
+  brakeLight: true,
   // KTM PowerParts for the 2026 bike, numbers from KTM's own catalogue (tools/bike/390-duke/OEM-PARTS.md).
   accessories: [
     {
@@ -96,6 +97,7 @@ export const options: BikeOptions = {
     { id: "rear", label: "Rear" },
     { id: "cockpit", label: "Screen" },
     { id: "headlight", label: "Headlight" },
+    { id: "taillight", label: "Tail light" },
     { id: "engine", label: "Engine" },
     { id: "exhaust", label: "Exhaust" },
     { id: "wheel", label: "Front wheel" },

@@ -14,6 +14,7 @@ join("seat_pillion",PS)
 for o in bpy.data.objects:
     if o.type!="MESH" or o.name.startswith("scan_") or not o.data.materials: continue
     ms={m.name for m in o.data.materials if m}
+    if o.data.uv_layers: o.data.uv_layers[0].active_render=True; o.data.uv_layers.active_index=0
     if ms&{"livery_gloss","livery_satin","livery_matte"}:
         liveryuv(o)
         if o.name=="tank_top":      # the side panel's lettering stops at its edge: whatever runs down behind it stays in the tank's colour
@@ -24,6 +25,13 @@ for o in bpy.data.objects:
                 c=o.data.vertices[l.vertex_index].co
                 if c.x>-.2620:
                     zz=min(c.z,float(np.interp(c.x,[-.261,-.199,-.107,-.085,.047,.085,.12],[.313,.298,.2795,.279,.302,.268,.264]))-.0040); T_=(zz-LV["Z0"])/(LV["Z1"]-LV["Z0"]); u_=o.data.uv_layers[0].data[l.index].uv; u_[1]=.5+.5*T_ if u_[1]>.5 else .5*T_
+        if o.name=="side_panel":      # the tank panel's orange stops short of this part
+            for l in o.data.loops:
+                c=o.data.vertices[l.vertex_index].co; o.data.uv_layers[0].data[l.index].uv[0]=(max(c.x,.0160+max(0,c.z-.080)*.676)-LV["X0"])/(LV["X1"]-LV["X0"])
+        if o.name=="tail_side":      # the frame cover is one plain colour: take it from the middle of its own area in the drawing
+            for p in o.data.polygons:
+                if o.data.materials[p.material_index].name=="livery_satin":
+                    t_=(.165-LV["Z0"])/(LV["Z1"]-LV["Z0"]); [setattr(o.data.uv_layers[0].data[l],"uv",((.385-LV["X0"])/(LV["X1"]-LV["X0"]),.5+.5*t_ if p.center.y>0 else .5*t_)) for l in p.loop_indices]
         if o.name in("shroud_band","shroud_lip"): [setattr(l,"uv",(.012,.030)) for l in o.data.uv_layers[0].data]
     elif not o.data.uv_layers and ms&{"seat_cover","trim_black"}:
         k=.075 if "seat_cover" in ms else .060; U=o.data.uv_layers.new(name="UVMap"); me=o.data

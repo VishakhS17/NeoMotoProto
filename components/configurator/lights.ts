@@ -10,6 +10,8 @@ import type { BikeModel } from "./bikes/types";
 export interface LightState {
   lit: boolean;
   high: boolean;
+  /** The brake lever is pulled. Only bikes with `brakeLight` in their options offer it. */
+  brake: boolean;
   indicators: boolean;
   night: boolean;
   lamp: "led" | "halogen";
@@ -35,6 +37,7 @@ const LAMPS = {
   halogen: { color: new THREE.Color(1.0, 0.6, 0.24), power: 0.72 },
 };
 const RED = new THREE.Color(1, 0.018, 0.012);
+const WHITE = new THREE.Color(1, 1, 1);
 const AMBER = new THREE.Color(1, 0.3, 0.012);
 
 const GROUND = /* glsl */ `
@@ -96,14 +99,17 @@ export function createLights({
 }) {
   const lampAt = new THREE.Vector3(...lamps.head);
   const tailAt = new THREE.Vector3(...lamps.tail);
-  const state: LightState = { lit: false, high: false, indicators: true, night: false, lamp: "led" };
+  const state: LightState = { lit: false, high: false, brake: false, indicators: true, night: false, lamp: "led" };
   const color = LAMPS.led.color.clone();
   const lampY = { value: lampAt.y };
+  const guideOn = { value: 0 };
+  const brakeOn = { value: 0 };
+  const guideHot = { value: 0 };
   const lower = { value: 0 };
   const lowSide = { value: lamps.lowBeam === "lower" ? -1 : 1 };
 
   // ---- parts that glow. `level` is how bright each looks on screen.
-  type Glow = { material: THREE.MeshStandardMaterial; kind: "head" | "tail" | "blink" | "dial"; level: number };
+  type Glow = { material: THREE.MeshStandardMaterial; kind: "head" | "tail" | "brake" | "blink" | "dial"; level: number };
   const glows: Glow[] = [];
   const seen = new Set<THREE.Material>();
   const add = (material: THREE.MeshStandardMaterial, kind: Glow["kind"], level: number, tint?: THREE.Color) => {
@@ -132,6 +138,26 @@ export function createLights({
     };
     material.customProgramCacheKey = () => "gt650-beam";
   };
+  /** An LED light guide: orange-hot in the middle, deep red at its edges. Lit, the pale plastic itself stops showing. */
+  const guide = (material: THREE.MeshStandardMaterial, core: number, lit: { value: number }, prism: number) => {
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, { uGuideAt: { value: tailAt }, uGuideOn: lit, uGuideHot: guideHot, uGuideCore: { value: core }, uGuidePrism: { value: prism } });
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vGuide;")
+        .replace("#include <project_vertex>", "#include <project_vertex>\nvGuide=(modelMatrix*vec4(transformed,1.)).xyz;");
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vGuide; uniform vec3 uGuideAt; uniform float uGuideOn,uGuideHot,uGuideCore,uGuidePrism;")
+        .replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb*=1.-.9*uGuideOn;")
+        .replace(
+          "#include <emissivemap_fragment>",
+          `#include <emissivemap_fragment>
+          float guideD=length((vGuide-uGuideAt).zy/vec2(.056,.046));
+          totalEmissiveRadiance*=mix(vec3(1.,.012,.004),vec3(1.,.40,.035),uGuideCore*uGuideHot*(1.-smoothstep(.15,1.15,guideD)));
+          totalEmissiveRadiance*=mix(1.,.10+1.5*pow(clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.),uGuidePrism); // each facet of a prism glows differently`,
+        );
+    };
+    material.customProgramCacheKey = () => "tail-guide";
+  };
   bike.traverse((o) => {
     if (!(o instanceof THREE.Mesh) || seen.has(o.material)) return;
     const m = o.material as THREE.MeshStandardMaterial;
@@ -143,6 +169,13 @@ export function createLights({
     else if (m.name === "lamp_bulb") add(m, "head", 5);
     else if (m.name === "led_frosted") add(m, "head", 0.16);
     else if (m.name === "drl_strip") add(m, "head", 1.3); // daytime strips, the same on low and high beam
+    else if (m.name === "tail_guide") {
+      guide(m, 1, guideOn, 0);
+      add(m, "tail", 1.15, WHITE);
+    } else if (m.name === "brake_cells") {
+      guide(m, 0.35, brakeOn, 1);
+      add(m, "brake", 1.5, WHITE);
+    }
     else if (m.name.startsWith("lens_red")) add(m, "tail", 1.5, RED);
     else if (m.name === "plate") add(m, "tail", 0.34, new THREE.Color(1, 0.9, 0.78)); // the small lamp over the plate
     else if (m.name.startsWith("lens_amber")) add(m, "blink", 1.7, AMBER);
@@ -222,7 +255,7 @@ export function createLights({
   inLamp(headHalo, -0.085);
   spot.target = aim;
 
-  const now = { night: 0, lit: 0, high: 0, blink: 0 };
+  const now = { night: 0, lit: 0, high: 0, brake: 0, blink: 0 };
   let clock = 0;
   const lampWorld = new THREE.Vector3();
   const toCamera = new THREE.Vector3();
@@ -252,14 +285,15 @@ export function createLights({
       now.night = ease(now.night, state.night ? 1 : 0, 5);
       now.lit = ease(now.lit, state.lit ? 1 : 0, filament);
       now.high = ease(now.high, state.high ? 1 : 0, filament);
+      now.brake = ease(now.brake, state.lit && state.brake ? 1 : 0, 34);
       const flash = still || clock % 0.72 < 0.38;
       now.blink = ease(now.blink, state.lit && state.indicators && flash ? 1 : 0, 26);
 
-      const { night, lit, high, blink } = now;
+      const { night, lit, high, brake, blink } = now;
       const exposure = DAY_EXPOSURE * Math.pow(NIGHT_EXPOSURE / DAY_EXPOSURE, night);
       renderer.toneMappingExposure = exposure;
       const power = LAMPS[state.lamp].power * (0.72 + 0.28 * high);
-      const on = { head: lit * power, tail: lit, dial: lit, blink };
+      const on = { head: lit * power, tail: lit * (1 + 0.55 * brake), brake, dial: lit, blink };
       for (const g of glows) g.material.emissiveIntensity = (g.level * on[g.kind]) / exposure;
       lower.value = 0.07 + 0.93 * high;
       lampGroup.getWorldPosition(lampWorld);
@@ -268,14 +302,17 @@ export function createLights({
       const dark = 0.06 + 0.94 * night; // by day the sun drowns the light they throw
       const showing = lampGroup.visible ? 1 : 0;
       spot.intensity = (1.5 * lit * power * dark) / exposure;
-      tail.intensity = (0.05 * lit * dark) / exposure;
+      tail.intensity = (0.05 * lit * (1 + 1.2 * brake) * dark) / exposure;
       // Every light costs time on every surface, so they are only there while they shine.
       spot.visible = tail.visible = lit > 0.004;
       ground.visible = night > 0.004;
       uniforms.uNight.value = night;
       uniforms.uHead.value = lit * power * showing;
       uniforms.uHigh.value = high;
-      uniforms.uTail.value = lit;
+      guideOn.value = lit;
+      brakeOn.value = brake;
+      guideHot.value = 0.6 + 0.4 * brake;
+      uniforms.uTail.value = lit * (1 + brake);
       uniforms.uBlink.value = blink;
       beam.visible = lit * night > 0.004;
       beam.material.uniforms.uStrength.value = 0.24 * lit * night * power;
@@ -287,7 +324,7 @@ export function createLights({
       const facing = Math.pow(Math.max(0, -toCamera.x), 2.2);
       headHalo.material.opacity = lit * power * (state.lamp === "led" ? 1 : 0.42) * facing * (0.25 + 0.65 * night) * (0.7 + 0.3 * high);
       toCamera.copy(camera.position).sub(tailHalo.position).normalize();
-      tailHalo.material.opacity = lit * Math.max(0, toCamera.x) * (0.12 + 0.5 * night);
+      tailHalo.material.opacity = lit * Math.max(0, toCamera.x) * (0.12 + 0.5 * night) * (1 + 0.6 * brake);
       for (const h of blinkHalos) h.material.opacity = blink * (0.16 + 0.5 * night);
       for (const o of [headHalo, tailHalo]) o.visible = o.material.opacity > 0.003;
       for (const o of blinkHalos) o.visible = blink > 0.01;

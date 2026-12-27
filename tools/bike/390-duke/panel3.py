@@ -74,8 +74,9 @@ def both(name,V_,N_,F_,m_):      # right side as drawn, left side mirrored, with
     A=np.vstack([V_,V_*(1,-1,1)]); G_=F2+[tuple(i+nv for i in f)[::-1] for f in F2]; me=bpy.data.meshes.new(name); me.from_pydata(A.tolist(),[],G_); me.update(); me.materials.append(m_); o=bpy.data.objects.new(name,me); col.objects.link(o); me.polygons.foreach_set("use_smooth",[True]*len(me.polygons)); me.normals_split_custom_set_from_vertices(np.vstack([N_,N_*(1,-1,1)]).tolist()); return o
 SHR=both("shroud",VV,NN,FF,P_); BAND=both("shroud_band",BV,BN,BF,P_)
 # dark back of the panel, kept clear of the edge
-near=np.array([np.linalg.norm(OUT-v,axis=1).min()<.0060 for v in VV]); used=[f for f in FF if not any(near[i] for i in f)]; ii=sorted({i for f in used for i in f}); rm={i:j for j,i in enumerate(ii)}
-BACK=both("panel_back",VV[ii]-NN[ii]*.0034,-NN[ii],[tuple(rm[i] for i in f) for f in used],K_)
+near=np.clip(np.array([np.linalg.norm(OUT-v,axis=1).min() for v in VV])/.0120,0,1)[:,None]; used=list(FF);      # the dark back runs right out to the edge and thins there, so its border is never ragged
+ii=sorted({i for f in used for i in f}); rm={i:j for j,i in enumerate(ii)}
+BACK=both("panel_back",VV[ii]-NN[ii]*(.0010+.0024*near[ii]),-NN[ii],[tuple(rm[i] for i in f) for f in used],K_)
 # the line the tank follows: the inner edge of the strip
 TOPI=INE[at["d"]:at["a"]+1]; inn_at=lambda x:np.array([np.interp(x,TOPI[:,0],TOPI[:,k]) for k in range(3)])
 # black insert between the strip and the tank: one flat face from under the strip
@@ -85,5 +86,5 @@ for p in _m.polygons:
     for l in p.loop_indices: c=_m.vertices[_m.loops[l].vertex_index].co; _u.data[l].uv=((c.x*.86-c.z*.51)/.0085,abs(c.y)*1.15/.0085)
 _bv=_B.FromPolygons([v.co.copy() for v in SHR.data.vertices],[tuple(p.vertices) for p in SHR.data.polygons]); SLOT=ribbon("vent",[[on_(_bv,*(a*(1-u)+b*u),1,.0007) for a,b in zip(_L,_Rr)] for u in(0,.36,1)],M_["case_hole"] if "case_hole" in M_ else M_["trim"])
 # black seal behind the joint: from under the strip, in below the tank and round the corner by the seat, so no daylight shows through
-_g=rows[4][at["d"]+4:at["a"]+9]; _g0=rows[3][at["d"]+4:at["a"]+9]; _k=np.clip((_g[:,0:1]-.02)/.05,0,1); SEAL=ribbon("shut_seal",[_g0*.65+_g*.35+(0,-.0004,0),_g0*.45+_g*.55+np.array([0,-.0060,-.0010]),_g+np.array([0,-.0200,-.0060])*(1-.25*_k),_g+np.array([0,-.0330,-.0240])*(1-.25*_k)],K_)
+_g=rows[4][at["d"]+4:at["a"]+3]; _g0=rows[3][at["d"]+4:at["a"]+3]; _k=np.clip((_g[:,0:1]-.02)/.05,0,1); _w=np.clip(np.arange(len(_g))/9,.22,1)[:,None]*np.clip(np.arange(len(_g))[::-1]/9,.22,1)[:,None]; SEAL=ribbon("shut_seal",[_g0*.65+_g*.35+(0,-.0004,0),_g0*.45+_g*.55+np.array([0,-.0060,-.0010]),_g+np.array([0,-.0200,-.0060])*(1-.25*_k)*_w,_g+np.array([0,-.0330,-.0240])*(1-.25*_k)*_w],K_)
 print("INFO panel3 built")

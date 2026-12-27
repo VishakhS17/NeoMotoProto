@@ -691,3 +691,9 @@ Open / for the owner
   top (`panel3.py`), no longer fitted to the scan. Tank edge follows that strip. Black cover redrawn, and it now covers the front corner.
 - Daylight between tank, side panel and seat closed with a black seal on both sides (`shut_seal`) and a tighter tank edge. `day.py` looks for
   holes against magenta; `gapshot.mjs` photographs the joint on the real page. Duke checks 14 of 14, 7.2 MB. GT 650 checks not rerun.
+- 390 Duke seats, tail and tail light (2026-12-27): all redrawn in one module (`tail3.py`) from the user's photos, so neighbours share their
+  edges. Rider and pillion seat with grip pattern and stitching, orange tray, ribbed tail frame, clear lamp with the frosted T and prism cells.
+- Tail light works like the real one: the T glows orange with red edges while riding; braking makes it brighter and lights the cells beside it.
+  New "Brake light" switch in the Lights card and a "Tail light" view, Duke only (`brakeLight` in the bike's options).
+- Checked for holes against magenta from nine sides (`dsee.sh`), on the real page in five colours, and with six tail accessories (`tailshot.mjs`).
+  7.0 MB. `qa-d7.mjs`: brake light check added, view count now 11.

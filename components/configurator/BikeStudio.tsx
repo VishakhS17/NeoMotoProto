@@ -48,6 +48,7 @@ export function BikeStudio({ bikeId, name }: { bikeId: string; name: string }) {
   const [card, setCard] = useState<CardId | null>(options.colours.length > 1 ? "colour" : "view");
   const [lit, setLit] = useState(false);
   const [high, setHigh] = useState(false);
+  const [brake, setBrake] = useState(false);
   const [indicators, setIndicators] = useState(true);
   const [night, setNight] = useState(false);
   const [apart, setApart] = useState(false);
@@ -310,10 +311,13 @@ export function BikeStudio({ bikeId, name }: { bikeId: string; name: string }) {
                 [
                   ["Bike lights", lit, ["Lights off", "Lights on"], setLit, "lit", false],
                   ["Headlight beam", high, ["Low beam", "High beam"], setHigh, "high", !lit],
+                  ["Brake light", brake, ["Riding", "Braking"], setBrake, "brake", !lit],
                   ["Indicators", indicators, ["Indicators off", "Indicators on"], setIndicators, "indicators", !lit],
                   ["Surroundings", night, ["Day", "Night"], setNight, "night", false],
                 ] as const
-              ).map(([name, value, labels, set, key, idle]) => (
+              )
+                .filter(([, , , , key]) => key !== "brake" || options.brakeLight)
+                .map(([name, value, labels, set, key, idle]) => (
                 <div key={name} role="group" aria-label={name} className="mt-4 first:mt-0">
                   <p className="font-semibold">{name}</p>
                   <div className="mt-2 flex gap-2">
@@ -329,6 +333,10 @@ export function BikeStudio({ bikeId, name }: { bikeId: string; name: string }) {
                           onClick={() => {
                             set(i === 1);
                             bike.current?.setLights({ [key]: i === 1 });
+                            if (key === "brake" && i === 1) {
+                              setView("taillight");
+                              bike.current?.goTo("taillight");
+                            }
                           }}
                         >
                           {label}

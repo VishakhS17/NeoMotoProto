@@ -17,7 +17,7 @@ const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gp
     proto.screenshot = async function ({ path, ...options } = {}) {
       const picture = await take.call(this, { caret: "initial", ...options }); // hiding the caret edits the page, which React then reports
       for (let i = 0; path; i++) {
-        try { writeFileSync(path, picture); break; } catch (e) { if (i === 9) throw e; await new Promise((r) => setTimeout(r, 300)); }
+        try { save(path, picture); break; } catch (e) { if (i === 9) throw e; await new Promise((r) => setTimeout(r, 300)); }
       }
       return picture;
     };
@@ -29,6 +29,8 @@ const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gp
 const plain = (loc) => { const take = loc.screenshot.bind(loc); loc.screenshot = (o = {}) => take({ ...o, style: "header{visibility:hidden}" }); return loc; };
 
 // The options sit in cards and one is open at a time, so open the right card before pressing something in it.
+// Windows sometimes holds a picture for a moment, so a failed write is tried again.
+const save = (path, data) => { for (let i = 0; ; i++) try { return writeFileSync(path, data); } catch (e) { if (i === 20) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250); } };
 const CARDS = { "Exterior colours": null, Wheels: ['Stock 18" spokes', 'Silver 18" spokes', 'OEM 18" alloys'], Seat: ["Single seat", "Touring seat", "Touring seat, 120th Anniversary"], Headlight: ["LED", "Halogen"], Mirrors: ["Stock mirrors", "Bar-end mirrors"], Windshield: ["No windshield", "Flyscreen"], Protection: ["Crash guard", "Crash guard, black", "Crash guard, chrome", "Sump guard", "Sump guard, black"], Lights: ["Lights on", "Lights off", "Low beam", "High beam", "Indicators on", "Indicators off", "Day", "Night"], "Parts shown": ["Pull apart", "Turntable"], View: ["Left", "Right", "Front", "Rear", "Dials", "Headlight", "Front wheel", "Exhaust", "Three-quarter"] };
 const heading = (page, card) => page.locator("aside h2 button").filter({ hasText: new RegExp(`^${card}`) });
 const openCard = async (page, card) => { const h = heading(page, card); if ((await h.getAttribute("aria-expanded")) !== "true") await h.click(); };
@@ -319,7 +321,7 @@ async function openDuke(width = 1440, height = 1700) {
   const ready = await page.locator('[data-bike-canvas][data-status="ready"]').waitFor({ timeout: 45000 }).then(() => true, () => false);
   const canvas = plain(page.locator("[data-bike-canvas]")), aside = page.locator("aside");
   /** A picture once the camera has landed: two in a row that match. */
-  const settled = async (file) => { let last = ""; for (let i = 0; i < 14; i++) { await page.waitForTimeout(350); const now = (await canvas.screenshot()).toString("base64"); if (now === last) break; last = now; } if (file) writeFileSync(`${out}/duke-${file}-${width}.png`, Buffer.from(last, "base64")); return last; };
+  const settled = async (file) => { let last = ""; for (let i = 0; i < 14; i++) { await page.waitForTimeout(350); const now = (await canvas.screenshot()).toString("base64"); if (now === last) break; last = now; } if (file) save(`${out}/duke-${file}-${width}.png`, Buffer.from(last, "base64")); return last; };
   const press = async (name) => aside.getByRole("button", { name, exact: true }).click();
   return { page, errors, ready, canvas, aside, settled, press };
 }
@@ -337,11 +339,13 @@ async function dukeLooks() {
   await openCard(page, "View"); await page.waitForTimeout(250);
   const views = await aside.locator("button[aria-pressed]:visible").allTextContents(), seen = new Set();
   for (const v of views.filter((v) => v !== "Turntable")) { await press(v); seen.add(await settled(`view-${v.toLowerCase().replace(" ", "-")}`)); }
-  check("390 Duke views all differ", seen.size === 10, `${seen.size}`);
+  check("390 Duke views all differ", seen.size === 11, `${seen.size}`);
   await press("Three-quarter"); const day = await settled();
   await openCard(page, "Lights"); await press("Lights on"); await press("Indicators off"); const lit = await settled("lit"); await press("Night"); await page.waitForTimeout(900); const low = await settled("night-low"); await press("High beam"); await page.waitForTimeout(500); const high = await settled("night-high");
   check("390 Duke lights, night and high beam each change the picture", new Set([day, lit, low, high]).size === 4);
-  await press("Day"); await press("Lights off"); await openCard(page, "Parts shown"); await press("Pull apart"); await page.waitForTimeout(1500); await settled("apart"); await press("Pull apart"); await page.waitForTimeout(1500);
+  await press("Braking"); await page.waitForTimeout(1500); const braking = await settled("night-braking"); await press("Riding"); await page.waitForTimeout(600); const riding = await settled("night-riding");
+  check("390 Duke brake light: the side cells light up from the same view", braking !== riding);
+  await press("Day"); await press("Lights off"); await openCard(page, "View"); await press("Three-quarter"); await openCard(page, "Parts shown"); await press("Pull apart"); await page.waitForTimeout(1500); await settled("apart"); await press("Pull apart"); await page.waitForTimeout(1500);
   const whole = await settled(); await aside.getByRole("checkbox").nth(1).uncheck(); check("390 Duke exhaust can be hidden", (await settled()) !== whole);
   check("390 Duke looks: no console errors or warnings", errors.length === 0, errors.slice(0, 2).join(" | "));
   await page.close();
