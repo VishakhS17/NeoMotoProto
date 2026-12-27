@@ -83,6 +83,15 @@ Tt=[(.0400,.0860,.1590),(.049,.0880,.1660),(.138,.0950,.1795),(.2375,.1065,.2010
 Tb=[(.0180,.0985,.1310),(.026,.0985,.1340),(.138,.1070,.1520),(.264,.1225,.1825),(.363,.1375,.2075),(.403,.1440,.2175),(.4425,.1480,.2340),(.462,.1470,.2505),(.4735,.1410,.2735)]
 _tt,_tb=crv(Tt,80),crv(Tb,80); _tm=_tt*.30+_tb*.70+(0,.0016,.0006); SP_=skin_("seat_strip",[_tt+(0,-.007,.003),_tt,_tm,_tb+(0,-.0005,0),_tb+(0,-.0090,.0010)],ST,80,3,crease=(1,2,3))
 _hr,_tp=np.array(_tt[-1]),np.array(_tb[-1]); BD=skin_("seat_band",[[(.3860,0,.2700),(.3900,.058,.2700),(.4060,.1050,.2660),_hr],[(.3960,0,.2795),(.4000,.058,.2795),(.4300,.1010,.2785),(.4540,.1250,.2770),_tp],[(.4060,0,.2885),(.4120,.060,.2890),(.4400,.0920,.2945),(.4600,.1080,.2990),(.4740,.1180,.3020)],[(.4400,0,.2890),(.4500,.060,.2890),(.4700,.0850,.2940),(.4800,.1000,.2980),(.4860,.1100,.3010)]],ST,50,4,crease=(1,2))
+# three wedges along the strip's lower fold, slanted in front, pointed behind (left side photo on the model grid)
+DCL=mat("decal_strip",(214,34,10),0,.30); _sb=_B.FromPolygons([v.co.copy() for v in SP_.data.vertices],[tuple(p.vertices) for p in SP_.data.polygons]); _zb=lambda x:float(np.interp(x,_tb[:,0],_tb[:,2])); _zt=lambda x:float(np.interp(x,_tt[:,0],_tt[:,2]))
+for W_ in([(.1404,.03),(.1540,.40),(.2377,.46),(.2210,.03)],[(.2635,.03),(.2730,.42),(.3480,.46),(.3310,.03)],[(.3646,.03),(.3750,.38),(.4340,.20),(.4240,.03)]):
+    n_,m_=48,12; V=[]
+    for j in range(m_+1):
+        for i in range(n_+1):
+            x,t=bil(W_[:1]+W_[3:]+W_[2:3]+W_[1:2],i/n_,j/m_); z=_zb(x)+t*(_zt(x)-_zb(x)); h=_sb.ray_cast(_V((x,.30,z)),_V((0,-1,0))); assert h[0] is not None,(x,z); q=h[1] if h[1].y>0 else -h[1]; V.append(tuple(h[0]+q*.0006))
+    F=[(j*(n_+1)+i,j*(n_+1)+i+1,(j+1)*(n_+1)+i+1,(j+1)*(n_+1)+i) for j in range(m_) for i in range(n_)]; V,F=_mir(np.array(V),F); normals_(mesh_("seat_decal",V,F,DCL))
+join("strip_decal",[o for o in bpy.data.objects if o.name.startswith("seat_decal")])
 ribbon("seat_corner",[crv([_tp,(.4740,.1180,.3020)],8),crv([(.4770,.1385,.2690),(.4900,.1290,.3000)],8)],ST)
 _md=_tm[-1]; ribbon("seat_joint",[np.array([_hr,_md,_tp]),np.array([_hr,(_hr*.3+_tp*.7),_tp])+(.0004,-.0004,.0003)],ST); ribbon("seat_joint",[np.array([_hr,_md,_tp]),np.array([_hr,_md,_tp])+(.0010,-.0060,.0002)],ST)
 suv(skin_("seat_pan",[_tt+(0,-.006,-.001),_tt*(1,.6,1)+(0,0,-.006),_tt*(1,0,1)+(0,0,-.006)],TRM_,40,3),.06)
@@ -119,8 +128,8 @@ TGL=mat("tail_guide",(214,216,220),0,.36); CEL=mat("brake_cells",(216,218,222),.
 c0,c1=np.array([.7815,0,.3655]),np.array([.6835,0,.2868]); fn_=np.array([.0787,0,-.0980]); fn_/=np.linalg.norm(fn_); fp=lambda u,v,d=0:c0+(c1-c0)*v+np.array([0,u*(.0490+(.0390-.0490)*v),0])-fn_*d
 EAR,FRT,LOW=(.7350,.0645,.3625),(.7105,.0700,.3400),(.6700,.0615,.2850)
 TL_.append(cage("tl_glass",[fp(0,-.03),fp(1,0),fp(1,1),fp(0,1.0),EAR,FRT,LOW],[(0,1,2,3),(1,4,5,6,2)],GLS,.0009,3))
-TH=[(0,.06),(.78,.07),(.89,.12),(.91,.27),(.41,.45),(.26,.93),(0,.93)]; n=len(TH)
-TL_.append(cage("tl_t",[fp(u,v,.0045) for u,v in TH]+[fp(u,v,.0110) for u,v in TH],[tuple(range(n))]+[(i,i+1,n+i+1,n+i) for i in range(n-1)],TGL,.0016,4))
+TH=[(0,.015),(.79,.025),(.90,.065),(.91,.27),(.41,.45),(.26,.93),(0,.93)]; n=len(TH)
+TL_.append(cage("tl_t",[fp(u,v,.0036) for u,v in TH]+[fp(u,v,.0060) for u,v in TH],[tuple(range(n))]+[(i,i+1,n+i+1,n+i) for i in range(n-1)],TGL,.0016,4))
 V=[];F=[]; q=[(.97,.33),(.48,.495),(.33,.95),(.97,.95)]; NU,NV=9,9
 for i in range(NU):
     for j in range(NV):
@@ -134,10 +143,13 @@ for i in range(6):
         P=[bil(qs,(i+a)/6,(j+b)/8) for a,b in((0,0),(1,0),(1,1),(0,1),(.5,.5))]; P[4]=P[4]+(0,.0020,0); o=len(V); V+=P; F+=[(o+k,o+(k+1)%4,o+4) for k in range(4)]
 V,F=_mir(V,F); TL_.append(normals_(mesh_("tl_side",V,F,mat("tail_prism",(170,172,176),.9,.24),False)))
 _r=[np.array(p,float) for p in((.7865,0,.3672),(.7825,.0500,.3662),(.7355,.0660,.3632),(.7095,.0718,.3412))]
-_ri=[fp(0,.02,.0030),fp(.985,.02,.0030),np.array(EAR)+(-.0010,-.0040,-.0040),np.array(FRT)+(-.0005,-.0050,-.0030)]; _t1=[np.array(p,float) for p in((.7450,0,.3695),(.7430,.0380,.3690),(.7120,.0500,.3610),(.6950,.0590,.3500))]; _t2=[np.array(p,float) for p in((.6900,0,.3560),(.6900,.0300,.3560),(.6850,.0450,.3500),(.6800,.0550,.3450))]
-RM_=[suv(ribbon("tl_rim",[_ri,_r,[p+(.0006,.0004 if p[1] else 0,.0046) for p in _r],[p*(1,.80,1)+(-.014,0,.0052) for p in _r],_t1,_t2],BLK),.06),suv(cage("tl_foot",[fp(0,.985,-.0012),fp(1.04,.985,-.0012),fp(1.04,1.05,-.0012),fp(0,1.05,-.0012),fp(0,.985,.014),fp(1.04,.985,.014),fp(1.04,1.05,.014),fp(0,1.05,.014)],[(0,1,2,3),(4,7,6,5),(0,4,5,1),(1,5,6,2),(2,6,7,3)],BLK,.0008,2),.06)]
+_ri=[fp(0,.02,.0030),fp(.985,.02,.0030),np.array(EAR)+(-.0010,-.0040,-.0040),np.array(FRT)+(-.0005,-.0050,-.0030)]; _t1=np.array([np.array(p,float) for p in((.7450,0,.3695),(.7430,.0380,.3690),(.7120,.0500,.3610),(.6950,.0590,.3500))]); _t2=[np.array(p,float) for p in((.6900,0,.3560),(.6900,.0300,.3560),(.6850,.0450,.3500),(.6800,.0550,.3450))]
+LIP=mat("tail_lip",(206,210,214),0,.10,alpha=.42); _in=[p*(1,.90,1)+(-.0110,0,.0006) for p in _r]; _up=np.array((0,0,.0026))
+RM_=[ribbon("tl_rim",[_ri,_r,[p+_up for p in _r],[p+_up for p in _in]],LIP),      # the clear cover ends in a thin lip; behind it a dark recess runs in under the seat
+ suv(ribbon("tl_well",[_in,[p*(1,.98,1)+(-.0035,0,-.0030) for p in _in],_t1*np.array((1,1,1))-(0,0,.0045),_t2],BLK),.06),suv(cage("tl_foot",[fp(0,.985,-.0012),fp(1.04,.985,-.0012),fp(1.04,1.05,-.0012),fp(0,1.05,-.0012),fp(0,.985,.014),fp(1.04,.985,.014),fp(1.04,1.05,.014),fp(0,1.05,.014)],[(0,1,2,3),(4,7,6,5),(0,4,5,1),(1,5,6,2),(2,6,7,3)],BLK,.0008,2),.06)]
 for o in list(bpy.data.objects):      # each half is joined to its own mirror image along the middle
     if o.type=="MESH" and o.name.startswith(("seat_top","seat_pan","seat_band","pil_","strap","tail_under","tail_deck","tl_rim")):
         bm=bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); k=len(bm.verts)//2; bmesh.ops.weld_verts(bm,targetmap={bm.verts[i+k]:bm.verts[i] for i in range(k) if abs(bm.verts[i].co.y)<1e-6}); bm.to_mesh(o.data); bm.free()
 join("tail_light",TL_); join("tail_rim",RM_); join("tail_side",TF)
+exec(open("holder.py").read())
 print("INFO tail3 built")

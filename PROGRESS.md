@@ -697,3 +697,6 @@ Open / for the owner
   New "Brake light" switch in the Lights card and a "Tail light" view, Duke only (`brakeLight` in the bike's options).
 - Checked for holes against magenta from nine sides (`dsee.sh`), on the real page in five colours, and with six tail accessories (`tailshot.mjs`).
   7.0 MB. `qa-d7.mjs`: brake light check added, view count now 11.
+- 390 Duke rear carrier, decals and lamp top (2026-12-27): `holder.py` replaces the old plate carrier with a wedge out of the tail, a slotted beam
+  with two bolts, indicator arms, four fins and splayed plate legs, outline read off the side photo. Three red wedges on the strip under the rider
+  seat (`decal_strip`, a deeper orange on the 2024 blue, none on the black strips). The lamp's black top is now a thin clear lip. 7.1 MB.

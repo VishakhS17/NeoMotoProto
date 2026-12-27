@@ -218,7 +218,7 @@ export async function createBikeScene(
     if (m.name.startsWith("paint") && m.map && !(m.map instanceof THREE.DataTexture)) m.map = withOwnMipmaps(m.map);
     if (m.map) m.map.anisotropy = Math.min(8, maxAniso);
     if (m.normalMap) m.normalMap.anisotropy = Math.min(8, maxAniso);
-    if (m.name === "lamp_glass" || m.name === "led_lens" || m.name === "tail_glass" || m.name === "screen_smoke") m.depthWrite = false;
+    if (m.name === "lamp_glass" || m.name === "led_lens" || m.name === "tail_glass" || m.name === "tail_lip" || m.name === "screen_smoke") m.depthWrite = false;
     if (m.name.startsWith("decal")) {
       m.depthWrite = false;
       m.polygonOffset = true;

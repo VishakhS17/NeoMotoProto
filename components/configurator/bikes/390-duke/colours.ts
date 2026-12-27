@@ -1,16 +1,17 @@
 import * as THREE from "three";
 
 type RGB = [number, number, number];
+/** `decal` is the three wedges on the strip under the rider seat; the bikes with a black strip have none, so theirs match it. */
 /** Body paint is one drawn picture per colour (tools/bike/390-duke/art.py). These are the plain parts that change with it. */
-const SCHEMES: Record<string, { trim: RGB; frame: RGB; guard: RGB; wheels: RGB }> = {
-  orange: { trim: [255, 122, 4], frame: [255, 92, 10], guard: [24, 24, 26], wheels: [255, 88, 8] },
-  blue: { trim: [255, 104, 6], frame: [255, 92, 10], guard: [112, 119, 136], wheels: [255, 88, 8] },
-  "atlantic-blue": { trim: [34, 34, 36], frame: [30, 30, 32], guard: [92, 94, 99], wheels: [26, 26, 28] },
-  "liquid-carbon": { trim: [34, 34, 36], frame: [30, 30, 32], guard: [120, 122, 127], wheels: [26, 26, 28] },
-  "slate-grey": { trim: [34, 34, 36], frame: [30, 30, 32], guard: [66, 67, 71], wheels: [26, 26, 28] },
+const SCHEMES: Record<string, { trim: RGB; frame: RGB; guard: RGB; wheels: RGB; decal: RGB }> = {
+  orange: { trim: [255, 122, 4], frame: [255, 92, 10], guard: [24, 24, 26], wheels: [255, 88, 8], decal: [226, 30, 8] },
+  blue: { trim: [255, 104, 6], frame: [255, 92, 10], guard: [112, 119, 136], wheels: [255, 88, 8], decal: [222, 66, 0] },
+  "atlantic-blue": { trim: [34, 34, 36], frame: [30, 30, 32], guard: [92, 94, 99], wheels: [26, 26, 28], decal: [34, 34, 36] },
+  "liquid-carbon": { trim: [34, 34, 36], frame: [30, 30, 32], guard: [120, 122, 127], wheels: [26, 26, 28], decal: [34, 34, 36] },
+  "slate-grey": { trim: [34, 34, 36], frame: [30, 30, 32], guard: [66, 67, 71], wheels: [26, 26, 28], decal: [34, 34, 36] },
 };
 const DEPTH = 0.8;
-const PLAIN = { trim: "paint_trim", frame: "frame_paint", guard: "guard_paint", wheels: "wheel_paint" } as const;
+const PLAIN = { trim: "paint_trim", frame: "frame_paint", guard: "guard_paint", wheels: "wheel_paint", decal: "decal_strip" } as const;
 
 /** Wires the painted panels, trim, frame, mudguard and wheels to one setter, and the graphics kits to another. */
 export async function prepareColours(bike: THREE.Object3D, anisotropy: number) {

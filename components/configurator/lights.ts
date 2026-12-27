@@ -172,7 +172,8 @@ export function createLights({
     else if (m.name === "tail_guide") {
       guide(m, 1, guideOn, 0);
       add(m, "tail", 1.15, WHITE);
-    } else if (m.name === "brake_cells") {
+    } else if (m.name === "tail_lip") add(m, "tail", 0.75, RED); // the edge of the clear cover catches the light
+    else if (m.name === "brake_cells") {
       guide(m, 0.35, brakeOn, 1);
       add(m, "brake", 1.5, WHITE);
     }

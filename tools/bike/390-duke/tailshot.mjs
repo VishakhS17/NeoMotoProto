@@ -7,6 +7,7 @@ const jobs = [
   ["nrun", L("Lights on", "Indicators off", "Night")], ["nbrake", L("Lights on", "Indicators off", "Night", "Braking")], ["nfar", L("Lights on", "Night", "Braking"), "Rear"],
 ];
 if (process.argv[2] === "acc") jobs.splice(0, 9, ...[["cover", "Seat and tail", "Pillion seat cover"], ["ergo", "Seat and tail", "Ergo pillion seat"], ["grab", "Seat and tail", "Grab handles"], ["rack", "Luggage", "Top case carrier"], ["case", "Luggage", "Top case and carrier"], ["bag", "Luggage", "Pillion seat bag"]].map(([n, c, t]) => [n, [[c, t]], null]));
+if (process.argv[2] === "side") jobs.splice(0, 9, ...["orange", "blue"].flatMap((n, i) => ["Left", "Right", "Tail light"].map((v) => [n + v.slice(0, 1), i ? [["Exterior", "Atlantic Blue \\(2024"]] : [], v])));
 const errs = []; const A = (t) => [["Luggage", t]];
 const one = async ([name, steps, view = "Tail light"]) => {
   const p = await b.newPage({ viewport: { width: 1700, height: 1200 } }); p.on("console", (m) => m.type() === "error" && errs.push(m.text())); p.on("pageerror", (e) => errs.push(String(e)));
