@@ -706,3 +706,6 @@ Open / for the owner
   header with heat colours, weld rings and two oxygen sensors. Own cast-metal grain. `lc4c.py`, `engine_left.py`, `engine_plumb.py`, `pipe.py`,
   tools in `ekit.py`; `eq.py` previews only the engine in seconds. Colours tuned to the page's light in `recolor.py`. 9.8 MB of the 15 allowed.
   Engine accessories refitted (clutch cover, orange caps) and checked on the page, as were all five colours. Configurator checks 96 of 96.
+- 390 Duke space under the shock filled (2026-12-27, `heel.py`): rear brake cylinder with banjo, polished pipe, hoses and bracket, fluid pot with
+  MAX/MIN marks, frame lugs, footrest arms on both sides, round inner guard, cables clipped to the swingarm. Swingarm raised there to match the
+  owner's photos. 10.3 MB of the 15 allowed.

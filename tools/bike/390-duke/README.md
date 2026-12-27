@@ -11,7 +11,7 @@ The finished bike holds nothing of the scan. Steps 1 to 3 only prepare it as a m
 5. `pack.sh` runs `export.py`, bakes shading, exports and squeezes the file. It loads, in this order:
    `base`, `helpers`, `facet` (tools for flat panels with hard folds; `solver.py` is its helper process), `wheels`, `under`, `tank`
    (tank and shrouds), `front` with `lamp` (headlight), `seat` (seats, side panels, tail), `chassis` (frame, swingarm, pegs, silencer),
-   `cockpit` (bars, controls, yokes, mirrors, indicators, plate carrier), `engine` (runs `lc4c`, `engine_left`, `engine_plumb`, `pipe` with the tools in `ekit`), `internals` (radiator, airbox, brakes; removes the
+   `cockpit` (bars, controls, yokes, mirrors, indicators, plate carrier), `engine` (runs `lc4c`, `engine_left`, `engine_plumb`, `pipe` with the tools in `ekit`), `internals` (runs `heel`, the brake cylinder area) (radiator, airbox, brakes; removes the
    scan), `finish` (fuel cap, paint coordinates, seat grain from `grain.py`), `acc` (KTM PowerParts).
 6. `pics.py` with `PART=0` and `PART=1` renders the menu pictures, `pics_web.py` converts them.
 

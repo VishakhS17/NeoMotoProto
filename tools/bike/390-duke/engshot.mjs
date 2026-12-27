@@ -4,10 +4,11 @@ const b = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "-
 let jobs = [["r", [], "Engine"], ["rs", [], "Engine", 60, 0, 1], ["rb", [], "Engine", 190, -20, 0], ["l", [], "Engine", 640, 0, 0], ["lf", [], "Engine", 800, 0, 0], ["lb", [], "Engine", 480, -20, 0]];
 if (process.argv[2] === "quick") jobs = [["r", [], "Engine", 0, 0, 1], ["f", [], "Engine", -70, -10, 1], ["l", [], "Engine", 480, -10, 1]];
 if (process.argv[2] === "acc") jobs = [["clutch", [["Protection", "Clutch cover"]], null], ["ign", [["Protection", "Ignition cover"]], null], ["bars", [["Protection", "Crash bars, orange"]], null], ["grille", [["Protection", "Radiator grille"]], null], ["caps", [["Trim", "Orange caps"]], null], ["cover", [["Exhaust", "Forged carbon"]], null]];
+if (process.argv[2] === "heel") jobs = [["h1", [], "Engine"], ["h2", [], "Engine", -90, 10], ["h3", [], "Engine", 110, 50], ["h4", [], "Engine", 640, 0], ["h5", [], "Engine", 520, 40]];
 if (process.argv[2] === "col") jobs = [1, 2, 3, 4].map((k) => ["c" + k, [], "Engine", 0, 0, 0, k]).concat([["whole", [], "Right"], ["wholel", [], "Left"]]);
 const errs = [];
 const one = async ([name, steps, view, dx = 0, dy = 0, z = 0, col = 0]) => {
-  const p = await b.newPage({ viewport: { width: 1700, height: 1200 } }); p.on("console", (m) => m.type() === "error" && errs.push(m.text())); p.on("pageerror", (e) => errs.push(String(e)));
+  const p = await b.newPage({ viewport: { width: 1700, height: 1200 }, deviceScaleFactor: process.argv[2] === "heel" ? 2.5 : 1 }); p.on("console", (m) => m.type() === "error" && errs.push(m.text())); p.on("pageerror", (e) => errs.push(String(e)));
   try {
     await p.goto("http://localhost:3000/configurator/390-duke"); const c = p.locator('[data-bike-canvas][data-status="ready"]'); await c.waitFor({ timeout: 60000 });
     if (col) { const l = p.locator("aside section").first().locator("[aria-pressed]"); if (!(await l.count())) await p.locator("aside button").first().click(); await l.nth(col).click(); await p.waitForTimeout(1200); }
