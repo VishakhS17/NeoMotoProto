@@ -709,3 +709,5 @@ Open / for the owner
 - 390 Duke space under the shock filled (2026-12-27, `heel.py`): rear brake cylinder with banjo, polished pipe, hoses and bracket, fluid pot with
   MAX/MIN marks, frame lugs, footrest arms on both sides, round inner guard, cables clipped to the swingarm. Swingarm raised there to match the
   owner's photos. 10.3 MB of the 15 allowed.
+- 390 Duke see-through spots by the radiator closed (2026-12-27, `nose.py`): under the tank's arch (airbox nose, wiring loom and plug, orange
+  frame strut) and between radiator and engine hanger (fan with motor, thermostat, coolant hoses with clamps), both sides, from the owner's photos.
