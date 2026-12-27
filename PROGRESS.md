@@ -700,3 +700,9 @@ Open / for the owner
 - 390 Duke rear carrier, decals and lamp top (2026-12-27): `holder.py` replaces the old plate carrier with a wedge out of the tail, a slotted beam
   with two bolts, indicator arms, four fins and splayed plate legs, outline read off the side photo. Three red wedges on the strip under the rider
   seat (`decal_strip`, a deeper orange on the 2024 blue, none on the black strips). The lamp's black top is now a thin clear lip. 7.1 MB.
+- 390 Duke engine (2026-12-27): modelled again from the user's engine photos, which `rect.py` lays on the model's grid. Right: clutch cover with
+  sunk face, spine, LC4c and oil sticker, oil window, ribbed barrel with bolt towers and 398.63cc, water pump, clutch cable, sensor wiring. Left:
+  alternator, balancer and sprocket covers, oil filter lid, shift shaft, finned barrel, airbox tiles. New hangers, coolant bottle and exhaust
+  header with heat colours, weld rings and two oxygen sensors. Own cast-metal grain. `lc4c.py`, `engine_left.py`, `engine_plumb.py`, `pipe.py`,
+  tools in `ekit.py`; `eq.py` previews only the engine in seconds. Colours tuned to the page's light in `recolor.py`. 9.8 MB of the 15 allowed.
+  Engine accessories refitted (clutch cover, orange caps) and checked on the page, as were all five colours. Configurator checks 96 of 96.
