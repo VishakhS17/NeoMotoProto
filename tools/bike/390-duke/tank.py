@@ -71,7 +71,5 @@ for v in SHR.data.vertices:      # nothing of the panel stands proud of that lin
 SHR.data.update(); SHR.data.normals_split_custom_set(_c)
 LIP_LINE=_s.copy(); _w=1+2.0*np.clip((_s[:,0]-.055)/.035,0,1)
 _r=lambda a,y:_s+_i*a+np.stack([0*_w,-y*_w,0*_w],1); LIP=ribbon("shroud_lip",[_r(.0004,-.0003),_r(-.0011,.0008),_r(-.0012,.0028),_r(-.0002,.0044),_r(.0110,.0056)],P_); LIP.data.set_sharp_from_angle(angle=math.radians(70))
-_m=WG.data; _u=_m.uv_layers.get("UVMap") or _m.uv_layers.new(name="UVMap")
-for p in _m.polygons:      # dots laid along the insert, same size everywhere
-    for l in p.loop_indices: c=_m.vertices[_m.loops[l].vertex_index].co; _u.data[l].uv=((c.x*.86-c.z*.51)/.0085,abs(c.y)*1.15/.0085)
+exec(open("panel3.py").read(),globals())
 exec(open("tank2.py").read(),globals())

@@ -1,5 +1,5 @@
 # fill.py: every open panel gets a black inner skin, so no gap shows the hollow back of the bodywork
-LIN=M_["trim"]; SKIP=("tank_wing","tank_top","tank_cover","shroud_lip","tank_flank","fuel_cap","cockpit","mirror","screen","wheel","disc","chain","front_core","seam","vent","internals","acc_","crash_guard","flyscreen","glass"); tot=0
+LIN=M_["trim"]; SKIP=("tank_wing","tank_top","tank_cover","shroud","panel_back","shut_seal","tank_flank","fuel_cap","cockpit","mirror","screen","wheel","disc","chain","front_core","seam","vent","internals","acc_","crash_guard","flyscreen","glass"); tot=0
 for o in list(bpy.data.objects):
     if o.type!="MESH" or o.name.startswith(SKIP): continue
     bm=bmesh.new(); bm.from_mesh(o.data); ok=[bool(sl.material) and not any(k in sl.material.name for k in("lens","glass","led","drl","lamp","refl","logo","text","decal","plate_","emblem")) for sl in o.material_slots]
@@ -28,8 +28,6 @@ for o in list(bpy.data.objects):
         l=next(l for l in f_.loops if {l.vert,l.link_loop_next.vert}=={a_,b_}); x,y=l.vert,l.link_loop_next.vert
         try: bm.faces.new((y,x,W_[x],W_[y]))
         except ValueError: pass
-    if o.name=="shroud":      # keep the skin clear of the rolled lip beside the tank, all the way along
-        nr={v:np.linalg.norm(LIP_LINE-np.array([v.co.x,abs(v.co.y),v.co.z]),axis=1).min()<.0085 for v in bm.verts}; bmesh.ops.delete(bm,geom=[f for f in bm.faces if any(nr[v] for v in f.verts)],context="FACES")
     me=bpy.data.meshes.new("liner_"+o.name); bm.to_mesh(me); bm.free(); me.materials.clear(); me.materials.append(LIN); me.polygons.foreach_set("material_index",[0]*len(me.polygons)); me.polygons.foreach_set("use_smooth",[True]*len(me.polygons))
     l_=bpy.data.objects.new("liner_"+o.name,me); col.objects.link(l_); tot+=len(me.polygons); print("INFO liner",o.name,n,len(me.polygons))
 print("INFO liners total",tot)

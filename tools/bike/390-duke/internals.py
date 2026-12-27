@@ -29,7 +29,7 @@ def rad(z0,z1,y0,y1,t,m,b=.003): a,c=fz(z0),fz(z1); return hull([(p.x+d,y,p.z) f
 IN_+=[rad(-.068,.092,-.104,.104,.0100,M_["dark"],.0015),rad(-.074,.098,.104,.128,.0165,TR_,.004),rad(-.074,.098,-.128,-.104,.0165,TR_,.004)]
 for i in range(27): z=-.064+i*.0059; IN_.append(rad(z,z+.0016,-.103,.103,.0128,AM,.0002))
 IN_+=[cable([(-.350,.112,.072),(-.300,.106,.060),(-.262,.100,.066),(-.220,.090,.070)],.0120,TR_),cable([(-.372,-.112,-.050),(-.330,-.108,-.070),(-.280,-.100,-.110),(-.232,-.080,-.150)],.0120,TR_)]
-_p=[v.co for v in CV.data.vertices]; _m=sum(_p,Vector())/len(_p); IN_.append(hull([((p.x-_m.x)*1.05+_m.x,(p.y-_m.y)*1.06+_m.y,p.z-d) for p in _p[::7] for d in(.0075,.0200)],TR_,.0005,1))
+IN_.append(hull([(x,s_*y,z-d) for x,y,z in((-.1100,.0400,.3860),(-.1650,.0850,.3620),(-.2350,.1250,.3300),(-.2520,.1200,.3220),(-.2540,.0350,.3480)) for s_ in(1,-1) for d in(0,.0500)],TR_,.0005,1))      # dark filler, well below the black cover
 IN_.append(slab([(.004,.100),(.018,.142),(.400,.232),(.466,.238),(.466,.170),(.200,.085)],-.126,.126,TR_,.003))
 join("internals",IN_)
 # ---- front end below the chrome tubes: clamp castings, caliper arm, caliper, reflectors

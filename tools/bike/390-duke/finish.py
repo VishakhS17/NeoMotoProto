@@ -1,7 +1,7 @@
 # finish.py: fuel cap, frame foot, last scraps of the scan, paint coordinates and surface grain
 fc=[]; Cc=np.array([-.1570,0,0])
 nt_,cc_=CAPN,CAPC
-TRN=lambda prof,m,sg=96:turned([(r,h) for r,h in prof],cc_,nt_,m,sg)
+TRN=lambda prof,m,sg=96:turned([(r*.945,h) for r,h in prof],cc_,nt_,m,sg)
 # black ring, a groove, then the dished lid with its flap, as in the rider's view photos
 fc+=[TRN([(.0572,-.0080),(.0572,.0022),(.0560,.0036),(.0520,.0048),(.0502,.0044),(.0490,.0026)],BLK),TRN([(.0490,.0026),(.0474,.0012),(.0462,.0012),(.0456,.0046),(.0446,.0066),(.0424,.0078),(.0400,.0076),(.0384,.0060),(.0360,.0044),(.0330,.0038),(0,.0034)],TR_)]
 bc=basis(nt_); loc=lambda a,b,h:cc_+nt_*h+V3(0,1,0)*a+V3(0,1,0).cross(nt_)*b
@@ -19,9 +19,11 @@ for o in bpy.data.objects:
         if o.name=="tank_top":      # the side panel's lettering stops at its edge: whatever runs down behind it stays in the tank's colour
             for l in o.data.loops:
                 c=o.data.vertices[l.vertex_index].co; z=max(c.z,float(np.interp(c.x,[-.26,-.20,-.09,.045,.09],[.318,.304,.290,.312,.285]))+.012); T_=(z-LV["Z0"])/(LV["Z1"]-LV["Z0"]); u_=o.data.uv_layers[0].data[l.index].uv; u_[0]=(max(c.x,-.252)-LV["X0"])/(LV["X1"]-LV["X0"]); u_[1]=min(.5+.5*T_,.998) if u_[1]>.5 else min(.5*T_,.498)
-        if o.name=="shroud":      # the thin edge that faces up carries no lettering
-            for p in o.data.polygons:
-                if p.normal.z>.40 and p.center.z>_zc(p.center.x)+.012 and p.center.x<-.14: [setattr(o.data.uv_layers[0].data[l],"uv",(.012,.030)) for l in p.loop_indices]
+        if o.name=="shroud":      # the drawing's tank colour starts at this line: the panel stays below it
+            for l in o.data.loops:
+                c=o.data.vertices[l.vertex_index].co
+                if c.x>-.2620:
+                    zz=min(c.z,float(np.interp(c.x,[-.261,-.199,-.107,-.085,.047,.085,.12],[.313,.298,.2795,.279,.302,.268,.264]))-.0040); T_=(zz-LV["Z0"])/(LV["Z1"]-LV["Z0"]); u_=o.data.uv_layers[0].data[l.index].uv; u_[1]=.5+.5*T_ if u_[1]>.5 else .5*T_
         if o.name in("shroud_band","shroud_lip"): [setattr(l,"uv",(.012,.030)) for l in o.data.uv_layers[0].data]
     elif not o.data.uv_layers and ms&{"seat_cover","trim_black"}:
         k=.075 if "seat_cover" in ms else .060; U=o.data.uv_layers.new(name="UVMap"); me=o.data

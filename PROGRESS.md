@@ -687,3 +687,7 @@ Open / for the owner
   fuel lid and runs into the seat is METAL with a MATTE finish (`livery_matte`). Keep them different in every colour.
 - 390 Duke next steps, in order: engine, rear section, seats. Kept in `tools/bike/390-duke/TODO.md`.
 - 390 Duke tank checks: Duke 14 of 14, 7.4 MB, type check and lint clean. GT 650 checks not rerun, nothing of it changed.
+- 390 Duke tank, sharp edges (2026-12-27): side panels redrawn from corner points as flat faces with crisp folds and one folded strip along the
+  top (`panel3.py`), no longer fitted to the scan. Tank edge follows that strip. Black cover redrawn, and it now covers the front corner.
+- Daylight between tank, side panel and seat closed with a black seal on both sides (`shut_seal`) and a tighter tank edge. `day.py` looks for
+  holes against magenta; `gapshot.mjs` photographs the joint on the real page. Duke checks 14 of 14, 7.2 MB. GT 650 checks not rerun.

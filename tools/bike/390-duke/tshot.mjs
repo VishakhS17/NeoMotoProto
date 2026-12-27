@@ -1,7 +1,7 @@
 // node tshot.mjs : the tank on the real page. Three views in orange, then one view in every other colour -> o/s_k*.png
 import { chromium } from "playwright";
 const b = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
-const jobs = [[0, 250, 150, 1], [0, -250, 150, 1], [0, 560, 200, 1], [0, 420, 130, 2], [1, 420, 130, 1], [2, 420, 130, 1], [3, 420, 130, 1], [4, 420, 130, 1]];
+const jobs = [[0, 250, 60, 2], [0, 560, 110, 2], [0, -330, 60, 2], [0, 420, 130, 2], [1, 420, 110, 1], [2, 420, 110, 1], [3, 420, 110, 1], [4, 420, 110, 1]];
 const one = async ([col, dx, dy, z], i) => {
   const p = await b.newPage({ viewport: { width: 1700, height: 1300 } }); await p.goto("http://localhost:3000/configurator/390-duke"); const c = p.locator('[data-bike-canvas][data-status="ready"]'); await c.waitFor({ timeout: 60000 });
   if (col) { const l = p.locator("aside section").first().locator("[aria-pressed]"); if (!(await l.count())) await p.locator("aside button").first().click(); await l.nth(col).click(); await p.waitForTimeout(1500); }
